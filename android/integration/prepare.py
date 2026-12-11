@@ -198,6 +198,9 @@ android {
 }
 dependencies {''' + dependencies + '\n}\n')
     settings += '\ninclude(":' + name + '")\n'
+# Maven Central's Google-hosted mirror also serves the Kotlin plugin marker.
+# Keep Google Maven first for Android artifacts, then try the mirror before Central.
+settings = settings.replace("        mavenCentral()", '        maven("https://maven-central.storage-download.googleapis.com/maven2/")\n        mavenCentral()')
 put(OUT / "settings.gradle.kts", settings)
 root = OUT / "build.gradle.kts"
 patch(root, '    id("com.android.application") version "9.4.1" apply false',

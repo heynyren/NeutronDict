@@ -8,6 +8,23 @@
   "use strict";
 
   const en = {
+    "Mục tiêu N2": "N2 goal",
+    "Hôm nay": "Today",
+    "chặng mới": "new stages",
+    "Chặng còn lại": "Remaining stages",
+    "Tuần ôn tập cuối": "Final review week",
+    "Dự kiến hoàn thành": "Estimated completion",
+    "Học chặng tiếp theo": "Study next stage",
+    "Ngày thi N2": "N2 exam date",
+    "Ngày học trong tuần": "Study days",
+    "Dành 7 ngày cuối để ôn lại": "Reserve the final 7 days for review",
+    "Nhắc qua email mỗi 10 phút từ 22:00 đến hết ngày học": "Email me every 10 minutes from 22:00 until midnight on study days",
+    "Đang chờ đồng bộ": "Awaiting sync",
+    "Cần bật lịch gửi trong Apps Script": "Enable the timer in Apps Script",
+    "Đã đồng bộ chặng N2 hôm nay · Đã dừng nhắc": "Today’s N2 stage synced · Reminders stopped",
+    "Lịch nhắc đã sẵn sàng": "Reminders are ready",
+    "Hãy chọn ít nhất một ngày học.": "Choose at least one study day.",
+    "Không lưu được mục tiêu. Hãy thử lại.": "Could not save your goal. Try again.",
 
     /* --- luyện ngữ pháp --- */
     "Câu gốc": "Original sentence",
@@ -1034,6 +1051,23 @@
   };
 
   const ja = {
+    "Mục tiêu N2": "N2の目標",
+    "Hôm nay": "今日",
+    "chặng mới": "新規ステージ",
+    "Chặng còn lại": "残りステージ",
+    "Tuần ôn tập cuối": "直前復習週間",
+    "Dự kiến hoàn thành": "完了予定日",
+    "Học chặng tiếp theo": "次のステージへ",
+    "Ngày thi N2": "N2試験日",
+    "Ngày học trong tuần": "学習する曜日",
+    "Dành 7 ngày cuối để ôn lại": "最後の7日間を復習に充てる",
+    "Nhắc qua email mỗi 10 phút từ 22:00 đến hết ngày học": "学習日の22時から日付が変わるまで10分ごとにメールで通知",
+    "Đang chờ đồng bộ": "同期待ち",
+    "Cần bật lịch gửi trong Apps Script": "Apps Scriptでタイマーを設定してください",
+    "Đã đồng bộ chặng N2 hôm nay · Đã dừng nhắc": "今日のN2ステージは同期済み・通知停止",
+    "Lịch nhắc đã sẵn sàng": "通知の設定が完了しました",
+    "Hãy chọn ít nhất một ngày học.": "学習する曜日を1つ以上選んでください。",
+    "Không lưu được mục tiêu. Hãy thử lại.": "目標を保存できませんでした。もう一度お試しください。",
 
     /* --- luyện ngữ pháp --- */
     "Câu gốc": "元の文",

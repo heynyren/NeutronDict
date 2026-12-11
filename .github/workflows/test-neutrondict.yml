@@ -3,6 +3,7 @@ name: Test RaKuLanG
 on:
   push:
     branches:
+      - codex/n2-exam-goal
       - codex/neutrondict-work
       - codex/neutrondict-youtube-news
       - codex/kaiwa-caption-sync

@@ -1,7 +1,7 @@
 name: Integrated Android preview
 on:
   push:
-    branches: [codex/android-reader-selection, codex/android-quick-save, codex/study-reopen, codex/adaptive-srs, codex/neutrondict-youtube-news, codex/kaiwa-caption-sync, codex/reader-native-lookup, codex/jlpt-n4-n5, main]
+    branches: [codex/n2-exam-goal, codex/android-reader-selection, codex/android-quick-save, codex/study-reopen, codex/adaptive-srs, codex/neutrondict-youtube-news, codex/kaiwa-caption-sync, codex/reader-native-lookup, codex/jlpt-n4-n5, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,7 +43,7 @@ jobs:
         working-directory: android/integration/build
         run: |
           chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --stacktrace --max-workers=2
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --info --stacktrace --max-workers=2
       - name: Unit test diagnostics
         if: failure()
         run: |

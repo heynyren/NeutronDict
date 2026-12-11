@@ -741,3 +741,14 @@ body.jlpt-toan .side { display: none; }
 .jl-tom-tat-them summary { cursor: pointer; font-size: 13px; font-weight: 700; padding: 6px 0; }
 .jl-tom-tat-them[open] summary { margin-bottom: 8px; }
 @media (min-width: 600px) { .jl-to-hop.jl-co-tom-tat { max-height: 84dvh; } }
+
+.jl-goal { display:grid; gap:12px; max-block-size:85dvh; overflow:auto; text-align:start; }
+.jl-goal h2,.jl-goal p { margin:0; }
+.jl-goal-row,.jl-goal-days label,.jl-goal-actions { display:flex; align-items:center; gap:8px; }
+.jl-goal-row input[type="date"] { max-width:52%; font:inherit; }
+.jl-goal-days { display:flex; flex-wrap:wrap; gap:8px; border:1px solid var(--line-soft); border-radius:12px; }
+.jl-goal-btn { color:var(--ink); background:var(--surface,#fff); border:1px solid var(--line-soft,#b9d6df); border-radius:12px; padding:8px; font:inherit; cursor:pointer; }
+.jl-bd-dau .jl-goal-btn { font-size:12px; }
+.jl-goal-actions { justify-content:flex-end; }
+.jl-goal-actions [type="submit"] { font-weight:700; }
+.jl-goal-error:empty { display:none; }

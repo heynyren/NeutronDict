@@ -409,6 +409,91 @@
   const LECH = [0, 14, 20, 14, 0, -14, -20, -14];     // độ lệch ngang (%) của chặng so với đường giữa
   const NHAN = { han: "漢", tu: "語", pp: "文" };
 
+
+  function openN2Goal(ids) {
+    const layer = overlay("jl-to");
+    const form = el("form", "jl-to-hop jl-goal");
+    layer.appendChild(form);
+    const goal = td.n2Goal || {};
+    const zone = goal.zone || Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Ho_Chi_Minh";
+    const today = TD.goalDay(Date.now(), zone);
+    const plan = TD.goalPlan(td, ids, Date.now());
+    const title = el("h2", "", T("Mục tiêu N2"));
+    form.appendChild(title);
+    const field = (label, input) => {
+      const row = el("label", "jl-goal-row");
+      row.append(input, document.createTextNode(label));
+      form.appendChild(row);
+      return input;
+    };
+    const button = (label, action) => {
+      const b = nut("jl-goal-btn", null, action);
+      b.textContent = T(label);
+      return b;
+    };
+    if (plan) {
+      const counts = el("p", "", T("Hôm nay") + " · " + plan.doneToday + "/" + plan.quota + " " + T("chặng mới") +
+        " · " + T("Chặng còn lại") + " " + plan.remaining);
+      form.appendChild(counts);
+      if (plan.reviewPeriod) form.appendChild(el("p", "", T("Tuần ôn tập cuối")));
+      if (plan.forecast) form.appendChild(el("p", "", T("Dự kiến hoàn thành") + " · " + plan.forecast));
+      if (plan.remaining) {
+        form.appendChild(button("Học chặng tiếp theo", () => {
+          const i = TD.changHienTai(td, "n2", ids);
+          layer.remove();
+          moChang(chang[i], i, TD.changMo(td, "n2", ids, i, true));
+        }));
+      }
+    }
+    const date = el("input"); date.type = "date"; date.name = "exam"; date.required = true;
+    date.value = goal.date || ""; date.min = goal.date && goal.date < today ? goal.date : today;
+    field(T("Ngày thi N2"), date);
+    const days = el("fieldset", "jl-goal-days");
+    days.appendChild(el("legend", "", T("Ngày học trong tuần")));
+    const weekday = new Intl.DateTimeFormat(goc.Chu?.dang?.() || undefined, {weekday:"short", timeZone:"UTC"});
+    const checks = [1,2,3,4,5,6,0].map(i => {
+      const label = el("label"), input = el("input"); input.type = "checkbox"; input.value = String(1 << i);
+      input.checked = !!((goal.days || 127) & (1 << i));
+      label.append(input, document.createTextNode(weekday.format(Date.UTC(2023,0,1+i))));
+      days.appendChild(label); return input;
+    });
+    form.appendChild(days);
+    const reserve = el("input"); reserve.type = "checkbox"; reserve.checked = !!goal.review;
+    field(T("Dành 7 ngày cuối để ôn lại"), reserve);
+    const mail = el("input"); mail.type = "checkbox"; mail.checked = goal.mail === true;
+    field(T("Nhắc qua email mỗi 10 phút từ 22:00 đến hết ngày học"), mail);
+    form.appendChild(el("small", "", zone));
+    if (goal.mail && A.readN2Receipt) {
+      const status = el("p", "jl-goal-status", T("Đang chờ đồng bộ"));
+      form.appendChild(status);
+      Promise.resolve(A.readN2Receipt()).then(r => {
+        if (!r || r.revision !== goal.revision) return;
+        status.textContent = T(!r.installed ? "Cần bật lịch gửi trong Apps Script" :
+          r.lastStudy && TD.goalDay(r.lastStudy, zone) === today ? "Đã đồng bộ chặng N2 hôm nay · Đã dừng nhắc" : "Lịch nhắc đã sẵn sàng");
+      }).catch(() => {});
+    }
+    const error = el("p", "jl-goal-error"); error.setAttribute("role", "alert"); form.appendChild(error);
+    const actions = el("div", "jl-goal-actions");
+    const save = button("Lưu", null); save.type = "submit";
+    actions.append(button("Đóng", () => layer.remove()), save); form.appendChild(actions);
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const mask = checks.reduce((value, check) => check.checked ? value | Number(check.value) : value, 0);
+      if (!mask) { error.textContent = T("Hãy chọn ít nhất một ngày học."); return; }
+      save.disabled = true;
+      const previous = td.n2Goal;
+      const revision = Math.max(Date.now(), (previous?.revision || 0) + 1);
+      td.n2Goal = { date:date.value, days:mask, mail:mail.checked, review:reserve.checked, zone, revision };
+      try { await luu(); layer.remove(); veBanDo(false); }
+      catch (err) {
+        if (td.n2Goal?.revision === revision) {
+          if (previous) td.n2Goal = previous; else delete td.n2Goal;
+        }
+        error.textContent = T("Không lưu được mục tiêu. Hãy thử lại."); save.disabled = false;
+      }
+    });
+  }
+
   function veBanDo(cuon) {
     const th = TH.MON[monId];
     lamTrang();
@@ -430,6 +515,10 @@
       const nk = nut("jl-lui jl-nk", "📖", moNhatKy);
       nk.title = T("Nhật ký câu chuyện"); nk.setAttribute("aria-label", nk.title);
       dau.appendChild(nk);
+    }
+    if (monId === "n2") {
+      const goalButton = nut("jl-goal-btn", null, () => openN2Goal(ids));
+      goalButton.textContent = T("Mục tiêu N2"); dau.appendChild(goalButton);
     }
     if (mon.quizMode === "reviewed-choices") {
       const info = nut("jl-lui jl-nguon", "ⓘ", moNguonN45);

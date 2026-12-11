@@ -105,6 +105,18 @@ for (const [ten, mo] of QUYEN_TIENG) {
   console.log("✓ Đã khai quyền " + mo + " " + ten + " (AndroidManifest)");
 }
 
+if (!man.includes(".N2GoalActivity")) {
+  const alias = `
+        <activity-alias android:name=".N2GoalActivity" android:targetActivity=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="rakulang" android:host="jlpt" android:path="/n2"/>
+            </intent-filter>
+        </activity-alias>`;
+  man = man.replace("</application>", alias + "\n    </application>");
+}
 fs.writeFileSync(MANIFEST, man);
 
 // 3) Tên hiển thị

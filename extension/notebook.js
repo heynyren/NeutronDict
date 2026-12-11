@@ -4651,6 +4651,7 @@ function moJlpt() {
   if (!jlptSan) {
     jlptSan = window.JlptUI.khoi($("jlptRoot"), {
       doc: async () => (await chrome.storage.local.get("jlpt")).jlpt || null,
+      readN2Receipt: async () => (await chrome.storage.local.get("n2GoalReceipt")).n2GoalReceipt,
       ghi: ghiTienDoJlpt,
       onWeak: luuTheYeuJlpt,
       taiMon: async (id) => {

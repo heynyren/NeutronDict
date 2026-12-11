@@ -68,6 +68,8 @@
   /** Gộp tiến độ theo cấp/chặng, KHÔNG lấy nguyên kho của máy mới hơn đè máy kia. */
   function tron(a, b) {
     const x = chuan(a), y = chuan(b), r = hop(x, y);
+    // A goal edit is one revision (date, days, timezone and opt-in travel together).
+    if (x.n2Goal || y.n2Goal) r.n2Goal = newerGoal(x.n2Goal, y.n2Goal);
     // Nhạc/chế độ thử là tuỳ chọn của máy này, không lấy từ thiết bị khác.
     r.thu = x.thu; r.nhac = x.nhac;
     for (const id of khoa(r.mon)) {
@@ -76,6 +78,10 @@
       m.thoai = laObj(m.thoai) ? m.thoai : {};
       for (const k of khoa(m.chang)) {
         const c = m.chang[k] = laObj(m.chang[k]) ? m.chang[k] : {};
+        if (id === "n2") {
+          const records = [x, y].map(side => side.mon[id]?.chang?.[k]).filter(v => v && (v.xong || v.lan > 0));
+          if (records.length) c.firstAt = Math.min(...records.map(v => so(v.firstAt)));
+        }
         c.lan = so(c.lan); c.ts = so(c.ts);
         c.tot = Math.min(100, so(c.tot)); c.sao = Math.min(3, so(c.sao));
         c.xong = c.xong === true || c.lan > 0; // tương thích tiến độ cũ dưới 60%
@@ -181,6 +187,7 @@
       tot: Math.max(cu.tot, phanTram),
       sao: Math.max(cu.sao, sao),
       lan: cu.lan + 1,
+      ...(monId === "n2" ? { firstAt: cu.xong || cu.lan ? so(cu.firstAt) : bayGio } : {}),
       ts: bayGio
     };
     td.ngoc += ngoc;
@@ -203,7 +210,49 @@
     return ids.length - 1;
   }
 
-  goc.JlptTienDo = {
+  function newerGoal(a, b) {
+    if (!a || !b) return a || b;
+    if (a.revision !== b.revision) return a.revision > b.revision ? a : b;
+    return JSON.stringify(a) >= JSON.stringify(b) ? a : b;
+  }
+
+  const dayMs = 86400000;
+  function goalDay(stamp, zone) {
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(stamp);
+  }
+
+  function goalPlan(td, ids, now) {
+    const goal = td.n2Goal;
+    if (!goal || !goal.date) return null;
+    const today = goalDay(now, goal.zone);
+    const start = Date.parse(today + "T00:00:00Z");
+    const exam = Date.parse(goal.date + "T00:00:00Z");
+    const deadline = exam - (goal.review ? 7 : 0) * dayMs;
+    const active = ms => !!(goal.days & (1 << new Date(ms).getUTCDay()));
+    const stages = td.mon.n2?.chang || {};
+    let remaining = 0, doneToday = 0, recent = 0, last = 0;
+    const weekStart = new Date(start - 6 * dayMs).toISOString().slice(0, 10);
+    for (const id of ids) {
+      if (!daXong(td, "n2", id)) { remaining++; continue; }
+      const stage = stages[id];
+      last = Math.max(last, stage.ts || 0);
+      if (!stage.firstAt) continue; // historical records have no reliable first-completion date
+      const day = goalDay(stage.firstAt, goal.zone);
+      if (day === today) doneToday++;
+      if (day >= weekStart && day <= today) recent++;
+    }
+    let available = 0;
+    for (let ms = start; ms < deadline; ms += dayMs) if (active(ms)) available++;
+    const quota = available && active(start) ? Math.ceil((remaining + doneToday) / available) : 0;
+    // Average observed over calendar days, including rest days. Require at least a week of history.
+    const oldest = Math.min(...ids.map(id => stages[id]?.firstAt || Infinity));
+    const forecast = recent && oldest <= now - 6 * dayMs && remaining
+      ? new Date(start + Math.ceil(remaining * 7 / recent) * dayMs).toISOString().slice(0, 10) : null;
+    return { today, remaining, doneToday, quota, available, forecast, last,
+      examDays: Math.round((exam - start) / dayMs), reviewPeriod: start >= deadline && start < exam };
+  }
+
+  goc.JlptTienDo = { goalDay, goalPlan,
     NGUONG, MOC_SAO, THU_TU_MON, daXong, macDinh, chuan, monCua, saoTu, qua, tot, changMo, monXong, monMo,
     ngay, chamChuoi, ghiKetQua, tomTat, changHienTai, tron, gui
   };
