@@ -2471,12 +2471,13 @@ async function doSync(rawNgu) {
   const jlptGui = syncJlpt ? self.JlptTienDo.gui(mergedJlpt) : data.jlpt;
 
   const guiDi = boAnh(mergedNgu);
-  await driveRequest({
+  const saved = await driveRequest({
     action: "save",
     data: { notebook: guiDi, decks: mergedDecks, hoc: mergedHoc,
             luyenNoi: mergedNoi, soDoSrs: mergedDo, phuDeSua: mergedSua, nguPhapSrs: mergedGrammar,
             ...(jlptGui !== undefined ? { jlpt: jlptGui } : {}) }
   }, ngu);
+  if (syncJlpt && jlptGui?.n2Goal) await chrome.storage.local.set({ n2GoalReceipt: saved?.n2Receipt || null });
 
   // Đọc lại dữ liệu máy NGAY TRƯỚC KHI GHI: người dùng có thể vừa sửa (phân
   // loại sổ, xoá, chấm điểm...) trong lúc chờ mạng -> phải giữ các thay đổi đó.

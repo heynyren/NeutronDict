@@ -1532,6 +1532,7 @@ async function doSync(rawNgu) {
             ...(jlptGui !== undefined ? { jlpt: jlptGui } : {}) }
   }, "text/plain;charset=utf-8");
   if (!save || save.ok === false) throw new Error((save && save.error) || T("Lỗi khi lưu"));
+  if (syncJlpt && jlptGui?.n2Goal) await Store.set("n2GoalReceipt", save.n2Receipt || null);
 
   // Đọc lại NGAY TRƯỚC KHI GHI để không xoá mất thay đổi vừa làm trong lúc chờ
   // mạng — và làm trọn vẹn trong MỘT lượt của hàng đợi, nếu không thì một lượt
@@ -2088,6 +2089,7 @@ function moJlpt() {
   if (!jlptSan) {
     jlptSan = window.JlptUI.khoi($("jlptRoot"), {
       doc: async () => (await Store.get("jlpt")) || null,
+      readN2Receipt: () => Store.get("n2GoalReceipt"),
       ghi: ghiTienDoJlpt,
       onWeak: luuTheYeuJlpt,
       taiMon: async (id) => {
@@ -5336,6 +5338,21 @@ async function checkShare() {
   } catch (e) { /* bỏ qua */ }
 }
 window.addEventListener("neutrondict-share", checkShare);
+let openingN2 = false;
+async function openN2Reminder() {
+  if (!window.NeutronReady || openingN2) return;
+  openingN2 = true;
+  try {
+    const stamp = await Store.get("n2Launch");
+    if (!stamp) return;
+    await Store.remove("n2Launch");
+    if (Date.now() - stamp > 60000) return;
+    show("Jlpt");
+    await jlptSan;
+    await window.JlptUI.moMon("n2");
+  } finally { openingN2 = false; }
+}
+window.addEventListener("rakulang-n2", openN2Reminder);
 
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) { checkProcessText(); checkShare(); pullAndRefresh(); }
@@ -5493,6 +5510,7 @@ async function donHuyHieu() {
   checkProcessText();
   checkShare();
   window.NeutronReady = true;
+  openN2Reminder().catch(() => {});
   window.dispatchEvent(new Event("neutrondict-ready"));
 
   // Xét lại huy hiệu lúc mở app: có mốc chỉ phụ thuộc số mục trong sổ (lưu từ

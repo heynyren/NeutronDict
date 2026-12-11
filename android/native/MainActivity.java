@@ -23,7 +23,10 @@ public class MainActivity extends BridgeActivity {
   private void handleIntent(Intent intent) {
     if (intent == null) return;
     String action = intent.getAction();
-    if (Intent.ACTION_PROCESS_TEXT.equals(action)) {
+    if (Intent.ACTION_VIEW.equals(action) && "rakulang://jlpt/n2".equals(intent.getDataString())) {
+      save("n2Launch", Long.toString(System.currentTimeMillis()), "rakulang-n2");
+      intent.setData(null);
+    } else if (Intent.ACTION_PROCESS_TEXT.equals(action)) {
       handleProcessText(intent);
     } else if (Intent.ACTION_SEND.equals(action)) {
       String type = intent.getType();

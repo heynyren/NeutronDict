@@ -214,6 +214,21 @@ try{
   await reopened.goto("chrome-extension://"+id+"/notebook.html");
   await reopened.waitForFunction(async()=>JlptTienDo.daXong((await chrome.storage.local.get("jlpt")).jlpt,"n2","cold-start"));
   check("mở lại extension chỉ khai kho chung vẫn tự kéo tiến độ",true);
+  // Set a goal on Android, then receive and edit it on the desktop.
+  await phone.evaluate(() => JlptUI.moMon("n2"));
+  for (let i=0;i<12 && await phone.locator(".jl-thoai .jl-btn").count();i++)
+    await phone.locator(".jl-thoai .jl-btn").first().click();
+  await phone.getByRole("button",{name:"Mục tiêu N2"}).click();
+  await phone.locator(".jl-goal input[type=date]").fill("2099-12-05");
+  await phone.locator(".jl-goal-row input[type=checkbox]").last().check();
+  await phone.locator(".jl-goal button[type=submit]").click();
+  await phone.waitForSelector(".jl-goal",{state:"detached"});
+  await phone.evaluate(async()=>{await Promise.resolve(syncing.ja);await syncNow("ja");});
+  await reopened.evaluate(()=>syncNow("ja"));
+  check("mục tiêu N2 từ Android sang extension", await reopened.evaluate(async()=>{
+    const goal=(await chrome.storage.local.get("jlpt")).jlpt.n2Goal;
+    return goal.date==="2099-12-05" && goal.mail;
+  }));
   check("không có lỗi trang",errors.length===0);
   console.log("JLPT hai thiết bị: "+checks+" kiểm tra đạt.");
 }finally{
