@@ -102,6 +102,9 @@ async function exercise(p,name,open,read,write){
   await p.waitForSelector(".jl-lua");assert.equal(await p.locator(".jl-lua").count(),4);
   const answer=await p.evaluate(()=>JlptUI.dapAnDung());
   await p.locator('.jl-lua[data-k="'+((answer+1)%4)+'"]').click();await p.waitForSelector(".jl-fb.sai");
+  assert.ok((await p.locator(".jl-fb .jl-vd[lang=ja]").innerText()).trim());
+  assert.ok((await p.locator(".jl-fb .jl-vd-v[lang=vi]").innerText()).trim());
+  assert.ok((await p.locator(".jl-fb .jl-gt").innerText()).trim());
   const book=await read("notebook"),entry=Object.values(book||{}).find(x=>x.jlptSource?.level===level);
   assert.ok(entry?.cauNghe?.cau && entry?.cauNghe?.dich);
   assert.ok(entry.jlptSource.id.startsWith(level+":"));
