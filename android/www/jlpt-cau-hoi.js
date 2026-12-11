@@ -43,7 +43,7 @@
   function nghiaNgan(m) {
     const p = String(m || "").split(/[;,]/).map((x) => x.trim()).filter(Boolean);
     let s = p.slice(0, 2).join(", ");
-    if (s.length > 60) s = p[0].slice(0, 60);
+    if (s.length > 60) s = p[0];
     return s;
   }
 
@@ -64,7 +64,7 @@
   function chuanBi(mon) {
     if (mon._idx) return mon;
     const idx = { tu: [], han: [], pp: [], tuTheoId: new Map(), ppTheoId: new Map(), vdTu: new Map(), vdPp: new Map(),
-                  chuongTu: [], chuongHan: [], chuongPp: [] };
+                  vdHan: new Map(), readings: new Map(), spellings: new Map(), chuongTu: [], chuongHan: [], chuongPp: [] };
     mon.chuong.forEach((ch, ci) => {
       const ct = [], chh = [], cp = [];
       ch.bai.forEach((b) => {
@@ -78,6 +78,19 @@
       });
       idx.chuongTu.push(ct); idx.chuongHan.push(chh); idx.chuongPp.push(cp);
     });
+    // Collect every sense before sampling distractors, including entries from other chapters.
+    for (const t of idx.tu) {
+      for (const [map, key] of [[idx.readings, t.r], [idx.spellings, t.w]]) {
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(t);
+      }
+      const examples = idx.vdTu.get(t.id) || [];
+      for (const c of t.w) {
+        if (idx.vdHan.has(c) || !/[一-鿿]/u.test(c)) continue;
+        const ex = examples.find(v => v.j.includes(t.w) && v.v);
+        if (ex) idx.vdHan.set(c, ex);
+      }
+    }
     mon._idx = idx;
     return mon;
   }
@@ -176,9 +189,14 @@
     const s = String(p || "").replace(KY_HIEU_SO, "");
     const out = [];
     s.split(/[\/／]/).forEach((alt) => {
-      let a = alt.replace(/[〜～]/g, "").replace(/\([^)]*\)|（[^）]*）/g, "").replace(/^[\sNVAnva]+(?=[ぁ-んァ-ヶ一-龠])/, "").replace(/\s+/g, "");
-      a = a.replace(/^[るたなだ]+(?=[ぁ-んァ-ヶ一-龠]{2,})/, (m) => (a.length - m.length >= 2 ? "" : m));
-      if (a.length >= 2) out.push(a);
+      // Keep complete lexical endings (ために, だらけ). A wave inside a
+      // pattern denotes two separate slots, never one contiguous blank.
+      const form = alt.trim().replace(/^[〜～]/, "").replace(/^[VＮＶNAＡ]\s*[るた]?\s+(?=\S)/u, "");
+      if (/[〜～A-Za-z＋+]/u.test(form)) return;
+      const compact = form.replace(/\s+/g, "");
+      for (const a of [compact.replace(/[（(]([^()（）]*)[)）]/g, "$1"), compact.replace(/[（(][^()（）]*[)）]/g, "")]) {
+        if (a.length >= 2 && /^[ぁ-んァ-ヶ一-鿿々ー]+$/u.test(a) && !out.includes(a)) out.push(a);
+      }
     });
     return out.sort((x, y) => y.length - x.length);
   }
@@ -195,30 +213,53 @@
   const KIEU_HAN = ["han-hv", "han-on", "hv-han"];
   const KIEU_PP = ["pp-nghia", "pp-dien"];
 
-  function moTa(t) { return { w: t.w, r: t.r, m: t.m }; }
+  function exampleFields(v) {
+    return v && v.j && v.v ? { cau: v.j, dich: v.v } : {};
+  }
+
+  function meanings(m) {
+    return chuanNghia(m).split(/[,;/／]/u).map(x => x.replace(/[.…!?]+/g, "").trim()).filter(Boolean);
+  }
+
+  function overlaps(answers, candidates) {
+    return candidates.some(value => answers.has(value));
+  }
+
+  function moTa(t, examples) {
+    return { w: t.w, r: t.r, m: t.m, ...exampleFields(examples[0]) };
+  }
 
   function cauTu(mon, kieu, t, rng, vdTu) {
-    const pool = nguon(mon, t._ch, "tu");
+    const source = nguon(mon, t._ch, "tu");
+    const examples = vdTu.get(t.id) || [];
+    const same = mon._idx.spellings.get(t.w);
+    const heard = mon._idx.readings.get(t.r);
+    const possible = kieu === "nghe" ? heard : same;
+    const valid = new Set(possible.flatMap(x => meanings(x.m)));
+    const pool = source.filter(x => !overlaps(valid, meanings(x.m)));
     if (kieu === "tu-nghia" || kieu === "nghe") {
       const nh = chonNhieu(pool, t, (x) => nghiaNgan(x.m), [nghiaNgan(t.m)], SO_LUA_CHON - 1, rng);
       if (nh.length < SO_LUA_CHON - 1) return null;
       const o = lap(nghiaNgan(t.m), nh.map((x) => nghiaNgan(x.m)), rng);
-      if (kieu === "nghe") return { id: t.id + ":nghe", kieu, mucId: t.id, de: { lenh: "Nghe rồi chọn nghĩa đúng", nghe: bo(t.r) }, ...o, dapAn: moTa(t) };
-      return { id: t.id + ":tu-nghia", kieu, mucId: t.id, de: { lenh: "Chọn nghĩa đúng", chinh: t.w, phu: t.r, nghe: bo(t.r) }, ...o, dapAn: moTa(t) };
+      if (kieu === "nghe") return { id: t.id + ":nghe", kieu, mucId: t.id, de: { lenh: "Nghe rồi chọn nghĩa đúng", nghe: bo(t.r) }, ...o, dapAn: moTa(t, examples) };
+      return { id: t.id + ":tu-nghia", kieu, mucId: t.id, de: { lenh: "Chọn nghĩa đúng", chinh: t.w, phu: t.r, nghe: bo(t.r) }, ...o, dapAn: moTa(t, examples) };
     }
     if (kieu === "nghia-tu") {
-      const nh = chonNhieu(pool, t, (x) => x.w, [t.w], SO_LUA_CHON - 1, rng);
+      const alternatives = pool.filter(x => !(mon._idx.spellings.get(x.w) || []).some(sense => overlaps(valid, meanings(sense.m))));
+      const nh = chonNhieu(alternatives, t, (x) => x.w, [t.w], SO_LUA_CHON - 1, rng);
       if (nh.length < SO_LUA_CHON - 1) return null;
       const o = lap(t.w, nh.map((x) => x.w), rng);
-      return { id: t.id + ":nghia-tu", kieu, mucId: t.id, de: { lenh: "Chọn từ có nghĩa này", chinh: nghiaNgan(t.m) }, ...o, dapAn: moTa(t) };
+      return { id: t.id + ":nghia-tu", kieu, mucId: t.id, de: { lenh: "Chọn từ có nghĩa này", chinh: nghiaNgan(t.m) }, ...o, dapAn: moTa(t, examples) };
     }
     if (kieu === "tu-doc") {
       // Đáp án nhiễu: cách đọc của các từ khác có độ dài gần; loại những cách đọc trùng cách đọc đúng
-      const p2 = pool.filter((x) => x !== t && x.r !== t.r && Math.abs(bo(x.r).length - bo(t.r).length) <= 1);
+      if (!/[一-鿿]/u.test(t.w)) return null;
+      const readings = new Set(same.map(x => x.r));
+      const p2 = pool.filter((x) => x !== t && !readings.has(x.r) && Math.abs(bo(x.r).length - bo(t.r).length) <= 1);
       const nh = chonNhieu(p2, t, (x) => x.r, [t.r], SO_LUA_CHON - 1, rng);
       if (nh.length < SO_LUA_CHON - 1) return null;
       const o = lap(t.r, nh.map((x) => x.r), rng);
-      return { id: t.id + ":tu-doc", kieu, mucId: t.id, de: { lenh: "Chọn cách đọc đúng", chinh: t.w, nghe: bo(t.r) }, ...o, dapAn: moTa(t) };
+      return { id: t.id + ":tu-doc", kieu, mucId: t.id, de: { lenh: "Chọn cách đọc đúng", chinh: t.w, nghe: bo(t.r) }, ...o, dapAn: moTa(t, examples) };
     }
     if (kieu === "dien-tu") {
       const ds = (vdTu.get(t.id) || []).filter((v) => bo(t.w) && v.j.indexOf(bo(t.w)) >= 0);
@@ -230,33 +271,40 @@
       if (nh.length < SO_LUA_CHON - 1) return null;
       const o = lap(t.w, nh.map((x) => x.w), rng);
       return { id: t.id + ":dien-tu", kieu, mucId: t.id, de: { lenh: "Điền từ vào chỗ trống", truoc: p[0], sau: p[1], dich: vd.v || "" }, ...o,
-        dapAn: Object.assign(moTa(t), { cau: vd.j, dich: vd.v || "" }) };
+        dapAn: Object.assign(moTa(t, examples), { cau: vd.j, dich: vd.v || "" }) };
     }
     return null;
   }
 
   function cauHan(mon, kieu, h, rng) {
     const pool = nguon(mon, h._ch, "han");
+    const same = mon._idx.han.filter(x => x.c === h.c);
+    const sounds = key => new Set(same.flatMap(x => meanings(x[key])));
+    const answer = { c: h.c, hv: h.hv, on: h.on, kun: h.kun, ...exampleFields(mon._idx.vdHan.get(h.c)) };
     if (kieu === "han-hv") {
       if (!h.hv) return null;
-      const nh = chonNhieu(pool.filter((x) => x.hv), h, (x) => x.hv, [h.hv], SO_LUA_CHON - 1, rng);
+      const valid = sounds("hv");
+      const nh = chonNhieu(pool.filter((x) => x.hv && !overlaps(valid, meanings(x.hv))), h, (x) => x.hv, [h.hv], SO_LUA_CHON - 1, rng);
       if (nh.length < SO_LUA_CHON - 1) return null;
       const o = lap(h.hv, nh.map((x) => x.hv), rng);
-      return { id: h.id + ":han-hv", kieu, mucId: h.id, de: { lenh: "Âm Hán Việt của chữ này", chinh: h.c }, ...o, dapAn: { c: h.c, hv: h.hv, on: h.on, kun: h.kun } };
+      return { id: h.id + ":han-hv", kieu, mucId: h.id, de: { lenh: "Âm Hán Việt của chữ này", chinh: h.c }, ...o, dapAn: answer };
     }
     if (kieu === "han-on") {
       if (!h.on || h.on === "---") return null;
-      const nh = chonNhieu(pool.filter((x) => x.on && x.on !== "---"), h, (x) => x.on, [h.on], SO_LUA_CHON - 1, rng);
+      const valid = sounds("on");
+      const nh = chonNhieu(pool.filter((x) => x.on && x.on !== "---" && !overlaps(valid, meanings(x.on))), h, (x) => x.on, [h.on], SO_LUA_CHON - 1, rng);
       if (nh.length < SO_LUA_CHON - 1) return null;
       const o = lap(h.on, nh.map((x) => x.on), rng);
-      return { id: h.id + ":han-on", kieu, mucId: h.id, de: { lenh: "Âm On của chữ này", chinh: h.c }, ...o, dapAn: { c: h.c, hv: h.hv, on: h.on, kun: h.kun } };
+      return { id: h.id + ":han-on", kieu, mucId: h.id, de: { lenh: "Âm On của chữ này", chinh: h.c }, ...o, dapAn: answer };
     }
     if (kieu === "hv-han") {
       if (!h.hv) return null;
-      const nh = chonNhieu(pool, h, (x) => x.c, [h.c], SO_LUA_CHON - 1, rng);
+      const valid = sounds("hv");
+      const equivalent = new Set(mon._idx.han.filter(x => overlaps(valid, meanings(x.hv))).map(x => x.c));
+      const nh = chonNhieu(pool.filter(x => !equivalent.has(x.c)), h, (x) => x.c, [h.c], SO_LUA_CHON - 1, rng);
       if (nh.length < SO_LUA_CHON - 1) return null;
       const o = lap(h.c, nh.map((x) => x.c), rng);
-      return { id: h.id + ":hv-han", kieu, mucId: h.id, de: { lenh: "Chọn chữ Hán có âm Hán Việt này", chinh: h.hv }, ...o, dapAn: { c: h.c, hv: h.hv, on: h.on, kun: h.kun } };
+      return { id: h.id + ":hv-han", kieu, mucId: h.id, de: { lenh: "Chọn chữ Hán có âm Hán Việt này", chinh: h.hv }, ...o, dapAn: answer };
     }
     return null;
   }
@@ -264,32 +312,38 @@
   /** Nghĩa mẫu ngữ pháp dùng được làm đáp án: ngắn gọn, không lẫn công thức nối. */
   function nghiaPhapSach(m) {
     const s = String(m || "").trim();
-    return !!s && s.length <= 80 && !/[＋+❶❷❸]/.test(s);
+    return !!s && s.length <= 140 && !/[＋+❶❷❸]/.test(s);
   }
   function tenPhap(p) { return String(p || "").replace(KY_HIEU_SO, "").trim(); }
 
   function cauPhap(mon, kieu, p, rng, vdPp) {
     const pool = nguon(mon, p._ch, "pp");
+    const examples = vdPp.get(p.id) || [];
+    const ex = examples[0];
+    const valid = new Set(meanings(p.m));
     if (kieu === "pp-nghia") {
       if (!nghiaPhapSach(p.m)) return null;
-      const nh = chonNhieu(pool.filter((x) => nghiaPhapSach(x.m)), p, (x) => x.m, [p.m], SO_LUA_CHON - 1, rng);
+      const nh = chonNhieu(pool.filter((x) => nghiaPhapSach(x.m) && !overlaps(valid, meanings(x.m))), p, (x) => x.m, [p.m], SO_LUA_CHON - 1, rng);
       if (nh.length < SO_LUA_CHON - 1) return null;
       const o = lap(p.m, nh.map((x) => x.m), rng);
-      return { id: p.id + ":pp-nghia", kieu, mucId: p.id, de: { lenh: "Mẫu ngữ pháp này có nghĩa", chinh: tenPhap(p.p) }, ...o, dapAn: { p: tenPhap(p.p), m: p.m, cn: p.cn } };
+      return { id: p.id + ":pp-nghia", kieu, mucId: p.id, de: ex ? { lenh: "Mẫu bên dưới có chức năng gì trong câu?", chinh: ex.j, phu: tenPhap(p.p) } : { lenh: "Mẫu ngữ pháp này có nghĩa", chinh: tenPhap(p.p) }, ...o, dapAn: { p: tenPhap(p.p), m: p.m, explanation: p.gt, ...exampleFields(ex) } };
     }
     if (kieu === "pp-dien") {
       const ds = vdPp.get(p.id) || [];
+      // The same 上で follows different verb forms with different meanings.
+      // Test the function in context for these cards instead of grading the shared suffix.
+      if (/^[VＶ]\s*[るた]上で/u.test(p.p)) return null;
       const dang = dangPhapChu(p.p);
       for (const vd of xaoTron(ds, rng)) {
         const chu = dang.find((d) => vd.j.indexOf(d) >= 0);
         if (!chu) continue;
         const pc = cat(vd.j, chu);
         const nhHien = (x) => dangPhapChu(x.p)[0];
-        const nh = chonNhieu(pool.filter((x) => x !== p && nhHien(x) && vd.j.indexOf(nhHien(x)) < 0), p, nhHien, [chu], SO_LUA_CHON - 1, rng);
+        const nh = chonNhieu(pool.filter((x) => x !== p && !overlaps(valid, meanings(x.m)) && nhHien(x) && vd.j.indexOf(nhHien(x)) < 0), p, nhHien, [chu], SO_LUA_CHON - 1, rng);
         if (nh.length < SO_LUA_CHON - 1) continue;
         const o = lap(chu, nh.map(nhHien), rng);
         return { id: p.id + ":pp-dien", kieu, mucId: p.id, de: { lenh: "Điền mẫu ngữ pháp vào chỗ trống", truoc: pc[0], sau: pc[1], dich: vd.v || "" }, ...o,
-          dapAn: { p: tenPhap(p.p), m: p.m, cau: vd.j, dich: vd.v || "" } };
+          dapAn: { p: tenPhap(p.p), m: p.m, explanation: p.gt, cau: vd.j, dich: vd.v || "" } };
       }
       return null;
     }
@@ -392,18 +446,20 @@
     const out=[];
     for(const item of pool) {
       const q=item.quiz;if(!q || !q.answer || q.wrong.length!==3 || new Set([q.answer,...q.wrong].map(chuanNghia)).size!==4)continue;
-      const variant=item.w && item.r && rng()<0.3 ? "nghe" : item.readQuiz && rng()<0.4 ? "tu-doc" : q.kind;
+      const heard = item.w ? idx.readings.get(item.r) : null;
+      const ambiguousAudio = heard && heard.some(x => x.m !== item.m);
+      const variant=item.w && item.r && !ambiguousAudio && rng()<0.3 ? "nghe" : item.readQuiz && rng()<0.4 ? "tu-doc" : q.kind;
       const answerSet=variant==="tu-doc"?item.readQuiz:q;
       const id=item.id+":"+variant;
       if(baoLoi[id])continue;
       const de=variant==="nghe"?{lenh:"Nghe rồi chọn nghĩa đúng",nghe:item.r}:
         variant==="tu-doc"?{lenh:"Chọn cách đọc đúng",chinh:item.w,phu:item.m}:
-        item.p?{lenh:"Mẫu bên dưới có chức năng gì trong câu?",chinh:q.context,phu:item.p}:
+        item.p?{lenh:"Mẫu bên dưới có chức năng gì trong câu?",chinh:q.context,phu:q.focus || item.p}:
         item.c?{lenh:"Âm Hán Việt của chữ này",chinh:item.c}:
         {lenh:"Chọn nghĩa đúng",chinh:item.w,phu:item.r,nghe:item.r};
       out.push({id,mucId:item.id,kieu:variant,de,...lap(answerSet.answer,answerSet.wrong,rng),source:item.source,
         dapAn:{w:item.w,r:item.r,p:item.p,c:item.c,hv:item.hv,on:item.on,kun:item.kun,m:q.answer,
-          cau:q.context,dich:q.translation}});
+          ...exampleFields(item.c ? idx.vdHan.get(item.c) : null), ...exampleFields({j:q.context,v:q.translation}), explanation:q.explanation}});
       if(out.length>=chang.soCau)break;
     }
     return xaoTron(out,rng);
@@ -430,7 +486,7 @@
   function theHoc(mon, chang) {
     chuanBi(mon);
     if (chang.loai === "tu") return chang.items.map((t) => ({ kieu: "tu", muc: t, vd: (mon._idx.vdTu.get(t.id) || [])[0] || null }));
-    if (chang.loai === "han") return chang.items.map((h) => ({ kieu: "han", muc: h }));
+    if (chang.loai === "han") return chang.items.map((h) => ({ kieu: "han", muc: h, vd: mon._idx.vdHan.get(h.c) || null }));
     if (chang.loai === "pp") return chang.items.map((p) => ({ kieu: "pp", muc: p, vd: (mon._idx.vdPp.get(p.id) || [])[0] || null }));
     return [];
   }
@@ -470,9 +526,7 @@
     if (p) return { kieu: "pp", muc: p, vd: (x.vdPp.get(id) || [])[0] || null };
     const h = x.han.find(h => h.id === id);
     if (!h) return null;
-    const related = x.tu.filter(t => t.w.includes(h.c));
-    const example = related.flatMap(t => x.vdTu.get(t.id) || []).find(v => v.j.includes(h.c));
-    return { kieu: "han", muc: h, vd: example || null };
+    return { kieu: "han", muc: h, vd: x.vdHan.get(h.c) || null };
   }
 
   goc.JlptCauHoi = {

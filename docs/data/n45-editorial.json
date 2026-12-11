@@ -1897,7 +1897,9 @@
         "m": "Giới thiệu hoặc xác nhận danh tính",
         "j": "わたしは学生です。",
         "v": "Tôi là sinh viên.",
-        "category": 0
+        "category": 0,
+        "why": "は giới thiệu người đang được nói tới, còn 学生です cho biết người đó là sinh viên.",
+        "focus": "わたしは学生です"
       },
       {
         "id": "gram_5d5aa3c8f803a1aa2c82",
@@ -1906,7 +1908,9 @@
         "m": "Phủ định danh tính hoặc thuộc tính",
         "j": "わたしは先生じゃありません。",
         "v": "Tôi không phải giáo viên.",
-        "category": 0
+        "category": 0,
+        "why": "先生じゃありません phủ định danh từ 先生. Người nói cho biết mình không phải giáo viên.",
+        "focus": "じゃありません"
       },
       {
         "id": "gram_00a637b9abf24cd72fdf",
@@ -1915,7 +1919,9 @@
         "m": "Đặt câu hỏi",
         "j": "田中さんは学生ですか。",
         "v": "Anh Tanaka có phải sinh viên không?",
-        "category": 0
+        "category": 0,
+        "why": "か ở cuối biến lời khẳng định thành câu hỏi có hoặc không.",
+        "focus": "か"
       },
       {
         "id": "gram_96021ec6822f72f31464",
@@ -1924,7 +1930,9 @@
         "m": "Nêu một đối tượng cũng giống như vậy",
         "j": "わたしも学生です。",
         "v": "Tôi cũng là sinh viên.",
-        "category": 0
+        "category": 0,
+        "why": "も đứng sau わたし cho biết tôi cũng là sinh viên giống người vừa được nhắc đến.",
+        "focus": "も"
       },
       {
         "id": "gram_130cf33b16a4aa3e8685",
@@ -1933,7 +1941,9 @@
         "m": "Nêu quan hệ giữa hai danh từ",
         "j": "日本語の先生です。",
         "v": "Đó là giáo viên tiếng Nhật.",
-        "category": 0
+        "category": 0,
+        "why": "日本語の先生 là giáo viên dạy tiếng Nhật. Danh từ đứng trước の cho biết chuyên môn.",
+        "focus": "の"
       },
       {
         "id": "gram_b5b7d78deb792d9b31d2",
@@ -1942,7 +1952,9 @@
         "m": "Gọi tên người khác một cách lịch sự",
         "j": "田中さん、こんにちは。",
         "v": "Chào anh/chị Tanaka.",
-        "category": 0
+        "category": 0,
+        "why": "さん gắn sau tên người được gọi để thể hiện sự lịch sự.",
+        "focus": "さん"
       },
       {
         "id": "gram_30fd5be6fb70c576a1e1",
@@ -1951,7 +1963,9 @@
         "m": "Chỉ đồ vật theo khoảng cách",
         "j": "これはわたしの本です。",
         "v": "Đây là sách của tôi.",
-        "category": 6
+        "category": 6,
+        "why": "これ tự đứng được như một danh từ và chỉ vật ở gần người nói.",
+        "focus": "これ"
       },
       {
         "id": "gram_b1b7b314d6dfdd86c3d2",
@@ -1960,7 +1974,9 @@
         "m": "Bổ nghĩa cho danh từ chỉ vật cụ thể",
         "j": "この本はおもしろいです。",
         "v": "Quyển sách này thú vị.",
-        "category": 6
+        "category": 6,
+        "why": "この phải đi cùng danh từ. この本 nghĩa là cuốn sách này.",
+        "focus": "この"
       },
       {
         "id": "gram_d26275f99ca3fd214980",
@@ -1969,7 +1985,9 @@
         "m": "Xác nhận hoặc phủ định thông tin",
         "j": "はい、そうです。",
         "v": "Vâng, đúng vậy.",
-        "category": 0
+        "category": 0,
+        "why": "はい、そうです xác nhận nội dung người kia vừa hỏi.",
+        "focus": "そうです"
       },
       {
         "id": "gram_1879489e4fceff7c8ffc",
@@ -1978,7 +1996,9 @@
         "m": "Hỏi lựa chọn giữa hai khả năng",
         "j": "これはペンですか、えんぴつですか。",
         "v": "Đây là bút mực hay bút chì?",
-        "category": 0
+        "category": 0,
+        "why": "Hai vế có か đưa ra hai lựa chọn để người nghe chọn một.",
+        "focus": "ペンですか、えんぴつですか"
       },
       {
         "id": "gram_798951ac4b455cd1fc13",
@@ -1987,7 +2007,9 @@
         "m": "Nêu người sở hữu đồ vật",
         "j": "これはわたしのかばんです。",
         "v": "Đây là túi của tôi.",
-        "category": 0
+        "category": 0,
+        "why": "わたしのかばん là cặp của tôi. わたし đứng trước の là người sở hữu.",
+        "focus": "の"
       },
       {
         "id": "gram_bea66e4aa74738893638",
@@ -1996,7 +2018,9 @@
         "m": "Đáp lại khi tiếp nhận thông tin mới",
         "j": "来週帰ります。そうですか。",
         "v": "Tuần sau tôi về. À, vậy à.",
-        "category": 0
+        "category": 0,
+        "why": "Đây là lời đáp khi nghe tin người kia sắp về, mang nghĩa “Vậy à”.",
+        "focus": "そうですか"
       },
       {
         "id": "gram_c5a9b1dbba7f6333ea24",
@@ -2005,7 +2029,9 @@
         "m": "Thêm sắc thái lịch sự hoặc kính trọng",
         "j": "お国はどちらですか。",
         "v": "Anh/chị đến từ nước nào?",
-        "category": 6
+        "category": 6,
+        "why": "お đứng trước 国 khi lịch sự hỏi người đối diện đến từ nước nào.",
+        "focus": "お国"
       },
       {
         "id": "gram_a57717f62f8ccf3b3ce7",
@@ -2014,7 +2040,9 @@
         "m": "Chỉ địa điểm theo khoảng cách",
         "j": "ここは教室です。",
         "v": "Đây là phòng học.",
-        "category": 6
+        "category": 6,
+        "why": "ここ dùng để chỉ nơi người nói đang đứng.",
+        "focus": "ここ"
       },
       {
         "id": "gram_46e8cb232acf45bcca88",
@@ -2023,7 +2051,9 @@
         "m": "Nói người hoặc vật ở đâu",
         "j": "受付は一階です。",
         "v": "Quầy tiếp tân ở tầng một.",
-        "category": 6
+        "category": 6,
+        "why": "Khi chủ đề là quầy lễ tân, 一階です cho biết quầy ở tầng một.",
+        "focus": "一階です"
       },
       {
         "id": "gram_6e0d52fbcb3a4240a476",
@@ -2032,7 +2062,9 @@
         "m": "Hỏi địa điểm hoặc phương hướng",
         "j": "駅はどこですか。",
         "v": "Nhà ga ở đâu?",
-        "category": 6
+        "category": 6,
+        "why": "どこ hỏi vị trí. Người nghe cần cho biết nhà ga ở đâu.",
+        "focus": "どこ"
       },
       {
         "id": "gram_dfcdc76ef7ad9c7596dd",
@@ -2041,7 +2073,9 @@
         "m": "Nói hành động bằng thể lịch sự",
         "j": "毎朝、新聞を読みます。",
         "v": "Sáng nào tôi cũng đọc báo.",
-        "category": 0
+        "category": 0,
+        "why": "毎朝 nghĩa là mỗi sáng, nên 読みます diễn tả một thói quen.",
+        "focus": "読みます"
       },
       {
         "id": "gram_fd5558e6ecf856074474",
@@ -2050,7 +2084,9 @@
         "m": "Tìm sự đồng tình từ người nghe",
         "j": "今日は寒いですね。",
         "v": "Hôm nay lạnh nhỉ.",
-        "category": 0
+        "category": 0,
+        "why": "ね mời người nghe đồng tình với nhận xét rằng hôm nay lạnh.",
+        "focus": "ね"
       },
       {
         "id": "gram_be905121b31b12469393",
@@ -2059,7 +2095,9 @@
         "m": "Nêu hướng hoặc đích di chuyển",
         "j": "京都へ行きます。",
         "v": "Tôi đi Kyoto.",
-        "category": 6
+        "category": 6,
+        "why": "京都へ nêu hướng đi, còn 行きます là hành động đi.",
+        "focus": "へ"
       },
       {
         "id": "gram_5f5f54201585aa7db4a7",
@@ -2068,7 +2106,9 @@
         "m": "Nêu phương tiện di chuyển",
         "j": "電車で学校へ行きます。",
         "v": "Tôi đi học bằng tàu điện.",
-        "category": 0
+        "category": 0,
+        "why": "電車で cho biết tàu điện là phương tiện đến trường.",
+        "focus": "で"
       },
       {
         "id": "gram_baf74e6583ea13ba68c4",
@@ -2077,7 +2117,9 @@
         "m": "Nêu người cùng thực hiện hành động",
         "j": "友だちと映画を見ます。",
         "v": "Tôi xem phim cùng bạn.",
-        "category": 0
+        "category": 0,
+        "why": "友だちと nghĩa là cùng bạn. と chỉ người cùng xem phim.",
+        "focus": "と"
       },
       {
         "id": "gram_051e2d3f7b9263a49eff",
@@ -2086,7 +2128,9 @@
         "m": "Hỏi thời điểm",
         "j": "いつ日本へ行きますか。",
         "v": "Khi nào bạn đi Nhật?",
-        "category": 8
+        "category": 8,
+        "why": "いつ hỏi thời điểm đi Nhật.",
+        "focus": "いつ"
       },
       {
         "id": "gram_6cd104f001a379b3bfa2",
@@ -2095,7 +2139,9 @@
         "m": "Nêu nơi hành động diễn ra",
         "j": "図書館で勉強します。",
         "v": "Tôi học ở thư viện.",
-        "category": 6
+        "category": 6,
+        "why": "図書館で cho biết thư viện là nơi diễn ra việc học.",
+        "focus": "で"
       },
       {
         "id": "gram_fc88d636870ddbea1482",
@@ -2104,7 +2150,9 @@
         "m": "Nói hoạt động được thực hiện",
         "j": "日曜日にテニスをします。",
         "v": "Chủ nhật tôi chơi quần vợt.",
-        "category": 0
+        "category": 0,
+        "why": "テニスをします có nghĩa là chơi quần vợt.",
+        "focus": "テニスをします"
       },
       {
         "id": "gram_dd049fce6d0578d215be",
@@ -2116,7 +2164,9 @@
         "category": 0,
         "avoid": [
           10
-        ]
+        ],
+        "why": "何を hỏi về hoạt động người nghe làm trong ngày nghỉ.",
+        "focus": "何を"
       },
       {
         "id": "gram_d1fb91ecadfff2108b0f",
@@ -2125,7 +2175,9 @@
         "m": "Hỏi về sự vật hoặc nội dung",
         "j": "これは何ですか。",
         "v": "Đây là cái gì?",
-        "category": 0
+        "category": 0,
+        "why": "何 trong 何ですか được đọc là なん và hỏi vật này là gì.",
+        "focus": "何"
       },
       {
         "id": "gram_9e62894318ed470bab37",
@@ -2134,7 +2186,9 @@
         "m": "Mời người nghe cùng làm",
         "j": "いっしょに昼ごはんを食べませんか。",
         "v": "Bạn ăn trưa cùng tôi nhé?",
-        "category": 1
+        "category": 1,
+        "why": "Trong lời mời đi ăn cùng, ませんか để người nghe tự quyết định có tham gia hay không.",
+        "focus": "食べませんか"
       },
       {
         "id": "gram_aadc837fca9395a68629",
@@ -2143,7 +2197,9 @@
         "m": "Nêu công cụ hoặc phương tiện làm việc",
         "j": "はしでごはんを食べます。",
         "v": "Tôi ăn cơm bằng đũa.",
-        "category": 0
+        "category": 0,
+        "why": "はしで cho biết dụng cụ dùng để ăn là đũa.",
+        "focus": "で"
       },
       {
         "id": "gram_8069663b562fef257271",
@@ -2152,7 +2208,9 @@
         "m": "Hỏi cách nói bằng một ngôn ngữ",
         "j": "これは日本語で何ですか。",
         "v": "Cái này tiếng Nhật gọi là gì?",
-        "category": 0
+        "category": 0,
+        "why": "日本語で nghĩa là bằng tiếng Nhật. Người nói muốn biết cách gọi một vật trong tiếng Nhật.",
+        "focus": "日本語で"
       },
       {
         "id": "gram_e16d2f3416dcc5a1f9a8",
@@ -2161,7 +2219,9 @@
         "m": "Nêu người nhận đồ mình tặng",
         "j": "妹に本をあげます。",
         "v": "Tôi tặng sách cho em gái.",
-        "category": 0
+        "category": 0,
+        "why": "妹に là cho em gái. Quyển sách đi từ người cho đến người nhận.",
+        "focus": "妹に"
       },
       {
         "id": "gram_a0e3fb18ee702053ff5c",
@@ -2170,7 +2230,9 @@
         "m": "Nêu người mà mình nhận đồ từ đó",
         "j": "友だちに本をもらいました。",
         "v": "Tôi nhận sách từ bạn.",
-        "category": 0
+        "category": 0,
+        "why": "友だちに cho biết quyển sách đến từ người bạn. Người nói là người nhận.",
+        "focus": "友だちに"
       },
       {
         "id": "gram_299b5f76fdf5e57952dd",
@@ -2179,7 +2241,9 @@
         "m": "Miêu tả đặc điểm của đối tượng",
         "j": "この町は静かです。",
         "v": "Thị trấn này yên tĩnh.",
-        "category": 0
+        "category": 0,
+        "why": "静か miêu tả sự yên tĩnh của thị trấn và làm vị ngữ trước です.",
+        "focus": "静かです"
       },
       {
         "id": "gram_ef0a574ce999c44b28e6",
@@ -2188,7 +2252,9 @@
         "m": "Dùng tính từ bổ nghĩa cho danh từ",
         "j": "静かな町に住んでいます。",
         "v": "Tôi sống ở một thị trấn yên tĩnh.",
-        "category": 0
+        "category": 0,
+        "why": "静か là tính từ đuôi な. Trước danh từ 町, nó có dạng 静かな.",
+        "focus": "静かな"
       },
       {
         "id": "gram_3ea7f19e1f1ec520b72e",
@@ -2197,7 +2263,9 @@
         "m": "Diễn tả mức độ không cao",
         "j": "この店はあまり高くないです。",
         "v": "Cửa hàng này không đắt lắm.",
-        "category": 0
+        "category": 0,
+        "why": "あまり đi cùng dạng phủ định 高くない, nghĩa là giá không cao lắm.",
+        "focus": "あまり高くない"
       },
       {
         "id": "gram_0b85c8723bf62379c981",
@@ -2206,7 +2274,9 @@
         "m": "Hỏi đặc điểm hoặc tính chất",
         "j": "どんな映画が好きですか。",
         "v": "Bạn thích loại phim như thế nào?",
-        "category": 0
+        "category": 0,
+        "why": "どんな hỏi về loại phim người nghe thích.",
+        "focus": "どんな"
       },
       {
         "id": "gram_16a331ec4bdd0dde13e1",
@@ -2215,7 +2285,9 @@
         "m": "Hỏi lựa chọn một vật trong nhiều vật",
         "j": "あなたのかばんはどれですか。",
         "v": "Túi của bạn là cái nào?",
-        "category": 0
+        "category": 0,
+        "why": "どれ hỏi người nghe chọn chiếc cặp nào trong số các chiếc đang xét.",
+        "focus": "どれ"
       },
       {
         "id": "gram_0dffe257d56d75e0c794",
@@ -2224,7 +2296,9 @@
         "m": "Nêu lý do",
         "j": "雨ですから、出かけません。",
         "v": "Vì trời mưa nên tôi không ra ngoài.",
-        "category": 7
+        "category": 7,
+        "why": "雨です nêu lý do. Sau から là kết quả người nói không ra ngoài.",
+        "focus": "から"
       },
       {
         "id": "gram_01f706c841087af50f01",
@@ -2233,7 +2307,9 @@
         "m": "Hỏi lý do",
         "j": "どうして遅れましたか。",
         "v": "Vì sao bạn đến muộn?",
-        "category": 7
+        "category": 7,
+        "why": "どうして hỏi nguyên nhân người nghe đến muộn.",
+        "focus": "どうして"
       },
       {
         "id": "gram_149c232603c71d7ba51d",
@@ -2242,7 +2318,9 @@
         "m": "Nói vị trí tồn tại",
         "j": "本は机の上にあります。",
         "v": "Quyển sách ở trên bàn.",
-        "category": 6
+        "category": 6,
+        "why": "机の上に là vị trí. あります cho biết quyển sách ở đó.",
+        "focus": "机の上に"
       },
       {
         "id": "gram_bb935bd2709136c2e014",
@@ -2251,7 +2329,9 @@
         "m": "Nêu vị trí tương đối",
         "j": "いすの下にねこがいます。",
         "v": "Có một con mèo dưới ghế.",
-        "category": 6
+        "category": 6,
+        "why": "いすの下 là phía dưới ghế. の liên kết cái ghế với vị trí tương đối.",
+        "focus": "いすの下"
       },
       {
         "id": "gram_8d7af720f34a11f5cc63",
@@ -2260,7 +2340,9 @@
         "m": "Liệt kê một vài ví dụ tiêu biểu",
         "j": "店でパンや牛乳を買いました。",
         "v": "Tôi mua những thứ như bánh mì và sữa ở cửa hàng.",
-        "category": 0
+        "category": 0,
+        "why": "パンや牛乳 là bánh mì và sữa, nêu ví dụ về những thứ đã mua.",
+        "focus": "や"
       },
       {
         "id": "gram_da39e4494f4815987a0b",
@@ -2269,7 +2351,9 @@
         "m": "Hỏi xem có vật mình cần hay không",
         "j": "すみません、地図はありませんか。",
         "v": "Xin lỗi, ở đây có bản đồ không ạ?",
-        "category": 0
+        "category": 0,
+        "why": "Người nói hỏi xem có bản đồ không để xin hoặc tìm bản đồ.",
+        "focus": "地図はありませんか"
       },
       {
         "id": "gram_a38ffeb6cebfc4e8516e",
@@ -2278,7 +2362,9 @@
         "m": "Hỏi lại để xác nhận",
         "j": "二階ですか。",
         "v": "Tầng hai phải không ạ?",
-        "category": 0
+        "category": 0,
+        "why": "二階ですか nhắc lại địa điểm để xác nhận có đúng là tầng hai.",
+        "focus": "二階ですか"
       },
       {
         "id": "gram_f7a47c20251150a47d82",
@@ -2287,7 +2373,9 @@
         "m": "Nêu tần suất",
         "j": "一週間に二回、泳ぎます。",
         "v": "Tôi bơi hai lần một tuần.",
-        "category": 8
+        "category": 8,
+        "why": "一週間 là một tuần, 二回 là hai lần. に nối khoảng thời gian với số lần.",
+        "focus": "一週間に二回"
       },
       {
         "id": "gram_4228e427c1550feca004",
@@ -2296,7 +2384,9 @@
         "m": "Giới hạn số lượng hoặc phạm vi",
         "j": "りんごを一つだけ買います。",
         "v": "Tôi chỉ mua một quả táo.",
-        "category": 8
+        "category": 8,
+        "why": "一つだけ giới hạn số táo mua ở đúng một quả.",
+        "focus": "だけ"
       },
       {
         "id": "gram_3b584be6008c4f25e90c",
@@ -2305,7 +2395,9 @@
         "m": "Nói trạng thái trong quá khứ",
         "j": "昨日は雨でした。",
         "v": "Hôm qua trời mưa.",
-        "category": 0
+        "category": 0,
+        "why": "雨 là danh từ. でした đặt tình trạng trời mưa vào ngày hôm qua.",
+        "focus": "でした"
       },
       {
         "id": "gram_2d1d074d41b89ef28088",
@@ -2314,7 +2406,9 @@
         "m": "Nói tính chất trong quá khứ",
         "j": "昨日は寒かったです。",
         "v": "Hôm qua trời lạnh.",
-        "category": 0
+        "category": 0,
+        "why": "寒い đổi thành 寒かった để miêu tả cái lạnh trong quá khứ.",
+        "focus": "寒かった"
       },
       {
         "id": "gram_c7639a592db9c3a5e7b5",
@@ -2323,7 +2417,9 @@
         "m": "So sánh hai đối tượng",
         "j": "新幹線はバスより速いです。",
         "v": "Shinkansen nhanh hơn xe buýt.",
-        "category": 4
+        "category": 4,
+        "why": "バスより lấy xe buýt làm mốc so sánh. Thứ nhanh hơn ở đây là tàu cao tốc.",
+        "focus": "より"
       },
       {
         "id": "gram_ad9bfd5ee2eacce69581",
@@ -2332,7 +2428,9 @@
         "m": "Hỏi so sánh giữa hai đối tượng",
         "j": "コーヒーとお茶とどちらが好きですか。",
         "v": "Bạn thích cà phê hay trà hơn?",
-        "category": 4
+        "category": 4,
+        "why": "Hai đồ uống được nêu trước, còn どちら yêu cầu chọn một trong hai.",
+        "focus": "どちら"
       },
       {
         "id": "gram_f36d7910d82f620342a3",
@@ -2341,7 +2439,9 @@
         "m": "Nêu đối tượng ở mức cao nhất",
         "j": "一年で八月がいちばん暑いです。",
         "v": "Trong năm, tháng tám nóng nhất.",
-        "category": 4
+        "category": 4,
+        "why": "一年で xác định phạm vi so sánh. いちばん暑い là nóng nhất trong phạm vi ấy.",
+        "focus": "いちばん"
       },
       {
         "id": "gram_23777c39aff17faf8c3b",
@@ -2350,7 +2450,9 @@
         "m": "Diễn tả mong muốn của người nói",
         "j": "日本へ行きたいです。",
         "v": "Tôi muốn đi Nhật.",
-        "category": 2
+        "category": 2,
+        "why": "行きたい biểu thị mong muốn đi Nhật của người nói.",
+        "focus": "行きたい"
       },
       {
         "id": "gram_636b9b028718c71d9ac3",
@@ -2359,7 +2461,9 @@
         "m": "Phân biệt nơi đi vào và nơi đi ra",
         "j": "部屋を出ます。",
         "v": "Tôi ra khỏi phòng.",
-        "category": 6
+        "category": 6,
+        "why": "Trong 部屋を出ます, を đánh dấu nơi rời đi.",
+        "focus": "部屋を出ます"
       },
       {
         "id": "gram_927c56f8f0baab715258",
@@ -2368,7 +2472,9 @@
         "m": "Chỉ nơi hoặc vật chưa xác định",
         "j": "何か食べたいです。",
         "v": "Tôi muốn ăn thứ gì đó.",
-        "category": 2
+        "category": 2,
+        "why": "何か là một thứ gì đó. Người nói muốn ăn nhưng chưa xác định món.",
+        "focus": "何か"
       },
       {
         "id": "gram_e6ead2dbabe4dfc9ed75",
@@ -2377,7 +2483,9 @@
         "m": "Thêm sắc thái kính trọng với danh từ",
         "j": "ご注文は何ですか。",
         "v": "Quý khách gọi món gì ạ?",
-        "category": 0
+        "category": 0,
+        "why": "ご thêm sắc thái lịch sự khi hỏi khách gọi món gì.",
+        "focus": "ご注文"
       },
       {
         "id": "gram_b7f87f17907825f16158",
@@ -2386,7 +2494,9 @@
         "m": "Nối hành động theo trình tự",
         "j": "朝ごはんを食べて、学校へ行きます。",
         "v": "Tôi ăn sáng rồi đi học.",
-        "category": 0
+        "category": 0,
+        "why": "Dạng て nối hai hành động theo thứ tự ăn sáng rồi đến trường.",
+        "focus": "食べて"
       },
       {
         "id": "gram_f8993616f6ba151fe60a",
@@ -2395,7 +2505,9 @@
         "m": "Nhờ hoặc yêu cầu làm một việc",
         "j": "ここに名前を書いてください。",
         "v": "Xin hãy viết tên ở đây.",
-        "category": 0
+        "category": 0,
+        "why": "書いてください yêu cầu người nghe viết tên ở đây.",
+        "focus": "書いてください"
       },
       {
         "id": "gram_88b1a22668081541fea8",
@@ -2404,7 +2516,9 @@
         "m": "Diễn tả việc đang xảy ra",
         "j": "今、本を読んでいます。",
         "v": "Bây giờ tôi đang đọc sách.",
-        "category": 9
+        "category": 9,
+        "why": "今 là bây giờ. 読んでいます diễn tả việc đang đọc ngay lúc nói.",
+        "focus": "読んでいます"
       },
       {
         "id": "gram_df3bbbb6a64d472e67a7",
@@ -2413,7 +2527,9 @@
         "m": "Đề nghị làm giúp",
         "j": "荷物を持ちましょうか。",
         "v": "Để tôi xách hành lý giúp nhé?",
-        "category": 1
+        "category": 1,
+        "why": "Người nói chủ động đề nghị mang hành lý giúp.",
+        "focus": "持ちましょうか"
       },
       {
         "id": "gram_a4cb689999b00c658c83",
@@ -2422,7 +2538,9 @@
         "m": "Miêu tả hiện tượng tự nhiên",
         "j": "雨が降っています。",
         "v": "Trời đang mưa.",
-        "category": 9
+        "category": 9,
+        "why": "が đánh dấu 雨 là chủ thể của hiện tượng 降る.",
+        "focus": "雨が"
       },
       {
         "id": "gram_44be35000f87cb81933a",
@@ -2431,7 +2549,9 @@
         "m": "Cho phép làm một việc",
         "j": "ここで写真を撮ってもいいです。",
         "v": "Bạn được phép chụp ảnh ở đây.",
-        "category": 12
+        "category": 12,
+        "why": "撮ってもいい cho biết người nghe được phép chụp ảnh.",
+        "focus": "撮ってもいい"
       },
       {
         "id": "gram_ccd536acd5acbfc07b7a",
@@ -2440,7 +2560,9 @@
         "m": "Cấm làm một việc",
         "j": "ここでたばこを吸ってはいけません。",
         "v": "Không được hút thuốc ở đây.",
-        "category": 3
+        "category": 3,
+        "why": "吸ってはいけません là quy định cấm hút thuốc tại đây.",
+        "focus": "吸ってはいけません"
       },
       {
         "id": "gram_dc959276cefff60b2b17",
@@ -2449,7 +2571,9 @@
         "m": "Nói trạng thái đang tiếp diễn",
         "j": "東京に住んでいます。",
         "v": "Tôi đang sống ở Tokyo.",
-        "category": 9
+        "category": 9,
+        "why": "住んでいます nói về nơi cư trú hiện tại, một trạng thái kéo dài.",
+        "focus": "住んでいます"
       },
       {
         "id": "gram_fd95a1f0263e30e354e6",
@@ -2458,7 +2582,9 @@
         "m": "Nói rằng mình không biết",
         "j": "その人を知りません。",
         "v": "Tôi không biết người đó.",
-        "category": 0
+        "category": 0,
+        "why": "Khi muốn nói mình không biết người đó, cách đáp thông dụng là 知りません.",
+        "focus": "知りません"
       },
       {
         "id": "gram_8a4569f0ff3d8218184d",
@@ -2467,7 +2593,9 @@
         "m": "Nối nhiều hành động liên tiếp",
         "j": "顔を洗って、朝ごはんを食べます。",
         "v": "Tôi rửa mặt rồi ăn sáng.",
-        "category": 0
+        "category": 0,
+        "why": "洗って dẫn đến hành động kế tiếp. Người nói rửa mặt trước khi ăn sáng.",
+        "focus": "洗って"
       },
       {
         "id": "gram_aef69c506af207de91e6",
@@ -2476,7 +2604,9 @@
         "m": "Nối các đặc điểm của đối tượng",
         "j": "この部屋は広くて明るいです。",
         "v": "Phòng này rộng và sáng.",
-        "category": 0
+        "category": 0,
+        "why": "広い đổi thành 広くて để nối hai đặc điểm rộng và sáng của cùng căn phòng.",
+        "focus": "広くて"
       },
       {
         "id": "gram_ef56251c70f56f07423f",
@@ -2485,7 +2615,9 @@
         "m": "Hỏi cách thức",
         "j": "駅までどうやって行きますか。",
         "v": "Đi đến ga bằng cách nào?",
-        "category": 6
+        "category": 6,
+        "why": "Người nói hỏi cách đến ga, chẳng hạn đi bằng phương tiện nào.",
+        "focus": "どうやって"
       },
       {
         "id": "gram_6f37cb103c11ee264e9a",
@@ -2494,7 +2626,9 @@
         "m": "Hỏi chọn một đối tượng cụ thể",
         "j": "どの本を読みますか。",
         "v": "Bạn đọc quyển sách nào?",
-        "category": 0
+        "category": 0,
+        "why": "どの phải đứng trước danh từ, ở đây là 本. Câu hỏi yêu cầu chọn một cuốn cụ thể.",
+        "focus": "どの"
       },
       {
         "id": "gram_71ac569104d25fc8d4c1",
@@ -2503,7 +2637,9 @@
         "m": "Phủ định hành động ở thể thông thường",
         "j": "今日は出かけない。",
         "v": "Hôm nay tôi không ra ngoài.",
-        "category": 0
+        "category": 0,
+        "why": "ない là đuôi phủ định thân mật. Người nói cho biết hôm nay mình không ra ngoài.",
+        "focus": "出かけない"
       },
       {
         "id": "gram_600dcc51e2c57fc0d57f",
@@ -2512,7 +2648,9 @@
         "m": "Yêu cầu đừng làm",
         "j": "ここで写真を撮らないでください。",
         "v": "Xin đừng chụp ảnh ở đây.",
-        "category": 3
+        "category": 3,
+        "why": "撮らないでください yêu cầu người nghe đừng chụp ảnh.",
+        "focus": "撮らないでください"
       },
       {
         "id": "gram_aa2b2196077fa9cc4ba9",
@@ -2521,7 +2659,9 @@
         "m": "Nêu việc bắt buộc phải làm",
         "j": "明日までに宿題を出さなければなりません。",
         "v": "Tôi phải nộp bài tập trước hạn ngày mai.",
-        "category": 0
+        "category": 0,
+        "why": "出さなければなりません diễn tả nghĩa vụ phải nộp bài đúng hạn.",
+        "focus": "出さなければなりません"
       },
       {
         "id": "gram_da2c384e1a18d7fc30ca",
@@ -2530,7 +2670,9 @@
         "m": "Nói không cần phải làm",
         "j": "今日は来なくてもいいです。",
         "v": "Hôm nay bạn không cần đến.",
-        "category": 12
+        "category": 12,
+        "why": "来なくてもいい cho biết hôm nay người nghe có thể vắng mặt.",
+        "focus": "来なくてもいい"
       },
       {
         "id": "gram_d4d4623d2f86be7c5cf7",
@@ -2539,7 +2681,9 @@
         "m": "Nêu thời hạn hoàn thành",
         "j": "五時までに帰ってください。",
         "v": "Xin hãy về trước hạn năm giờ.",
-        "category": 8
+        "category": 8,
+        "why": "五時までに đặt hạn chót. Việc về phải hoàn thành muộn nhất lúc năm giờ.",
+        "focus": "五時までに"
       },
       {
         "id": "gram_3bac82d80cd9de7fcbd3",
@@ -2548,7 +2692,9 @@
         "m": "Nói việc khó xảy ra như mong đợi",
         "j": "バスがなかなか来ません。",
         "v": "Mãi mà xe buýt không đến.",
-        "category": 0
+        "category": 0,
+        "why": "なかなか来ない nghĩa là đợi mãi xe buýt vẫn chưa đến.",
+        "focus": "なかなか来ません"
       },
       {
         "id": "gram_913836d29d53ea6a02cb",
@@ -2557,7 +2703,9 @@
         "m": "Nhấn mạnh lời mời hoặc mong muốn",
         "j": "ぜひ遊びに来てください。",
         "v": "Nhất định hãy đến chơi nhé.",
-        "category": 1
+        "category": 1,
+        "why": "ぜひ nhấn mạnh người nói rất mong người nghe đến chơi.",
+        "focus": "ぜひ"
       },
       {
         "id": "gram_c0754df3900f34e4a86f",
@@ -2566,7 +2714,9 @@
         "m": "Nói về kinh nghiệm đã từng làm",
         "j": "富士山に登ったことがあります。",
         "v": "Tôi đã từng leo núi Phú Sĩ.",
-        "category": 5
+        "category": 5,
+        "why": "登ったことがあります nói về trải nghiệm đã từng leo núi Phú Sĩ.",
+        "focus": "登ったことがあります"
       },
       {
         "id": "gram_406ab3e4677fb43a3738",
@@ -2575,7 +2725,9 @@
         "m": "Nêu suy nghĩ hoặc nhận định",
         "j": "明日は晴れると思います。",
         "v": "Tôi nghĩ ngày mai trời nắng.",
-        "category": 0
+        "category": 0,
+        "why": "と思います đánh dấu dự đoán trời nắng là ý kiến của người nói.",
+        "focus": "と思います"
       },
       {
         "id": "gram_c58933285fc55174887a",
@@ -2584,7 +2736,9 @@
         "m": "Nói nơi một sự kiện diễn ra",
         "j": "学校でお祭りがあります。",
         "v": "Ở trường có lễ hội.",
-        "category": 6
+        "category": 6,
+        "why": "学校で chỉ nơi lễ hội diễn ra. Với một sự kiện, địa điểm dùng で.",
+        "focus": "学校で"
       },
       {
         "id": "gram_df5aa43009157b1ed840",
@@ -2593,7 +2747,9 @@
         "m": "Nêu dịp hoặc tình huống",
         "j": "会議で意見を言います。",
         "v": "Tôi phát biểu ý kiến trong cuộc họp.",
-        "category": 0
+        "category": 0,
+        "why": "会議で chỉ dịp hoặc hoàn cảnh người nói đưa ra ý kiến.",
+        "focus": "会議で"
       },
       {
         "id": "gram_36690ce87668b2c99c65",
@@ -2602,7 +2758,9 @@
         "m": "Nói tắt ý phải làm",
         "j": "もう帰らないと。",
         "v": "Tôi phải về rồi.",
-        "category": 0
+        "category": 0,
+        "why": "帰らないと lược phần kết như いけない. Người nói tự nhắc mình phải về.",
+        "focus": "帰らないと"
       },
       {
         "id": "gram_6af5e933f45a65c5bd24",
@@ -2611,7 +2769,9 @@
         "m": "Nêu kết quả tự nhiên hoặc tất yếu",
         "j": "このボタンを押すと、ドアが開きます。",
         "v": "Ấn nút này thì cửa sẽ mở.",
-        "category": 0
+        "category": 0,
+        "why": "押すと nối thao tác bấm nút với kết quả tự động là cửa mở.",
+        "focus": "押すと"
       },
       {
         "id": "gram_f28df9f9529c621f6bbe",
@@ -2620,7 +2780,9 @@
         "m": "Miêu tả đối tượng được chú ý",
         "j": "この道は車が多いです。",
         "v": "Con đường này có nhiều xe.",
-        "category": 0
+        "category": 0,
+        "why": "この道は nêu chủ đề là con đường. 車が多い miêu tả lượng xe trên đường ấy.",
+        "focus": "車が"
       },
       {
         "id": "gram_06fd0c677e69bd488130",
@@ -2629,7 +2791,9 @@
         "m": "Nhấn mạnh người thực hiện hành động",
         "j": "田中さんが手伝ってくれました。",
         "v": "Chính anh Tanaka đã giúp tôi.",
-        "category": 0
+        "category": 0,
+        "why": "田中さんが xác định chính anh Tanaka là người đã giúp.",
+        "focus": "田中さんが"
       },
       {
         "id": "gram_6ca6d1f8391129d33d6f",
@@ -2638,7 +2802,9 @@
         "m": "Hỏi ai thực hiện hành động",
         "j": "だれが来ますか。",
         "v": "Ai sẽ đến?",
-        "category": 0
+        "category": 0,
+        "why": "が đi sau だれ khi người thực hiện hành động là điều cần hỏi.",
+        "focus": "だれが"
       },
       {
         "id": "gram_a1664c4dd4116f9dad41",
@@ -2647,7 +2813,9 @@
         "m": "Đánh dấu chủ thể trong mệnh đề điều kiện",
         "j": "雨が降ったら、行きません。",
         "v": "Nếu trời mưa thì tôi không đi.",
-        "category": 0
+        "category": 0,
+        "why": "が chỉ chủ thể của 降る là 雨. Phần tạo nghĩa “nếu” là たら trong 降ったら.",
+        "focus": "雨が"
       },
       {
         "id": "gram_2027a946eba100973f5c",
@@ -2656,7 +2824,9 @@
         "m": "Nêu điều kiện giả định",
         "j": "もし時間があったら、来てください。",
         "v": "Nếu có thời gian thì hãy đến nhé.",
-        "category": 0
+        "category": 0,
+        "why": "時間があったら đặt điều kiện “nếu có thời gian” cho lời mời đến.",
+        "focus": "もし時間があったら"
       },
       {
         "id": "gram_d22d517e20cfb1a67e62",
@@ -2665,7 +2835,9 @@
         "m": "Nói kết quả trái với điều kiện",
         "j": "雨が降っても、行きます。",
         "v": "Dù trời mưa tôi vẫn đi.",
-        "category": 0
+        "category": 0,
+        "why": "雨が降っても nghĩa là ngay cả nếu trời mưa. Dự định đi vẫn giữ nguyên.",
+        "focus": "雨が降っても"
       }
     ]
   },
@@ -5339,7 +5511,9 @@
         "m": "Giải thích hoàn cảnh hoặc lý do",
         "j": "バスが来なかったんです。",
         "v": "Vì xe buýt đã không đến.",
-        "category": 7
+        "category": 7,
+        "why": "来なかったんです giải thích hoàn cảnh bằng việc xe buýt đã không đến.",
+        "focus": "んです"
       },
       {
         "id": "gram_98b3d48a81319afb221e",
@@ -5348,7 +5522,9 @@
         "m": "Mở lời trước khi nhờ hoặc hỏi",
         "j": "日本語で書いたんですが、見ていただけませんか。",
         "v": "Tôi viết bằng tiếng Nhật rồi, anh/chị xem giúp được không?",
-        "category": 0
+        "category": 0,
+        "why": "んですが mở lời bằng việc mình đã viết bằng tiếng Nhật trước khi nhờ người nghe xem giúp.",
+        "focus": "んですが"
       },
       {
         "id": "gram_8d509a050f4d30792093",
@@ -5357,7 +5533,9 @@
         "m": "Xin lời khuyên nên làm thế nào",
         "j": "どこで切符を買ったらいいですか。",
         "v": "Tôi nên mua vé ở đâu?",
-        "category": 6
+        "category": 6,
+        "why": "買ったらいいですか hỏi xin chỉ dẫn về nơi nên mua vé.",
+        "focus": "買ったらいいですか"
       },
       {
         "id": "gram_baf211a56f70f2e2ed26",
@@ -5366,7 +5544,9 @@
         "m": "Đưa đối tượng lên làm chủ đề",
         "j": "魚は好きですが、肉はあまり好きじゃありません。",
         "v": "Cá thì tôi thích, nhưng thịt thì không thích lắm.",
-        "category": 0
+        "category": 0,
+        "why": "Hai lần は đặt cá và thịt cạnh nhau để đối chiếu sở thích.",
+        "focus": "魚は"
       },
       {
         "id": "gram_0bb14ff1123703d66e13",
@@ -5375,7 +5555,9 @@
         "m": "Diễn tả khả năng làm được",
         "j": "日本語が話せます。",
         "v": "Tôi có thể nói tiếng Nhật.",
-        "category": 0
+        "category": 0,
+        "why": "話せます là dạng khả năng của 話します. Người nói có khả năng nói tiếng Nhật.",
+        "focus": "話せます"
       },
       {
         "id": "gram_00cd708ffd3e529da8c7",
@@ -5384,7 +5566,9 @@
         "m": "Nói hiện tại vẫn chưa làm được",
         "j": "まだ漢字が読めません。",
         "v": "Tôi vẫn chưa đọc được chữ Hán.",
-        "category": 0
+        "category": 0,
+        "why": "まだ đi với 読めません cho biết đến hiện tại vẫn chưa đọc được chữ Hán.",
+        "focus": "まだ漢字が読めません"
       },
       {
         "id": "gram_b315dfc4e95f61be895e",
@@ -5393,7 +5577,9 @@
         "m": "Giới hạn: chỉ có như vậy",
         "j": "百円しかありません。",
         "v": "Tôi chỉ có một trăm yên.",
-        "category": 8
+        "category": 8,
+        "why": "しか đi với ありません để giới hạn số tiền ở đúng một trăm yên.",
+        "focus": "百円しかありません"
       },
       {
         "id": "gram_23c613cb8f08a6087757",
@@ -5402,7 +5588,9 @@
         "m": "Đối chiếu hai đối tượng",
         "j": "英語は話せますが、日本語は話せません。",
         "v": "Tôi nói được tiếng Anh nhưng không nói được tiếng Nhật.",
-        "category": 4
+        "category": 4,
+        "why": "が nối hai ý tương phản. Hai lần は đối chiếu khả năng nói tiếng Anh và tiếng Nhật.",
+        "focus": "英語は話せますが、日本語は話せません"
       },
       {
         "id": "gram_e83fac9beadf13aca2a7",
@@ -5411,7 +5599,9 @@
         "m": "Nói một công trình mới được hoàn thành",
         "j": "駅の前に店ができました。",
         "v": "Một cửa hàng đã được xây xong trước ga.",
-        "category": 6
+        "category": 6,
+        "why": "駅の前に là địa điểm. 店ができました nói rằng ở đó đã có một cửa hàng mới.",
+        "focus": "店ができました"
       },
       {
         "id": "gram_4ffe4fbfbb34295170f5",
@@ -5423,7 +5613,9 @@
         "category": 0,
         "avoid": [
           9
-        ]
+        ],
+        "why": "見えます diễn tả việc biển nằm trong tầm nhìn từ vị trí hiện tại.",
+        "focus": "見えます"
       },
       {
         "id": "gram_7fc44d62e3093e2d7e47",
@@ -5432,7 +5624,9 @@
         "m": "Diễn tả hai hành động đồng thời",
         "j": "音楽を聞きながら、料理します。",
         "v": "Tôi vừa nghe nhạc vừa nấu ăn.",
-        "category": 0
+        "category": 0,
+        "why": "ながら nối việc nghe nhạc với việc nấu ăn do cùng một người thực hiện.",
+        "focus": "聞きながら"
       },
       {
         "id": "gram_9b05cc16ecd09db5860b",
@@ -5441,7 +5635,9 @@
         "m": "Diễn tả thói quen lặp lại",
         "j": "毎朝、この公園を走っています。",
         "v": "Sáng nào tôi cũng chạy ở công viên này.",
-        "category": 9
+        "category": 9,
+        "why": "毎朝 cho biết chạy ở công viên là thói quen lặp lại mỗi sáng.",
+        "focus": "毎朝、この公園を走っています"
       },
       {
         "id": "gram_2865904aabc2d1869831",
@@ -5450,7 +5646,9 @@
         "m": "Liệt kê nhiều lý do hoặc đặc điểm",
         "j": "この店は安いし、おいしいし、よく来ます。",
         "v": "Cửa hàng này vừa rẻ vừa ngon nên tôi thường đến.",
-        "category": 7
+        "category": 7,
+        "why": "安いし và おいしいし liệt kê hai lý do khiến người nói thường đến cửa hàng.",
+        "focus": "安いし、おいしいし"
       },
       {
         "id": "gram_ff242f14b5d670e86d99",
@@ -5459,7 +5657,9 @@
         "m": "Miêu tả trạng thái sau một thay đổi",
         "j": "窓が開いています。",
         "v": "Cửa sổ đang mở.",
-        "category": 9
+        "category": 9,
+        "why": "開いています miêu tả trạng thái hiện tại của cửa sổ sau khi nó mở.",
+        "focus": "開いています"
       },
       {
         "id": "gram_c56f6d01ce819c9ad2a6",
@@ -5468,7 +5668,9 @@
         "m": "Nói trạng thái của vật đang làm chủ đề",
         "j": "このいすは壊れています。",
         "v": "Chiếc ghế này bị hỏng.",
-        "category": 9
+        "category": 9,
+        "why": "壊れています cho biết chiếc ghế hiện đang hỏng.",
+        "focus": "壊れています"
       },
       {
         "id": "gram_8bcbba71cd3f643a677c",
@@ -5477,7 +5679,9 @@
         "m": "Nói việc đã lỡ làm, có tiếc nuối",
         "j": "財布を忘れてしまいました。",
         "v": "Tôi lỡ quên ví mất rồi.",
-        "category": 0
+        "category": 0,
+        "why": "忘れてしまいました thể hiện sự tiếc nuối vì lỡ quên ví.",
+        "focus": "忘れてしまいました"
       },
       {
         "id": "gram_28fa0f7960cbf26bef78",
@@ -5486,7 +5690,9 @@
         "m": "Nói thay đổi xảy ra ở chính đối tượng",
         "j": "電気が消えました。",
         "v": "Đèn đã tắt.",
-        "category": 0
+        "category": 0,
+        "why": "消えました là tự động từ. Câu cho biết đèn đã tắt, không nêu ai tắt.",
+        "focus": "消えました"
       },
       {
         "id": "gram_e85cc1aded682dbb1de2",
@@ -5495,7 +5701,9 @@
         "m": "Nói đã làm xong hoàn toàn",
         "j": "宿題を全部やってしまいました。",
         "v": "Tôi đã làm xong hết bài tập.",
-        "category": 0
+        "category": 0,
+        "why": "全部 cùng やってしまいました nhấn mạnh bài tập đã được làm hết.",
+        "focus": "全部やってしまいました"
       },
       {
         "id": "gram_45ff07cfc362e4908e99",
@@ -5504,7 +5712,9 @@
         "m": "Chỉ một nơi chưa xác định",
         "j": "どこかにかぎを置きました。",
         "v": "Tôi đã để chìa khóa ở đâu đó.",
-        "category": 6
+        "category": 6,
+        "why": "どこかに chỉ một chỗ chưa xác định mà người nói đã để chìa khóa.",
+        "focus": "どこかに"
       },
       {
         "id": "gram_ae73d16b2e91e32333b7",
@@ -5513,7 +5723,9 @@
         "m": "Nói trạng thái do ai đó chủ động làm sẵn",
         "j": "窓が開けてあります。",
         "v": "Cửa sổ đã được ai đó mở sẵn.",
-        "category": 9
+        "category": 9,
+        "why": "開けてあります cho thấy có người đã chủ động mở cửa sổ và để nguyên như vậy.",
+        "focus": "開けてあります"
       },
       {
         "id": "gram_e6877b7de96d22f289b6",
@@ -5522,7 +5734,9 @@
         "m": "Làm trước để chuẩn bị",
         "j": "旅行の前に切符を買っておきます。",
         "v": "Tôi mua vé sẵn trước chuyến đi.",
-        "category": 10
+        "category": 10,
+        "why": "買っておきます là mua vé trước để chuẩn bị cho chuyến đi.",
+        "focus": "買っておきます"
       },
       {
         "id": "gram_be8850d07366df80dad5",
@@ -5531,7 +5745,9 @@
         "m": "Nói hành động hoặc trạng thái vẫn tiếp tục",
         "j": "まだ雨が降っています。",
         "v": "Trời vẫn đang mưa.",
-        "category": 9
+        "category": 9,
+        "why": "まだ và 降っています cho biết mưa vẫn tiếp diễn.",
+        "focus": "まだ雨が降っています"
       },
       {
         "id": "gram_c99b54b4d36d3fbda061",
@@ -5540,7 +5756,9 @@
         "m": "Nói sự việc lặp lại",
         "j": "また来週会いましょう。",
         "v": "Tuần sau chúng ta lại gặp nhé.",
-        "category": 1
+        "category": 1,
+        "why": "また đi với 来週 để nói đến lần gặp tiếp theo.",
+        "focus": "また"
       },
       {
         "id": "gram_e0201c8d0b3b9a40727c",
@@ -5549,7 +5767,9 @@
         "m": "Nêu một vài ví dụ",
         "j": "休みの日は映画とか買い物とかに行きます。",
         "v": "Ngày nghỉ tôi đi xem phim, mua sắm chẳng hạn.",
-        "category": 0
+        "category": 0,
+        "why": "とか nêu vài ví dụ về hoạt động ngày nghỉ và để mở những khả năng khác.",
+        "focus": "映画とか買い物とか"
       },
       {
         "id": "gram_0fb44f7d188cb04768ed",
@@ -5558,7 +5778,9 @@
         "m": "Thêm một đối tượng cùng thuộc phạm vi",
         "j": "友だちにも知らせます。",
         "v": "Tôi sẽ báo cả cho bạn nữa.",
-        "category": 0
+        "category": 0,
+        "why": "も theo sau に trong 友だちにも để thêm bạn bè vào số người sẽ được báo.",
+        "focus": "友だちにも"
       },
       {
         "id": "gram_ef24612ce7cbedea5e78",
@@ -5567,7 +5789,9 @@
         "m": "Rủ người nghe cùng làm bằng thể thân mật",
         "j": "いっしょに帰ろう。",
         "v": "Cùng về nào.",
-        "category": 1
+        "category": 1,
+        "why": "帰ろう là dạng ý chí của 帰る. いっしょに cho biết đây là lời rủ cùng về.",
+        "focus": "帰ろう"
       },
       {
         "id": "gram_55a71d718f7ed186295c",
@@ -5576,7 +5800,9 @@
         "m": "Nêu ý định của người nói",
         "j": "来年、日本へ行くつもりです。",
         "v": "Tôi định năm sau đi Nhật.",
-        "category": 10
+        "category": 10,
+        "why": "行くつもり diễn tả ý định cá nhân đi Nhật vào năm sau.",
+        "focus": "行くつもり"
       },
       {
         "id": "gram_fd3bd347f34acb4b5179",
@@ -5585,7 +5811,9 @@
         "m": "Nêu kế hoạch hoặc lịch đã định",
         "j": "会議は三時の予定です。",
         "v": "Cuộc họp dự kiến lúc ba giờ.",
-        "category": 10
+        "category": 10,
+        "why": "三時の予定 cho biết giờ dự kiến của cuộc họp.",
+        "focus": "三時の予定"
       },
       {
         "id": "gram_2df91bd6a021df7d4fab",
@@ -5594,7 +5822,9 @@
         "m": "Nói việc vẫn chưa làm xong",
         "j": "まだ昼ごはんを食べていません。",
         "v": "Tôi vẫn chưa ăn trưa.",
-        "category": 0
+        "category": 0,
+        "why": "まだ…ていません diễn tả việc ăn trưa tính đến lúc nói vẫn chưa diễn ra.",
+        "focus": "まだ昼ごはんを食べていません"
       },
       {
         "id": "gram_bfe48172af4335b331e2",
@@ -5603,7 +5833,9 @@
         "m": "Đưa ra lời khuyên",
         "j": "今日は早く寝たほうがいいです。",
         "v": "Hôm nay bạn nên ngủ sớm.",
-        "category": 0
+        "category": 0,
+        "why": "寝たほうがいい đưa ra lời khuyên cho người nghe đi ngủ sớm.",
+        "focus": "寝たほうがいい"
       },
       {
         "id": "gram_050914449b09ad86cd0e",
@@ -5612,7 +5844,9 @@
         "m": "Phỏng đoán điều có khả năng xảy ra",
         "j": "明日は雨でしょう。",
         "v": "Ngày mai có lẽ trời mưa.",
-        "category": 0
+        "category": 0,
+        "why": "でしょう sau 雨 cho thấy đây là dự đoán về thời tiết ngày mai.",
+        "focus": "でしょう"
       },
       {
         "id": "gram_83dcafc4003adc3a2542",
@@ -5621,7 +5855,9 @@
         "m": "Nêu một khả năng chưa chắc chắn",
         "j": "明日は雪が降るかもしれません。",
         "v": "Ngày mai có thể có tuyết rơi.",
-        "category": 0
+        "category": 0,
+        "why": "かもしれません nêu tuyết rơi như một khả năng mà người nói chưa chắc chắn.",
+        "focus": "かもしれません"
       },
       {
         "id": "gram_313af065b39194c8edcb",
@@ -5630,7 +5866,9 @@
         "m": "Nêu lượng hoặc phạm vi cần thiết",
         "j": "三人でこの仕事をします。",
         "v": "Ba người chúng tôi làm công việc này.",
-        "category": 8
+        "category": 8,
+        "why": "三人で cho biết cả nhóm có ba người cùng làm công việc.",
+        "focus": "三人で"
       },
       {
         "id": "gram_60832514a3d0d9ab5328",
@@ -5639,7 +5877,9 @@
         "m": "Ra lệnh hoặc cấm đoán mạnh",
         "j": "ここに入るな。",
         "v": "Không được vào đây.",
-        "category": 3
+        "category": 3,
+        "why": "入るな là mệnh lệnh cấm. な theo sau động từ dạng từ điển.",
+        "focus": "入るな"
       },
       {
         "id": "gram_35542c2c1dd5bbcd0938",
@@ -5648,7 +5888,9 @@
         "m": "Yêu cầu thân mật, có sắc thái mạnh",
         "j": "ちょっと待ってくれ。",
         "v": "Chờ tôi một chút.",
-        "category": 0
+        "category": 0,
+        "why": "待ってくれ là yêu cầu trực tiếp, thân mật hoặc khá mạnh tùy quan hệ người nói.",
+        "focus": "待ってくれ"
       },
       {
         "id": "gram_6c32a3808141226b0ef8",
@@ -5657,7 +5899,9 @@
         "m": "Nói cách đọc chữ hoặc từ",
         "j": "この漢字は「やま」と読みます。",
         "v": "Chữ Hán này đọc là yama.",
-        "category": 0
+        "category": 0,
+        "why": "と đặt sau やま để trích cách đọc của chữ Hán.",
+        "focus": "と読みます"
       },
       {
         "id": "gram_923755037b1e32c4abfc",
@@ -5666,7 +5910,9 @@
         "m": "Giải thích ý nghĩa",
         "j": "「無料」はお金がいらないという意味です。",
         "v": "Miễn phí nghĩa là không cần trả tiền.",
-        "category": 0
+        "category": 0,
+        "why": "という意味です giới thiệu lời giải nghĩa của 無料 là không mất tiền.",
+        "focus": "という意味です"
       },
       {
         "id": "gram_1e537c43e91a95397cb4",
@@ -5675,7 +5921,9 @@
         "m": "Thuật lại lời người khác đã nói",
         "j": "田中さんは明日来ると言っていました。",
         "v": "Anh Tanaka đã nói rằng ngày mai sẽ đến.",
-        "category": 11
+        "category": 11,
+        "why": "と言っていました đánh dấu phần đứng trước là lời anh Tanaka đã nói.",
+        "focus": "と言っていました"
       },
       {
         "id": "gram_f4db883f0c9b9758c6ea",
@@ -5684,7 +5932,9 @@
         "m": "Nhờ chuyển lời một cách lịch sự",
         "j": "明日休むと伝えていただけませんか。",
         "v": "Anh/chị nhắn giúp rằng ngày mai tôi nghỉ được không?",
-        "category": 0
+        "category": 0,
+        "why": "と đánh dấu nội dung “ngày mai tôi nghỉ”. 伝えていただけませんか nhờ người nghe chuyển lời.",
+        "focus": "と伝えていただけませんか"
       },
       {
         "id": "gram_bab92e00561f694906b7",
@@ -5693,7 +5943,9 @@
         "m": "Làm theo đúng hướng dẫn hoặc mẫu",
         "j": "説明書のとおりに組み立てます。",
         "v": "Tôi lắp ráp theo đúng sách hướng dẫn.",
-        "category": 0
+        "category": 0,
+        "why": "説明書のとおりに là làm đúng theo cách ghi trong sách hướng dẫn.",
+        "focus": "説明書のとおりに"
       },
       {
         "id": "gram_3a0c6c2865e97323352f",
@@ -5702,7 +5954,9 @@
         "m": "Nêu việc làm sau một việc khác",
         "j": "ごはんを食べたあとで、散歩します。",
         "v": "Ăn cơm xong tôi sẽ đi dạo.",
-        "category": 0
+        "category": 0,
+        "why": "食べたあとで đặt việc đi dạo sau khi ăn cơm.",
+        "focus": "食べたあとで"
       },
       {
         "id": "gram_f60acb6cd31be12da06e",
@@ -5711,7 +5965,9 @@
         "m": "Làm việc sau mà không làm việc trước",
         "j": "朝ごはんを食べないで、出かけました。",
         "v": "Tôi ra ngoài mà không ăn sáng.",
-        "category": 0
+        "category": 0,
+        "why": "食べないで cho biết người nói đã ra khỏi nhà mà bỏ qua bữa sáng.",
+        "focus": "食べないで"
       },
       {
         "id": "gram_8c522cb8aaeb0589acd8",
@@ -5720,7 +5976,9 @@
         "m": "Nêu điều kiện",
         "j": "安ければ、買います。",
         "v": "Nếu rẻ thì tôi mua.",
-        "category": 0
+        "category": 0,
+        "why": "安ければ đặt điều kiện giá rẻ cho quyết định mua.",
+        "focus": "安ければ"
       },
       {
         "id": "gram_88cb903c640eb33029ea",
@@ -5729,7 +5987,9 @@
         "m": "Hỏi cách xử lý hoặc nên làm gì",
         "j": "どうすればいいですか。",
         "v": "Tôi nên làm thế nào?",
-        "category": 0
+        "category": 0,
+        "why": "どうすればいいですか xin người nghe chỉ cho mình nên làm gì.",
+        "focus": "どうすればいいですか"
       },
       {
         "id": "gram_0f852e511bdf38542274",
@@ -5738,7 +5998,9 @@
         "m": "Nêu điều kiện theo chủ đề được nhắc đến",
         "j": "京都なら、このお寺が有名です。",
         "v": "Nếu nói đến Kyoto thì ngôi chùa này nổi tiếng.",
-        "category": 0
+        "category": 0,
+        "why": "京都なら lấy Kyoto làm chủ đề cho lời giới thiệu ngôi chùa.",
+        "focus": "京都なら"
       },
       {
         "id": "gram_36c650401475c7efb943",
@@ -5747,7 +6009,9 @@
         "m": "Hỏi xem có vật phù hợp hay không",
         "j": "もっと小さいのはありませんか。",
         "v": "Có cái nào nhỏ hơn không ạ?",
-        "category": 0
+        "category": 0,
+        "why": "小さいの thay cho món đồ nhỏ hơn. ありませんか hỏi xem có lựa chọn ấy không.",
+        "focus": "小さいのはありませんか"
       },
       {
         "id": "gram_21cb5fb5ee86c2432750",
@@ -5756,7 +6020,9 @@
         "m": "Nêu mục tiêu cần đạt hoặc tránh",
         "j": "忘れないように、メモします。",
         "v": "Tôi ghi chú để không quên.",
-        "category": 0
+        "category": 0,
+        "why": "忘れないように cho biết mục đích ghi chú là để khỏi quên.",
+        "focus": "忘れないように"
       },
       {
         "id": "gram_6bda9085d1654ad405ea",
@@ -5765,7 +6031,9 @@
         "m": "Nói sự thay đổi về khả năng",
         "j": "日本語の新聞が読めるようになりました。",
         "v": "Tôi đã đọc được báo tiếng Nhật rồi.",
-        "category": 0
+        "category": 0,
+        "why": "読めるようになりました diễn tả sự thay đổi từ chưa đọc được sang đọc được.",
+        "focus": "読めるようになりました"
       },
       {
         "id": "gram_246cb82474ca527bb2a1",
@@ -5774,7 +6042,9 @@
         "m": "Cố gắng duy trì một cách làm",
         "j": "毎日、野菜を食べるようにしています。",
         "v": "Tôi cố gắng ăn rau mỗi ngày.",
-        "category": 0
+        "category": 0,
+        "why": "ようにしています cho biết người nói cố duy trì việc ăn rau mỗi ngày.",
+        "focus": "食べるようにしています"
       },
       {
         "id": "gram_e728f699281a1cec2f8c",
@@ -5783,7 +6053,9 @@
         "m": "Yêu cầu cố gắng thực hiện",
         "j": "遅れないようにしてください。",
         "v": "Xin hãy cố gắng đừng đến muộn.",
-        "category": 0
+        "category": 0,
+        "why": "遅れないようにしてください nhờ người nghe chú ý để tránh đến muộn.",
+        "focus": "遅れないようにしてください"
       },
       {
         "id": "gram_c7d66fb49c955b836fa2",
@@ -5792,7 +6064,9 @@
         "m": "Dùng tính từ bổ nghĩa cho hành động",
         "j": "もっとゆっくり、静かに話してください。",
         "v": "Xin hãy nói chậm hơn và nhỏ nhẹ.",
-        "category": 0
+        "category": 0,
+        "why": "静かな đổi thành 静かに trước động từ để miêu tả cách nói.",
+        "focus": "静かに"
       },
       {
         "id": "gram_621da9c4275101a18647",
@@ -5801,7 +6075,9 @@
         "m": "Nói người chịu tác động của hành động",
         "j": "わたしは先生にほめられました。",
         "v": "Tôi được thầy giáo khen.",
-        "category": 0
+        "category": 0,
+        "why": "ほめられました đặt người được khen làm chủ đề. 先生に nêu người khen.",
+        "focus": "ほめられました"
       },
       {
         "id": "gram_0914292fde04c05e4e4c",
@@ -5810,7 +6086,9 @@
         "m": "Nêu sự việc được thực hiện với đối tượng",
         "j": "この本は多くの人に読まれています。",
         "v": "Cuốn sách này được nhiều người đọc.",
-        "category": 0
+        "category": 0,
+        "why": "読まれています là thể bị động. Quyển sách là đối tượng được nhiều người đọc.",
+        "focus": "読まれています"
       },
       {
         "id": "gram_f9b74cb701cd0a34659f",
@@ -5819,7 +6097,9 @@
         "m": "Nêu tác giả hoặc người tạo ra",
         "j": "この絵は有名な画家によって描かれました。",
         "v": "Bức tranh này do một họa sĩ nổi tiếng vẽ.",
-        "category": 0
+        "category": 0,
+        "why": "によって giới thiệu người đã vẽ bức tranh trong câu bị động.",
+        "focus": "画家によって"
       },
       {
         "id": "gram_1a6218892b7729a9b93a",
@@ -5828,7 +6108,9 @@
         "m": "Nêu nguyên liệu hoặc chất liệu",
         "j": "この机は木で作られています。",
         "v": "Chiếc bàn này được làm bằng gỗ.",
-        "category": 0
+        "category": 0,
+        "why": "木で cho biết gỗ là vật liệu làm ra chiếc bàn.",
+        "focus": "木で"
       },
       {
         "id": "gram_bea4557cf282f1d773bb",
@@ -5837,7 +6119,9 @@
         "m": "Đánh giá một hoạt động",
         "j": "毎日運動するのは大切です。",
         "v": "Vận động mỗi ngày là quan trọng.",
-        "category": 0
+        "category": 0,
+        "why": "の biến 毎日運動する thành một việc có thể nhận xét là quan trọng.",
+        "focus": "運動するのは"
       },
       {
         "id": "gram_606d9c9edb311e504465",
@@ -5846,7 +6130,9 @@
         "m": "Nêu sở thích hoặc năng lực với hoạt động",
         "j": "わたしは泳ぐのが好きです。",
         "v": "Tôi thích bơi.",
-        "category": 0
+        "category": 0,
+        "why": "の biến 泳ぐ thành tên hoạt động, còn が đánh dấu hoạt động mà người nói thích.",
+        "focus": "泳ぐのが"
       },
       {
         "id": "gram_b610b3be6b3093602f1b",
@@ -5855,7 +6141,9 @@
         "m": "Nói đã quên làm việc gì",
         "j": "電気を消すのを忘れました。",
         "v": "Tôi quên tắt đèn.",
-        "category": 0
+        "category": 0,
+        "why": "電気を消すの là việc tắt điện. Cả cụm là điều người nói đã quên làm.",
+        "focus": "消すのを忘れました"
       },
       {
         "id": "gram_6e532156ea03185dc4a6",
@@ -5864,7 +6152,9 @@
         "m": "Hỏi có biết sự việc hay không",
         "j": "田中さんが結婚したのを知っていますか。",
         "v": "Bạn có biết anh Tanaka đã kết hôn không?",
-        "category": 0
+        "category": 0,
+        "why": "の gom sự việc anh Tanaka đã kết hôn thành điều người nói hỏi xem đối phương có biết.",
+        "focus": "結婚したのを知っていますか"
       },
       {
         "id": "gram_75a03cb32fe4783546c1",
@@ -5873,7 +6163,9 @@
         "m": "Nhấn mạnh thông tin cần xác định",
         "j": "わたしが生まれたのは大阪です。",
         "v": "Nơi tôi sinh ra là Osaka.",
-        "category": 0
+        "category": 0,
+        "why": "のは đưa thông tin cần xác định lên trước. 大阪です cung cấp câu trả lời về nơi sinh.",
+        "focus": "生まれたのは"
       },
       {
         "id": "gram_df2e7dcd55ffc31650fd",
@@ -5882,7 +6174,9 @@
         "m": "Dùng dạng danh từ chỉ lượt đi và lượt về",
         "j": "帰りにスーパーへ寄ります。",
         "v": "Trên đường về tôi sẽ ghé siêu thị.",
-        "category": 6
+        "category": 6,
+        "why": "帰りに nghĩa là trên đường về, đây là lúc người nói ghé siêu thị.",
+        "focus": "帰りに"
       },
       {
         "id": "gram_2bea9f9f42528cd9ecc6",
@@ -5891,7 +6185,9 @@
         "m": "Nêu nguyên nhân dẫn tới cảm xúc hoặc trạng thái",
         "j": "ニュースを聞いて、びっくりしました。",
         "v": "Nghe tin đó tôi rất ngạc nhiên.",
-        "category": 7
+        "category": 7,
+        "why": "聞いて dẫn tới phản ứng びっくりしました. Việc nghe tin gây ra sự ngạc nhiên.",
+        "focus": "聞いて"
       },
       {
         "id": "gram_f97dbcd8a2585a2f6dd3",
@@ -5900,7 +6196,9 @@
         "m": "Nêu nguyên nhân của sự việc",
         "j": "台風で電車が止まりました。",
         "v": "Vì bão nên tàu điện đã dừng.",
-        "category": 7
+        "category": 7,
+        "why": "台風で chỉ nguyên nhân khiến tàu ngừng chạy.",
+        "focus": "台風で"
       },
       {
         "id": "gram_d1ff4908e7a9c69cd677",
@@ -5909,7 +6207,9 @@
         "m": "Trình bày lý do nhẹ nhàng",
         "j": "雨が降っているので、出かけません。",
         "v": "Vì trời đang mưa nên tôi không ra ngoài.",
-        "category": 7
+        "category": 7,
+        "why": "ので theo sau nguyên nhân trời đang mưa và dẫn đến quyết định ở nhà.",
+        "focus": "ので"
       },
       {
         "id": "gram_ce464195b8d1bd07cd6a",
@@ -5918,7 +6218,9 @@
         "m": "Nói việc xảy ra giữa quá trình",
         "j": "学校へ行く途中で、友だちに会いました。",
         "v": "Trên đường đi học tôi gặp bạn.",
-        "category": 6
+        "category": 6,
+        "why": "途中で cho biết cuộc gặp xảy ra giữa đường đến trường.",
+        "focus": "途中で"
       },
       {
         "id": "gram_c15a20f27bebb2a69c66",
@@ -5927,7 +6229,9 @@
         "m": "Đưa câu hỏi có từ nghi vấn vào trong câu",
         "j": "会議が何時に始まるか、教えてください。",
         "v": "Xin cho biết cuộc họp bắt đầu lúc mấy giờ.",
-        "category": 8
+        "category": 8,
+        "why": "何時に始まるか là một câu hỏi nằm trong câu nhờ người nghe cho biết giờ bắt đầu.",
+        "focus": "何時に始まるか"
       },
       {
         "id": "gram_7ae07064a304a7e24864",
@@ -5936,7 +6240,9 @@
         "m": "Đưa câu hỏi có hay không vào trong câu",
         "j": "明日行けるかどうか、わかりません。",
         "v": "Tôi chưa biết ngày mai có đi được không.",
-        "category": 0
+        "category": 0,
+        "why": "かどうか đặt ra hai khả năng là đi được hoặc không đi được.",
+        "focus": "行けるかどうか"
       },
       {
         "id": "gram_373c9bfe3691055fe847",
@@ -5945,7 +6251,9 @@
         "m": "Thử làm một việc",
         "j": "この服を着てみます。",
         "v": "Tôi thử mặc bộ đồ này.",
-        "category": 0
+        "category": 0,
+        "why": "着てみます nghĩa là mặc thử để xem bộ đồ thế nào.",
+        "focus": "着てみます"
       },
       {
         "id": "gram_364f373af0b0abc86016",
@@ -5954,7 +6262,9 @@
         "m": "Biến tính từ thành danh từ chỉ mức độ",
         "j": "この箱の重さを測ります。",
         "v": "Tôi đo trọng lượng của chiếc hộp này.",
-        "category": 8
+        "category": 8,
+        "why": "重い bỏ い rồi thêm さ thành 重さ, danh từ chỉ trọng lượng.",
+        "focus": "重さ"
       },
       {
         "id": "gram_73cbc751572828cc3ec3",
@@ -5963,7 +6273,9 @@
         "m": "Hỏi một cách lịch sự, dè dặt",
         "j": "これはいくらでしょうか。",
         "v": "Cái này giá bao nhiêu ạ?",
-        "category": 8
+        "category": 8,
+        "why": "でしょうか làm câu hỏi về giá trở nên lịch sự và mềm hơn.",
+        "focus": "でしょうか"
       },
       {
         "id": "gram_612e10dc532a27030faf",
@@ -5972,7 +6284,9 @@
         "m": "Nhận từ người khác bằng lời khiêm nhường",
         "j": "先生に本をいただきました。",
         "v": "Tôi đã nhận sách từ thầy giáo.",
-        "category": 0
+        "category": 0,
+        "why": "いただきました diễn tả việc mình nhận sách từ thầy cô theo cách khiêm nhường.",
+        "focus": "いただきました"
       },
       {
         "id": "gram_b7ed062b73918afb2b7e",
@@ -5981,7 +6295,9 @@
         "m": "Nói người trên cho mình bằng kính ngữ",
         "j": "先生が本をくださいました。",
         "v": "Thầy giáo đã cho tôi sách.",
-        "category": 0
+        "category": 0,
+        "why": "くださいました tôn người tặng sách là thầy cô. Người nói ở phía nhận.",
+        "focus": "くださいました"
       },
       {
         "id": "gram_875897f216b720b715ac",
@@ -5990,7 +6306,9 @@
         "m": "Cho người dưới hoặc động thực vật",
         "j": "花に水をやります。",
         "v": "Tôi tưới nước cho hoa.",
-        "category": 0
+        "category": 0,
+        "why": "やります trong 花に水をやります có nghĩa là tưới nước cho hoa.",
+        "focus": "水をやります"
       },
       {
         "id": "gram_163ecd7ef8118b018e99",
@@ -5999,7 +6317,9 @@
         "m": "Nhờ người khác làm giúp một cách lịch sự",
         "j": "もう一度説明していただけませんか。",
         "v": "Anh/chị giải thích lại một lần nữa giúp được không?",
-        "category": 0
+        "category": 0,
+        "why": "ていただけませんか là cách lịch sự nhờ người nghe giải thích lại.",
+        "focus": "説明していただけませんか"
       },
       {
         "id": "gram_b9036d1345c1351ddbbe",
@@ -6008,7 +6328,9 @@
         "m": "Nhờ giúp bằng cách nói kính trọng",
         "j": "少し待ってくださいませんか。",
         "v": "Anh/chị đợi một chút giúp được không?",
-        "category": 0
+        "category": 0,
+        "why": "てくださいませんか nhờ người nghe vui lòng chờ một lát.",
+        "focus": "待ってくださいませんか"
       },
       {
         "id": "gram_b57e09e6bbcce197f21d",
@@ -6017,7 +6339,9 @@
         "m": "Nêu mục đích có chủ ý",
         "j": "留学するために、お金をためています。",
         "v": "Tôi đang tiết kiệm tiền để đi du học.",
-        "category": 0
+        "category": 0,
+        "why": "留学するために nêu mục đích tiết kiệm tiền là đi du học.",
+        "focus": "留学するために"
       },
       {
         "id": "gram_0649622526594ad06396",
@@ -6026,7 +6350,9 @@
         "m": "Nêu công dụng",
         "j": "このはさみは紙を切るのに使います。",
         "v": "Cái kéo này dùng để cắt giấy.",
-        "category": 0
+        "category": 0,
+        "why": "紙を切るのに nêu công dụng của chiếc kéo là để cắt giấy.",
+        "focus": "紙を切るのに"
       },
       {
         "id": "gram_0f4d24a82688a5a001ed",
@@ -6035,7 +6361,9 @@
         "m": "Dự đoán việc sắp xảy ra từ dấu hiệu",
         "j": "雨が降りそうです。",
         "v": "Trông có vẻ sắp mưa.",
-        "category": 0
+        "category": 0,
+        "why": "降りそうです diễn tả dấu hiệu sắp mưa mà người nói nhận thấy.",
+        "focus": "降りそう"
       },
       {
         "id": "gram_f6c008ab064af403d8ac",
@@ -6044,7 +6372,9 @@
         "m": "Nhận xét từ vẻ bên ngoài",
         "j": "このケーキはおいしそうです。",
         "v": "Chiếc bánh này trông ngon.",
-        "category": 0
+        "category": 0,
+        "why": "おいしそうです là trông có vẻ ngon, một nhận xét dựa vào vẻ ngoài.",
+        "focus": "おいしそう"
       },
       {
         "id": "gram_589c5f99b8724623b2fb",
@@ -6053,7 +6383,9 @@
         "m": "Làm một việc rồi quay lại",
         "j": "ちょっと飲み物を買ってきます。",
         "v": "Tôi đi mua đồ uống một chút rồi quay lại.",
-        "category": 0
+        "category": 0,
+        "why": "買ってきます gộp việc đi mua đồ uống và quay lại.",
+        "focus": "買ってきます"
       },
       {
         "id": "gram_20962d6b6d2e4921e778",
@@ -6062,7 +6394,9 @@
         "m": "Diễn tả mức độ quá nhiều",
         "j": "昨日は食べすぎました。",
         "v": "Hôm qua tôi đã ăn quá nhiều.",
-        "category": 0
+        "category": 0,
+        "why": "食べすぎました diễn tả việc đã ăn vượt mức.",
+        "focus": "食べすぎました"
       },
       {
         "id": "gram_3721845ec45277d76a86",
@@ -6071,7 +6405,9 @@
         "m": "Nói dễ hoặc khó làm việc gì",
         "j": "このペンは書きやすいです。",
         "v": "Chiếc bút này dễ viết.",
-        "category": 0
+        "category": 0,
+        "why": "書きやすい diễn tả chiếc bút giúp việc viết dễ dàng.",
+        "focus": "書きやすい"
       },
       {
         "id": "gram_7edaf4afabf519d0c59f",
@@ -6080,7 +6416,9 @@
         "m": "Chủ động làm thay đổi trạng thái",
         "j": "部屋をきれいにします。",
         "v": "Tôi làm cho phòng sạch đẹp.",
-        "category": 0
+        "category": 0,
+        "why": "きれいにします cho biết người nói chủ động làm căn phòng trở nên sạch đẹp.",
+        "focus": "きれいにします"
       },
       {
         "id": "gram_c192c60bc07b121d7e65",
@@ -6089,7 +6427,9 @@
         "m": "Chọn hoặc quyết định một thứ",
         "j": "飲み物はお茶にします。",
         "v": "Đồ uống thì tôi chọn trà.",
-        "category": 0
+        "category": 0,
+        "why": "お茶にします đưa ra quyết định chọn trà trong số các đồ uống.",
+        "focus": "お茶にします"
       },
       {
         "id": "gram_f0aadab96b3ee74c6f9e",
@@ -6098,7 +6438,9 @@
         "m": "Nêu cách xử lý trong một trường hợp",
         "j": "火事の場合は、この階段を使ってください。",
         "v": "Trong trường hợp hỏa hoạn, hãy dùng cầu thang này.",
-        "category": 0
+        "category": 0,
+        "why": "火事の場合は đặt tình huống có hỏa hoạn cho chỉ dẫn dùng cầu thang.",
+        "focus": "火事の場合は"
       },
       {
         "id": "gram_9d1b455fd64d2d8a9542",
@@ -6107,7 +6449,9 @@
         "m": "Nói kết quả trái với điều mong đợi",
         "j": "約束したのに、彼は来ませんでした。",
         "v": "Dù đã hẹn nhưng anh ấy không đến.",
-        "category": 0
+        "category": 0,
+        "why": "のに nối lời hứa với kết quả trái mong đợi là anh ấy đã không đến.",
+        "focus": "のに"
       },
       {
         "id": "gram_2f7d42fabadb2578e0a3",
@@ -6116,7 +6460,9 @@
         "m": "Nói việc sắp bắt đầu ngay",
         "j": "今から昼ごはんを食べるところです。",
         "v": "Tôi sắp bắt đầu ăn trưa ngay bây giờ.",
-        "category": 9
+        "category": 9,
+        "why": "今から và 食べるところ cho biết người nói chuẩn bị bắt đầu ăn.",
+        "focus": "食べるところ"
       },
       {
         "id": "gram_450654bfd30290d29b2d",
@@ -6125,7 +6471,9 @@
         "m": "Nói vừa mới làm xong",
         "j": "先月、日本に来たばかりです。",
         "v": "Tôi mới đến Nhật tháng trước.",
-        "category": 0
+        "category": 0,
+        "why": "来たばかり cho biết người nói cảm thấy việc đến Nhật vẫn còn gần đây.",
+        "focus": "来たばかり"
       },
       {
         "id": "gram_455fa05904822e0a9915",
@@ -6134,7 +6482,9 @@
         "m": "Nêu dự đoán có căn cứ",
         "j": "田中さんはもう着いたはずです。",
         "v": "Anh Tanaka chắc đã đến rồi.",
-        "category": 0
+        "category": 0,
+        "why": "着いたはず diễn đạt suy luận có căn cứ rằng anh Tanaka hẳn đã đến.",
+        "focus": "着いたはず"
       },
       {
         "id": "gram_9a9243513a756d697ff2",
@@ -6143,7 +6493,9 @@
         "m": "Thuật lại thông tin nghe được",
         "j": "天気予報によると、明日は雨だそうです。",
         "v": "Theo dự báo thời tiết, nghe nói ngày mai trời mưa.",
-        "category": 11
+        "category": 11,
+        "why": "天気予報によると chỉ nguồn tin. 雨だそうです thuật lại dự báo chứ không dựa vào vẻ ngoài.",
+        "focus": "雨だそうです"
       },
       {
         "id": "gram_cf608ef999809b873d59",
@@ -6152,7 +6504,9 @@
         "m": "Suy đoán từ điều quan sát được",
         "j": "だれか部屋にいるようです。",
         "v": "Hình như có ai trong phòng.",
-        "category": 0
+        "category": 0,
+        "why": "いるようです nêu phỏng đoán từ dấu hiệu rằng có ai đó trong phòng.",
+        "focus": "いるようです"
       },
       {
         "id": "gram_46519479850213e703de",
@@ -6161,7 +6515,9 @@
         "m": "Nói cảm nhận bằng giác quan",
         "j": "いいにおいがします。",
         "v": "Có mùi thơm.",
-        "category": 0
+        "category": 0,
+        "why": "いいにおいがします miêu tả mùi thơm mà người nói cảm nhận được.",
+        "focus": "いいにおいがします"
       },
       {
         "id": "gram_4e864fb1080da768eb47",
@@ -6170,7 +6526,9 @@
         "m": "Nói sai khiến hoặc cho phép người khác làm",
         "j": "母は子どもに野菜を食べさせました。",
         "v": "Mẹ bắt con ăn rau.",
-        "category": 12
+        "category": 12,
+        "why": "食べさせました là thể sai khiến. Người mẹ làm cho hoặc cho phép con ăn rau tùy ngữ cảnh.",
+        "focus": "食べさせました"
       },
       {
         "id": "gram_86f6de197bed143d09f9",
@@ -6179,7 +6537,9 @@
         "m": "Nêu người bị cho làm hành động tự động",
         "j": "先生は学生を立たせました。",
         "v": "Thầy giáo cho học sinh đứng lên.",
-        "category": 12
+        "category": 12,
+        "why": "立たせました cho biết giáo viên yêu cầu học sinh đứng lên. 学生を là người thực hiện việc đứng.",
+        "focus": "学生を立たせました"
       },
       {
         "id": "gram_fe3e82d17a1482b1dcab",
@@ -6188,7 +6548,9 @@
         "m": "Nêu người thực hiện và đối tượng bị tác động",
         "j": "先生は学生に作文を書かせました。",
         "v": "Thầy giáo cho học sinh viết bài văn.",
-        "category": 12
+        "category": 12,
+        "why": "学生に là người được giao hành động, còn 作文を là thứ học sinh viết.",
+        "focus": "学生に作文を書かせました"
       },
       {
         "id": "gram_5802db4c3a9f831cb06c",
@@ -6197,7 +6559,9 @@
         "m": "Xin phép cho mình được làm",
         "j": "明日、休ませていただけませんか。",
         "v": "Ngày mai cho phép tôi nghỉ được không ạ?",
-        "category": 12
+        "category": 12,
+        "why": "休ませていただけませんか là lời lịch sự xin phép được nghỉ.",
+        "focus": "休ませていただけませんか"
       },
       {
         "id": "gram_fc21813e19cdee95bc43",
@@ -6206,7 +6570,9 @@
         "m": "Tôn kính hành động của người khác",
         "j": "先生はもうお帰りになりました。",
         "v": "Thầy giáo đã về rồi.",
-        "category": 0
+        "category": 0,
+        "why": "お帰りになりました dùng kính ngữ để nói về hành động về của thầy cô.",
+        "focus": "お帰りになりました"
       },
       {
         "id": "gram_92bc85c2dd53b15d61f4",
@@ -6215,7 +6581,9 @@
         "m": "Dùng động từ tôn kính cho người khác",
         "j": "先生は何を召し上がりますか。",
         "v": "Thầy dùng món gì ạ?",
-        "category": 0
+        "category": 0,
+        "why": "召し上がります là cách tôn kính của 食べます hoặc 飲みます khi hỏi thầy cô dùng món gì.",
+        "focus": "召し上がります"
       },
       {
         "id": "gram_cb3a65ea5ae5c2a7f3b5",
@@ -6224,7 +6592,9 @@
         "m": "Yêu cầu lịch sự bằng kính ngữ",
         "j": "こちらでお待ちください。",
         "v": "Xin quý khách đợi ở đây.",
-        "category": 0
+        "category": 0,
+        "why": "お待ちください lịch sự yêu cầu người nghe chờ ở đây.",
+        "focus": "お待ちください"
       },
       {
         "id": "gram_c63608ea4999f4d98b99",
@@ -6233,7 +6603,9 @@
         "m": "Hỏi về trạng thái bằng kính ngữ",
         "j": "お元気ですか。",
         "v": "Anh/chị có khỏe không ạ?",
-        "category": 0
+        "category": 0,
+        "why": "お元気ですか dùng お để thể hiện sự lịch sự khi hỏi thăm sức khỏe.",
+        "focus": "お元気"
       },
       {
         "id": "gram_4ed2c94ec63db8b51af7",
@@ -6242,7 +6614,9 @@
         "m": "Khiêm nhường khi làm giúp người khác",
         "j": "荷物をお持ちします。",
         "v": "Tôi xin xách hành lý giúp.",
-        "category": 0
+        "category": 0,
+        "why": "お持ちします khiêm nhường nói về hành động mang hành lý giúp người khác.",
+        "focus": "お持ちします"
       },
       {
         "id": "gram_825e65be1b7792546b4d",
@@ -6251,7 +6625,9 @@
         "m": "Khiêm nhường với động từ Hán Nhật",
         "j": "わたしがご案内します。",
         "v": "Tôi xin hướng dẫn quý khách.",
-        "category": 0
+        "category": 0,
+        "why": "ご案内します là cách khiêm nhường nói mình sẽ hướng dẫn.",
+        "focus": "ご案内します"
       },
       {
         "id": "gram_b4eabcd6428a171ebd2a",
@@ -6260,7 +6636,9 @@
         "m": "Dùng động từ khiêm nhường cho bản thân",
         "j": "明日、会社に伺います。",
         "v": "Ngày mai tôi xin đến công ty.",
-        "category": 0
+        "category": 0,
+        "why": "伺います là cách khiêm nhường nói mình sẽ đến thăm công ty của đối phương.",
+        "focus": "伺います"
       },
       {
         "id": "gram_fdba9c853b776ea1b54f",
@@ -6269,7 +6647,9 @@
         "m": "Nói lịch sự bằng cách diễn đạt trang trọng",
         "j": "こちらに資料がございます。",
         "v": "Tài liệu có ở đây ạ.",
-        "category": 0
+        "category": 0,
+        "why": "ございます là cách nói trang trọng của あります khi thông báo có tài liệu ở đây.",
+        "focus": "ございます"
       }
     ]
   }

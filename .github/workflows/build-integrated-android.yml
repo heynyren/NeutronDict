@@ -1,7 +1,7 @@
 name: Integrated Android preview
 on:
   push:
-    branches: [codex/n2-exam-goal, codex/android-reader-selection, codex/android-quick-save, codex/study-reopen, codex/adaptive-srs, codex/neutrondict-youtube-news, codex/kaiwa-caption-sync, codex/reader-native-lookup, codex/jlpt-n4-n5, main]
+    branches: [codex/jlpt-answer-review, codex/n2-exam-goal, codex/android-reader-selection, codex/android-quick-save, codex/study-reopen, codex/adaptive-srs, codex/neutrondict-youtube-news, codex/kaiwa-caption-sync, codex/reader-native-lookup, codex/jlpt-n4-n5, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -108,6 +108,16 @@ jobs:
               shutil.copy2(matches[0], target / name)
               print(name, "UI evidence verified at", matches[0])
           PY
+      - name: Build companion APK for installations signed by earlier preview runners
+        working-directory: android/integration/build
+        run: |
+          ./gradlew :app:assembleDebug -PrakulangCompanion=true --max-workers=2
+          cp app/build/outputs/apk/debug/*.apk ../dist/RaKuLanG-companion.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RaKuLanG-companion
+          path: android/integration/dist/RaKuLanG-companion.apk
+          retention-days: 7
       - name: Upload validation reports
         if: always()
         uses: actions/upload-artifact@v4

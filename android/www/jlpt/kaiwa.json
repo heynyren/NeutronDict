@@ -35,7 +35,7 @@
               "id": "kaiwa-nam-01-pp-01",
               "p": "てる",
               "cn": "てる",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "待っている thành 待ってる khi bỏ âm い. Người nói bảo mình đang đợi.",
               "r": "てる",
               "m": "Rút gọn của ている: đang hoặc đang ở trạng thái",
               "source": {
@@ -56,14 +56,14 @@
                   "Đã bị bắt buộc làm",
                   "Cấm người khác làm"
                 ],
-                "explanation": "Rút gọn của ている: đang hoặc đang ở trạng thái. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "待っている thành 待ってる khi bỏ âm い. Người nói bảo mình đang đợi."
               }
             },
             {
               "id": "kaiwa-nam-01-pp-02",
               "p": "てく",
               "cn": "てく",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "連れていく thành 連れてく, nghĩa là dẫn đứa trẻ đi cùng.",
               "r": "てく",
               "m": "Rút gọn của ていく: làm rồi đi / tiếp diễn ra xa",
               "source": {
@@ -84,14 +84,14 @@
                   "Đã dẫn con đi xong từ lâu",
                   "Không được dẫn con đi"
                 ],
-                "explanation": "Rút gọn của ていく: làm rồi đi / tiếp diễn ra xa. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "連れていく thành 連れてく, nghĩa là dẫn đứa trẻ đi cùng."
               }
             },
             {
               "id": "kaiwa-nam-01-pp-03",
               "p": "とく",
               "cn": "とく",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "買っておく thành 買っとく. Người nói sẽ mua sẵn để dùng sau.",
               "r": "とく",
               "m": "Rút gọn của ておく: làm sẵn, làm trước",
               "source": {
@@ -112,7 +112,7 @@
                   "Đang được mua cho",
                   "Không cần mua"
                 ],
-                "explanation": "Rút gọn của ておく: làm sẵn, làm trước. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "買っておく thành 買っとく. Người nói sẽ mua sẵn để dùng sau."
               }
             }
           ],
@@ -144,7 +144,7 @@
               "id": "kaiwa-nam-02-pp-01",
               "p": "ちゃう",
               "cn": "ちゃう",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "食べてしまう thành 食べちゃう. Sắc thái ăn hết hoặc trót ăn phụ thuộc câu chuyện.",
               "r": "ちゃう",
               "m": "Rút gọn của てしまう: làm xong hoặc lỡ làm",
               "source": {
@@ -165,14 +165,14 @@
                   "Đang thử ăn",
                   "Muốn được ăn"
                 ],
-                "explanation": "Rút gọn của てしまう: làm xong hoặc lỡ làm. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "食べてしまう thành 食べちゃう. Sắc thái ăn hết hoặc trót ăn phụ thuộc câu chuyện."
               }
             },
             {
               "id": "kaiwa-nam-02-pp-02",
               "p": "ちゃいけない",
               "cn": "ちゃいけない",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "食べてはいけない thành 食べちゃいけない, dùng để cấm ăn.",
               "r": "ちゃいけない",
               "m": "Rút gọn của てはいけない: không được làm",
               "source": {
@@ -193,14 +193,14 @@
                   "Ăn trước đi",
                   "Chắc đã ăn rồi"
                 ],
-                "explanation": "Rút gọn của てはいけない: không được làm. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "食べてはいけない thành 食べちゃいけない, dùng để cấm ăn."
               }
             },
             {
               "id": "kaiwa-nam-02-pp-03",
               "p": "なきゃ",
               "cn": "なきゃ",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "食べなければだめ thành 食べなきゃだめ, tức là phải ăn.",
               "r": "なきゃ",
               "m": "Rút gọn của なければ: phải làm trong mẫu này",
               "source": {
@@ -221,7 +221,7 @@
                   "Có lẽ không ăn",
                   "Đã ăn quá nhiều"
                 ],
-                "explanation": "Rút gọn của なければ: phải làm trong mẫu này. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "食べなければだめ thành 食べなきゃだめ, tức là phải ăn."
               }
             }
           ],
@@ -271,7 +271,7 @@
                   "Không được chọn bên nào",
                   "Chỉ được chọn cả hai cùng lúc"
                 ],
-                "explanation": "Bên nào cũng được. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "どっち là bên nào trong hai bên, còn かまわない cho biết chọn bên nào cũng được."
               }
             }
           ],
@@ -281,7 +281,7 @@
               "id": "kaiwa-nam-03-pp-01",
               "p": "たって",
               "cn": "たって",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "探しても có thể nói thân mật là 探したって. Ý sau vẫn là tìm không ra.",
               "r": "たって",
               "m": "Cách nói thân mật của ても: dù có làm",
               "source": {
@@ -302,14 +302,14 @@
                   "Vì chưa tìm nên không thấy",
                   "Định tìm sau khi đã thấy"
                 ],
-                "explanation": "Cách nói thân mật của ても: dù có làm. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "探しても có thể nói thân mật là 探したって. Ý sau vẫn là tìm không ra."
               }
             },
             {
               "id": "kaiwa-nam-03-pp-02",
               "p": "だって",
               "cn": "だって",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "急いでも thành 急いだって. Dù vội đến đâu cũng không kịp.",
               "r": "だって",
               "m": "Cách nói thân mật của でも: dù có / ngay cả",
               "source": {
@@ -330,7 +330,7 @@
                   "Vì đã đến sớm",
                   "Đừng vội vì còn nhiều giờ"
                 ],
-                "explanation": "Cách nói thân mật của でも: dù có / ngay cả. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "急いでも thành 急いだって. Dù vội đến đâu cũng không kịp."
               }
             }
           ],
@@ -362,7 +362,7 @@
               "id": "kaiwa-nam-04-pp-01",
               "p": "って",
               "cn": "って",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "アクアランドって đưa tên đó ra làm chủ đề để hỏi “là gì?”.",
               "r": "って",
               "m": "Nêu điều muốn hỏi rõ: cái gọi là…",
               "source": {
@@ -383,14 +383,14 @@
                   "Phủ nhận chuyện đã nghe",
                   "Hứa sẽ mua vé"
                 ],
-                "explanation": "Nêu điều muốn hỏi rõ: cái gọi là…. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "アクアランドって đưa tên đó ra làm chủ đề để hỏi “là gì?”."
               }
             },
             {
               "id": "kaiwa-nam-04-pp-02",
               "p": "っていう",
               "cn": "っていう",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "っていう tương ứng với という khi giới thiệu tên gọi.",
               "r": "っていう",
               "m": "Cách nói thân mật của という: được gọi là",
               "source": {
@@ -411,14 +411,14 @@
                   "Tôi muốn ăn cá",
                   "Tôi không biết tên cá"
                 ],
-                "explanation": "Cách nói thân mật của という: được gọi là. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "っていう tương ứng với という khi giới thiệu tên gọi."
               }
             },
             {
               "id": "kaiwa-nam-04-pp-03",
               "p": "って思ってる",
               "cn": "っておもってる",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "って dẫn lời hoặc ý nghĩ đứng trước 思ってる, dạng gọn của 思っている.",
               "r": "っておもってる",
               "m": "Thay と trong lời dẫn suy nghĩ",
               "source": {
@@ -439,7 +439,7 @@
                   "Tôi cấm người ta nghĩ",
                   "Tôi chưa từng suy nghĩ"
                 ],
-                "explanation": "Thay と trong lời dẫn suy nghĩ. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "って dẫn lời hoặc ý nghĩ đứng trước 思ってる, dạng gọn của 思っている."
               }
             }
           ],
@@ -489,7 +489,7 @@
                   "Phòng làm việc của sếp",
                   "Trường của bạn"
                 ],
-                "explanation": "Nhà của tôi, cách nói thân mật. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "ぼくのうち được nói gọn thành ぼくんち, tức là nhà của tôi."
               }
             }
           ],
@@ -499,7 +499,7 @@
               "id": "kaiwa-nam-05-pp-01",
               "p": "ん",
               "cn": "ん",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "わからん ở đây là わからない. から đánh dấu lý do.",
               "r": "ん",
               "m": "Phủ định rút gọn của ない trong cách nói này",
               "source": {
@@ -520,7 +520,7 @@
                   "Vì đang giải thích",
                   "Vì muốn được hiểu"
                 ],
-                "explanation": "Phủ định rút gọn của ない trong cách nói này. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "わからん ở đây là わからない. から đánh dấu lý do."
               }
             },
             {
@@ -548,7 +548,7 @@
                   "Không được làm việc gì",
                   "Đã được ai làm hộ"
                 ],
-                "explanation": "Nói gọn ～るの thành ～んの khi trò chuyện thân mật. 何しているの？ → 何してるの？ → 何してんの？ Trong ví dụ này, ている rút gọn thành てる, rồi るの thành んの. Câu vẫn có nghĩa là “Đang làm gì thế?”. Chữ ん ở đây không mang nghĩa “không”. Dùng với người thân quen; khi cần lịch sự, nói 何をしていますか。"
+                "explanation": "何しているの？ → 何してるの？ → 何してんの？ Người nói hỏi đối phương đang làm gì."
               }
             }
           ],
@@ -598,7 +598,7 @@
                   "Mỗi ngày",
                   "Vĩnh viễn"
                 ],
-                "explanation": "Hôm nọ, dạo trước. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "こないだ là cách nói gọn của このあいだ, nghĩa là hôm nọ."
               }
             },
             {
@@ -625,7 +625,7 @@
                   "Không có gì",
                   "Một lần nữa"
                 ],
-                "explanation": "Bên nào / cái nào trong hai, thân mật của どちら. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "どっち tương ứng với どちら, dùng để hỏi bên nào hoặc cái nào trong hai lựa chọn."
               }
             },
             {
@@ -652,7 +652,7 @@
                   "Số lượng",
                   "Tốc độ"
                 ],
-                "explanation": "Cách nói ngắn của ところ: chỗ / nơi. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "とこ thường là cách nói gọn của ところ. Nghĩa cụ thể phụ thuộc câu."
               }
             }
           ],
@@ -662,7 +662,7 @@
               "id": "kaiwa-nam-06-pp-01",
               "p": "りゃ",
               "cn": "りゃ",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "考えれば thành 考えりゃ. Đây là dạng điều kiện “nếu nghĩ…”.",
               "r": "りゃ",
               "m": "Dạng nói rút gọn của れば: nếu",
               "source": {
@@ -683,7 +683,7 @@
                   "Vừa nghĩ xong",
                   "Đừng suy nghĩ"
                 ],
-                "explanation": "Dạng nói rút gọn của れば: nếu. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "考えれば thành 考えりゃ. Đây là dạng điều kiện “nếu nghĩ…”."
               }
             }
           ],
@@ -726,7 +726,7 @@
               "id": "kaiwa-nam-07-pp-01",
               "p": "助詞の省略",
               "cn": "じょしのしょうりゃく",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "Câu đang giải thích một quy tắc. Chẳng hạn パンを食べる có thể nói gọn thành パン食べる khi người nghe đã hiểu đối tượng.",
               "r": "じょしのしょうりゃく",
               "m": "Lược trợ từ khi ngữ cảnh vẫn rõ nghĩa",
               "source": {
@@ -747,14 +747,14 @@
                   "Chỉ văn viết mới lược trợ từ",
                   "Bỏ trợ từ luôn làm câu lịch sự hơn"
                 ],
-                "explanation": "Lược trợ từ khi ngữ cảnh vẫn rõ nghĩa. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "Câu đang giải thích một quy tắc. Chẳng hạn パンを食べる có thể nói gọn thành パン食べる khi người nghe đã hiểu đối tượng."
               }
             },
             {
               "id": "kaiwa-nam-07-pp-02",
               "p": "は",
               "cn": "は",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "Khi chủ đề đã rõ, người nói có thể bỏ は, như 私は行く → 私、行く.",
               "r": "は",
               "m": "は chỉ chủ đề cũng thường được lược trong hội thoại",
               "source": {
@@ -775,7 +775,7 @@
                   "は chỉ dùng trong câu phủ định",
                   "は bắt buộc lặp hai lần"
                 ],
-                "explanation": "は chỉ chủ đề cũng thường được lược trong hội thoại. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "Khi chủ đề đã rõ, người nói có thể bỏ は, như 私は行く → 私、行く."
               }
             }
           ],
@@ -802,7 +802,7 @@
               "id": "kaiwa-nam-08-pp-01",
               "p": "て",
               "cn": "て",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "入って đứng riêng có thể là lời mời hoặc yêu cầu “vào đi”.",
               "r": "て",
               "m": "Yêu cầu thân mật, lược ください",
               "source": {
@@ -823,14 +823,14 @@
                   "Tôi đã ra ngoài",
                   "Tôi không thể vào"
                 ],
-                "explanation": "Yêu cầu thân mật, lược ください. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "入って đứng riêng có thể là lời mời hoặc yêu cầu “vào đi”."
               }
             },
             {
               "id": "kaiwa-nam-08-pp-02",
               "p": "たら",
               "cn": "たら",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "やってみたら đặt việc “thử làm” như một gợi ý dành cho người nghe.",
               "r": "たら",
               "m": "Gợi ý, lược phần どうですか",
               "source": {
@@ -851,14 +851,14 @@
                   "Tuyệt đối không được thử",
                   "Tôi chưa từng được phép làm"
                 ],
-                "explanation": "Gợi ý, lược phần どうですか. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "やってみたら đặt việc “thử làm” như một gợi ý dành cho người nghe."
               }
             },
             {
               "id": "kaiwa-nam-08-pp-03",
               "p": "ないと",
               "cn": "ないと",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "がんばらないと để lửng phần kết, thường hiểu là “mình phải cố lên”.",
               "r": "ないと",
               "m": "Lược いけない: cần phải làm",
               "source": {
@@ -879,14 +879,14 @@
                   "Đã cố quá nhiều",
                   "Cấm cố gắng"
                 ],
-                "explanation": "Lược いけない: cần phải làm. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "がんばらないと để lửng phần kết, thường hiểu là “mình phải cố lên”."
               }
             },
             {
               "id": "kaiwa-nam-08-pp-04",
               "p": "って？",
               "cn": "って",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "合格したって？ nhắc lại tin thi đỗ để hỏi xác nhận.",
               "r": "って",
               "m": "Hỏi lại điều vừa nghe",
               "source": {
@@ -907,7 +907,7 @@
                   "Tôi biết chắc cậu trượt",
                   "Không có kỳ thi nào"
                 ],
-                "explanation": "Hỏi lại điều vừa nghe. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "合格したって？ nhắc lại tin thi đỗ để hỏi xác nhận."
               }
             }
           ],
@@ -962,7 +962,7 @@
                   "Mời ăn thật nhiều",
                   "Chúc ngủ ngon"
                 ],
-                "explanation": "Chúc giữ gìn sức khỏe, mau khỏe. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "お大事に là lời chúc người ốm giữ gìn sức khỏe, thường dùng khi chia tay."
               }
             },
             {
@@ -989,7 +989,7 @@
                   "Xin hãy trả tiền",
                   "Xin đừng đi trước"
                 ],
-                "explanation": "Xin đừng bận tâm tiếp đãi. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "おかまいなく nói với chủ nhà rằng họ không cần bận tâm tiếp đãi mình."
               }
             },
             {
@@ -1016,7 +1016,7 @@
                   "Tôi chưa từng đến đây",
                   "Tôi sẽ ở lại mãi"
                 ],
-                "explanation": "Xin đi trước / mời đi trước, tùy lượt nói. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "お先に失礼します dùng khi xin phép rời đi trước những người còn lại."
               }
             },
             {
@@ -1043,7 +1043,7 @@
                   "Chúc mừng món ăn ngon",
                   "Xin lỗi đã đến muộn"
                 ],
-                "explanation": "Chúc đón một năm mới tốt lành. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "よいお年を là lời chúc dành cho người sắp bước sang năm mới, thường nói trước Tết."
               }
             }
           ],
@@ -1100,7 +1100,7 @@
                   "Tạm biệt mãi mãi",
                   "Xin hãy im lặng"
                 ],
-                "explanation": "Đúng rồi, đúng rồi: đồng tình hoặc xác nhận. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "Lặp そう có thể thể hiện người nghe nhận ra hoặc tán thành điều vừa nói."
               }
             },
             {
@@ -1127,7 +1127,7 @@
                   "Tôi đã về rồi",
                   "Xin chia buồn"
                 ],
-                "explanation": "Đâu nào, để xem nào. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "どれどれ thể hiện người nói muốn xem thử, gần với “để xem nào”."
               }
             }
           ],
@@ -1137,7 +1137,7 @@
               "id": "kaiwa-nam-10-pp-01",
               "p": "来た、来た",
               "cn": "きた、きた",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "やっと来た cho thấy điều chờ đợi đã xảy ra. Sự lặp lại 来た、来た bộc lộ phản ứng ngay lúc ấy.",
               "r": "きた、きた",
               "m": "Lặp để bộc lộ điều mong đợi vừa xảy ra",
               "source": {
@@ -1158,7 +1158,7 @@
                   "Yêu cầu người nghe đến hai lần",
                   "Khẳng định sẽ không bao giờ đến"
                 ],
-                "explanation": "Lặp để bộc lộ điều mong đợi vừa xảy ra. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "やっと来た cho thấy điều chờ đợi đã xảy ra. Sự lặp lại 来た、来た bộc lộ phản ứng ngay lúc ấy."
               }
             }
           ],
@@ -1190,7 +1190,7 @@
               "id": "kaiwa-nam-11-pp-01",
               "p": "なんか",
               "cn": "なんか",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "なんか đặt sau 商品券 để gợi ý phiếu quà tặng như một lựa chọn.",
               "r": "なんか",
               "m": "Nêu một ví dụ, gợi ý nhẹ nhàng",
               "source": {
@@ -1211,14 +1211,14 @@
                   "Khẳng định không có món quà nào",
                   "Hỏi nơi mua thuốc"
                 ],
-                "explanation": "Nêu một ví dụ, gợi ý nhẹ nhàng. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "なんか đặt sau 商品券 để gợi ý phiếu quà tặng như một lựa chọn."
               }
             },
             {
               "id": "kaiwa-nam-11-pp-02",
               "p": "でも",
               "cn": "でも",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "食事でも nêu việc đi ăn như một gợi ý nhẹ nhàng cho lời mời.",
               "r": "でも",
               "m": "Nêu ví dụ để rủ rê, đề xuất",
               "source": {
@@ -1239,14 +1239,14 @@
                   "Xác nhận đã ăn xong",
                   "Yêu cầu phải nhịn ăn"
                 ],
-                "explanation": "Nêu ví dụ để rủ rê, đề xuất. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "食事でも nêu việc đi ăn như một gợi ý nhẹ nhàng cho lời mời."
               }
             },
             {
               "id": "kaiwa-nam-11-pp-03",
               "p": "とか",
               "cn": "とか",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "とか nêu nhớ nhà như một khả năng, người nói chưa kết luận đó chính là lý do.",
               "r": "とか",
               "m": "Nêu một khả năng, để ngỏ những khả năng khác",
               "source": {
@@ -1267,7 +1267,7 @@
                   "Ra lệnh phải về nước",
                   "Nói rằng đã mua một ngôi nhà"
                 ],
-                "explanation": "Nêu một khả năng, để ngỏ những khả năng khác. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "とか nêu nhớ nhà như một khả năng, người nói chưa kết luận đó chính là lý do."
               }
             }
           ],
@@ -1299,7 +1299,7 @@
               "id": "kaiwa-nam-12-pp-01",
               "p": "語順の変化",
               "cn": "ごじゅんのへんか",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "Câu hỏi chính どうしたの đã trọn ý. いったい được thêm cuối câu để nhấn mạnh.",
               "r": "ごじゅんのへんか",
               "m": "Đưa phần bổ sung ra sau khi đã nói ý chính",
               "source": {
@@ -1320,14 +1320,14 @@
                   "Câu chỉ là lời chào",
                   "Câu báo đã kết thúc công việc"
                 ],
-                "explanation": "Đưa phần bổ sung ra sau khi đã nói ý chính. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "Câu hỏi chính どうしたの đã trọn ý. いったい được thêm cuối câu để nhấn mạnh."
               }
             },
             {
               "id": "kaiwa-nam-12-pp-02",
               "p": "後置",
               "cn": "こうち",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "Người nói nhận xét いいわね trước, rồi mới bổ sung chủ đề 独身の人は.",
               "r": "こうち",
               "m": "Thành phần chỉ đối tượng được bổ sung sau",
               "source": {
@@ -1348,7 +1348,7 @@
                   "Người nói phủ nhận có người độc thân",
                   "Người nói hỏi giờ tàu"
                 ],
-                "explanation": "Thành phần chỉ đối tượng được bổ sung sau. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "Người nói nhận xét いいわね trước, rồi mới bổ sung chủ đề 独身の人は."
               }
             }
           ],
@@ -1399,7 +1399,7 @@
                   "Xin giữ gìn sức khỏe",
                   "Chúc mừng năm mới"
                 ],
-                "explanation": "Nhân tiện, chuyển sang đề tài khác. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "ところで báo hiệu người nói chuyển sang chuyện khác."
               }
             },
             {
@@ -1426,7 +1426,7 @@
                   "Xin hãy đi trước",
                   "Hẹn gặp tuần sau"
                 ],
-                "explanation": "Thật ra, mở đầu điều muốn nói. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "実はね thường mở đầu một điều người nói muốn tiết lộ hoặc giải thích."
               }
             },
             {
@@ -1453,7 +1453,7 @@
                   "Tôi chưa đến đây bao giờ",
                   "Đây là giá bán"
                 ],
-                "explanation": "Đến đây thôi, kết thúc cuộc nói chuyện. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "じゃ、このへんで… để lửng lời kết, thường được hiểu là “vậy mình dừng ở đây nhé”."
               }
             }
           ],
@@ -1487,7 +1487,7 @@
               "id": "kaiwa-nam-14-pp-01",
               "p": "ですが…",
               "cn": "ですが",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "次回の会議のことですが nêu chuyện cuộc họp sắp tới rồi ngừng để người nghe đáp.",
               "r": "ですが",
               "m": "Mở lời và chờ người nghe đáp lại",
               "source": {
@@ -1508,14 +1508,14 @@
                   "Cấm trưởng phòng phát biểu",
                   "Báo cuộc họp đã kết thúc"
                 ],
-                "explanation": "Mở lời và chờ người nghe đáp lại. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "次回の会議のことですが nêu chuyện cuộc họp sắp tới rồi ngừng để người nghe đáp."
               }
             },
             {
               "id": "kaiwa-nam-14-pp-02",
               "p": "まして…",
               "cn": "まして",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "行きまして là dạng nối lịch sự của 行って, tạo nhịp dừng khi đang kể chuyện.",
               "r": "まして",
               "m": "Dẫn chuyện bằng thể lịch sự và để người nghe phản hồi",
               "source": {
@@ -1536,7 +1536,7 @@
                   "Khẳng định chưa từng đi Kyoto",
                   "Cấm gia đình đi du lịch"
                 ],
-                "explanation": "Dẫn chuyện bằng thể lịch sự và để người nghe phản hồi. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "行きまして là dạng nối lịch sự của 行って, tạo nhịp dừng khi đang kể chuyện."
               }
             }
           ],
@@ -1563,7 +1563,7 @@
               "id": "kaiwa-nam-15-pp-01",
               "p": "が…",
               "cn": "が",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "ございますが… xác nhận là có rồi nhường lượt để người kia nói tiếp.",
               "r": "が",
               "m": "Trả lời lịch sự, để ngỏ bước trao đổi tiếp theo",
               "source": {
@@ -1584,14 +1584,14 @@
                   "Không có món đó",
                   "Yêu cầu ngừng nói chuyện"
                 ],
-                "explanation": "Trả lời lịch sự, để ngỏ bước trao đổi tiếp theo. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "ございますが… xác nhận là có rồi nhường lượt để người kia nói tiếp."
               }
             },
             {
               "id": "kaiwa-nam-15-pp-02",
               "p": "けど…",
               "cn": "けど",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "いいですけど… là lời đáp chưa khép lại. Ngữ điệu và lời tiếp theo cho biết người nói còn điều gì muốn hỏi hoặc thêm.",
               "r": "けど",
               "m": "Đồng ý rồi chờ người kia nói tiếp",
               "source": {
@@ -1612,7 +1612,7 @@
                   "Khẳng định đã mất đồ",
                   "Báo giá chính xác"
                 ],
-                "explanation": "Đồng ý rồi chờ người kia nói tiếp. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "いいですけど… là lời đáp chưa khép lại. Ngữ điệu và lời tiếp theo cho biết người nói còn điều gì muốn hỏi hoặc thêm."
               }
             }
           ],
@@ -1639,7 +1639,7 @@
               "id": "kaiwa-nam-16-pp-01",
               "p": "ね",
               "cn": "ね",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "ね sau 実は hướng sự chú ý của người nghe vào phần sắp kể.",
               "r": "ね",
               "m": "Ngắt nhịp và mời người nghe phản hồi khi dẫn chuyện",
               "source": {
@@ -1660,14 +1660,14 @@
                   "Ra lệnh bắt buộc",
                   "Phủ định hoàn toàn"
                 ],
-                "explanation": "Ngắt nhịp và mời người nghe phản hồi khi dẫn chuyện. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "ね sau 実は hướng sự chú ý của người nghe vào phần sắp kể."
               }
             },
             {
               "id": "kaiwa-nam-16-pp-02",
               "p": "さ",
               "cn": "さ",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "さ cuối câu tạo sắc thái trò chuyện thân mật. から mới là phần nêu lý do.",
               "r": "さ",
               "m": "Trợ từ hội thoại thân mật để giữ nhịp kể",
               "source": {
@@ -1688,7 +1688,7 @@
                   "Kính ngữ cao nhất",
                   "Dấu hiệu của câu mệnh lệnh cấm"
                 ],
-                "explanation": "Trợ từ hội thoại thân mật để giữ nhịp kể. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "さ cuối câu tạo sắc thái trò chuyện thân mật. から mới là phần nêu lý do."
               }
             }
           ],
@@ -1733,7 +1733,7 @@
                   "Xin đừng nói nữa",
                   "Chúc mau khỏe"
                 ],
-                "explanation": "Ra vậy, tôi hiểu rồi: thể hiện đang theo dõi. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "なるほど cho thấy người nghe đã hiểu lời giải thích hoặc thấy lời ấy có lý."
               }
             },
             {
@@ -1760,7 +1760,7 @@
                   "Tên một món ăn",
                   "Mệnh lệnh đi ra ngoài"
                 ],
-                "explanation": "Ừm / thế à, phản hồi khi nghe. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "ふーん là tiếng đáp khi nghe thông tin, mức quan tâm phụ thuộc ngữ điệu."
               }
             }
           ],
@@ -1795,7 +1795,7 @@
               "id": "kaiwa-nam-18-pp-01",
               "p": "ですね",
               "cn": "ですね",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "Người nói nhắc lại 8階 kèm ですね để xác nhận tầng vừa nghe.",
               "r": "ですね",
               "m": "Xác nhận lại thông tin với người nghe",
               "source": {
@@ -1816,14 +1816,14 @@
                   "Yêu cầu đổi sang tầng 9",
                   "Xin lỗi vì làm hỏng thang máy"
                 ],
-                "explanation": "Xác nhận lại thông tin với người nghe. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "Người nói nhắc lại 8階 kèm ですね để xác nhận tầng vừa nghe."
               }
             },
             {
               "id": "kaiwa-nam-18-pp-02",
               "p": "ね",
               "cn": "ね",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "6時ね nhắc lại mốc sáu giờ để xác nhận giờ hẹn.",
               "r": "ね",
               "m": "Nhắc lại giờ vừa thống nhất để xác nhận",
               "source": {
@@ -1844,7 +1844,7 @@
                   "Ra lệnh hẹn lúc 7 giờ",
                   "Hỏi giá của chiếc đồng hồ"
                 ],
-                "explanation": "Nhắc lại giờ vừa thống nhất để xác nhận. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "6時ね nhắc lại mốc sáu giờ để xác nhận giờ hẹn."
               }
             }
           ],
@@ -1871,7 +1871,7 @@
               "id": "kaiwa-nam-19-pp-01",
               "p": "よ",
               "cn": "よ",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "よ trong お荷物ですよ báo cho anh Tanaka biết có hàng gửi tới.",
               "r": "よ",
               "m": "Báo cho người nghe thông tin mình biết",
               "source": {
@@ -1892,14 +1892,14 @@
                   "Phủ nhận có hàng",
                   "Xin lỗi vì không giao hàng"
                 ],
-                "explanation": "Báo cho người nghe thông tin mình biết. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "よ trong お荷物ですよ báo cho anh Tanaka biết có hàng gửi tới."
               }
             },
             {
               "id": "kaiwa-nam-19-pp-02",
               "p": "よ",
               "cn": "よ",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "ちがうわよ trực tiếp đính chính điều người kia hiểu nhầm. Câu sau xác định đó là ánh đèn máy bay.",
               "r": "よ",
               "m": "Đính chính thông tin người kia hiểu sai",
               "source": {
@@ -1920,7 +1920,7 @@
                   "Hỏi giá vé máy bay",
                   "Xin người kia tắt đèn"
                 ],
-                "explanation": "Đính chính thông tin người kia hiểu sai. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "ちがうわよ trực tiếp đính chính điều người kia hiểu nhầm. Câu sau xác định đó là ánh đèn máy bay."
               }
             }
           ],
@@ -1947,7 +1947,7 @@
               "id": "kaiwa-nam-20-pp-01",
               "p": "まして…",
               "cn": "まして",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "お世話になりまして… để lửng sau khi nhắc sự giúp đỡ đã nhận, người nghe có thể hiểu lời cảm ơn.",
               "r": "まして",
               "m": "Lời cảm ơn có thể để lửng phần cuối",
               "source": {
@@ -1968,14 +1968,14 @@
                   "Bắt buộc phải là lời từ chối",
                   "Yêu cầu người nghe xin lỗi"
                 ],
-                "explanation": "Lời cảm ơn có thể để lửng phần cuối. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "お世話になりまして… để lửng sau khi nhắc sự giúp đỡ đã nhận, người nghe có thể hiểu lời cảm ơn."
               }
             },
             {
               "id": "kaiwa-nam-20-pp-02",
               "p": "まして…",
               "cn": "まして",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "遅くなりまして… nêu việc đến muộn và để người nghe hiểu lời xin lỗi chưa nói hết.",
               "r": "まして",
               "m": "Để lửng lời xin lỗi một cách lịch sự",
               "source": {
@@ -1996,7 +1996,7 @@
                   "Mời người nghe đi du lịch",
                   "Cấm người nghe lên tàu"
                 ],
-                "explanation": "Để lửng lời xin lỗi một cách lịch sự. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "遅くなりまして… nêu việc đến muộn và để người nghe hiểu lời xin lỗi chưa nói hết."
               }
             }
           ],
@@ -2023,7 +2023,7 @@
               "id": "kaiwa-nam-21-pp-01",
               "p": "ちょっと…",
               "cn": "ちょっと",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "土曜日はちょっと… để lửng sau mốc thứ bảy, thường ngầm báo hôm đó không tiện.",
               "r": "ちょっと",
               "m": "Từ chối khéo trong lời đáp về lời mời",
               "source": {
@@ -2044,14 +2044,14 @@
                   "Yêu cầu thêm đúng một phút",
                   "Xác nhận thứ bảy là hôm nay"
                 ],
-                "explanation": "Từ chối khéo trong lời đáp về lời mời. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "土曜日はちょっと… để lửng sau mốc thứ bảy, thường ngầm báo hôm đó không tiện."
               }
             },
             {
               "id": "kaiwa-nam-21-pp-02",
               "p": "どうも…",
               "cn": "どうも",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "犬の声がどうも… nêu tiếng chó rồi ngập ngừng, để người nghe suy ra sự bất tiện.",
               "r": "どうも",
               "m": "Ngập ngừng nêu điều không hài lòng",
               "source": {
@@ -2072,7 +2072,7 @@
                   "Khen chó hát rất hay",
                   "Báo con chó đã ngủ"
                 ],
-                "explanation": "Ngập ngừng nêu điều không hài lòng. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "犬の声がどうも… nêu tiếng chó rồi ngập ngừng, để người nghe suy ra sự bất tiện."
               }
             }
           ],
@@ -2099,7 +2099,7 @@
               "id": "kaiwa-nam-22-pp-01",
               "p": "から",
               "cn": "から",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "Người nói giải thích mình sẽ xuống ở ga kế tiếp. から khiến lời từ chối nhường ghế trở nên dễ hiểu.",
               "r": "から",
               "m": "Nêu lý do để từ chối lời nhường ghế",
               "source": {
@@ -2120,14 +2120,14 @@
                   "Hỏi tên nhà ga",
                   "Mời người khác xuống tàu"
                 ],
-                "explanation": "Nêu lý do để từ chối lời nhường ghế. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "Người nói giải thích mình sẽ xuống ở ga kế tiếp. から khiến lời từ chối nhường ghế trở nên dễ hiểu."
               }
             },
             {
               "id": "kaiwa-nam-22-pp-02",
               "p": "ので",
               "cn": "ので",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "またお電話させていただきますので giải thích rằng người nói sẽ gọi lại, nên đối phương không cần chuyển lời.",
               "r": "ので",
               "m": "Nêu lý do để khéo từ chối nhắn lại",
               "source": {
@@ -2148,7 +2148,7 @@
                   "Báo số điện thoại sai",
                   "Khẳng định sẽ không gọi nữa"
                 ],
-                "explanation": "Nêu lý do để khéo từ chối nhắn lại. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "またお電話させていただきますので giải thích rằng người nói sẽ gọi lại, nên đối phương không cần chuyển lời."
               }
             }
           ],
@@ -2175,7 +2175,7 @@
               "id": "kaiwa-nam-23-pp-01",
               "p": "っけ",
               "cn": "っけ",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "だれだったっけ dùng khi cố nhớ lại một người là ai.",
               "r": "っけ",
               "m": "Hỏi lại điều đã biết nhưng quên",
               "source": {
@@ -2196,14 +2196,14 @@
                   "Thông báo người đó đã đến",
                   "Cam kết lần đầu gặp người đó"
                 ],
-                "explanation": "Hỏi lại điều đã biết nhưng quên. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "だれだったっけ dùng khi cố nhớ lại một người là ai."
               }
             },
             {
               "id": "kaiwa-nam-23-pp-02",
               "p": "そうかしら",
               "cn": "そうかしら",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "そうかしら đặt lại vấn đề một cách nhẹ nhàng, gần với “có thật vậy không nhỉ?”.",
               "r": "そうかしら",
               "m": "Tỏ ý nghi ngờ hoặc không hẳn đồng tình",
               "source": {
@@ -2224,14 +2224,14 @@
                   "Xin phép về trước",
                   "Yêu cầu đổi số điện thoại"
                 ],
-                "explanation": "Tỏ ý nghi ngờ hoặc không hẳn đồng tình. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "そうかしら đặt lại vấn đề một cách nhẹ nhàng, gần với “có thật vậy không nhỉ?”."
               }
             },
             {
               "id": "kaiwa-nam-23-pp-03",
               "p": "じゃないかな",
               "cn": "じゃないかな",
-              "gt": "Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp.",
+              "gt": "じゃないかな làm lời nhận xét bớt quả quyết, như “mình nghĩ có lẽ…”.",
               "r": "じゃないかな",
               "m": "Nêu ý kiến một cách dè dặt",
               "source": {
@@ -2252,7 +2252,7 @@
                   "Yêu cầu đền toàn bộ tiền ngay",
                   "Hỏi có phải hôm nay là chủ nhật"
                 ],
-                "explanation": "Nêu ý kiến một cách dè dặt. Cách dùng trong ngữ cảnh của bài; dạng rút gọn không tự động phù hợp với mọi quan hệ giao tiếp."
+                "explanation": "じゃないかな làm lời nhận xét bớt quả quyết, như “mình nghĩ có lẽ…”."
               }
             }
           ],
@@ -2307,7 +2307,7 @@
                   "Một loại tiếng lóng mạng",
                   "Một hệ chữ viết cổ"
                 ],
-                "explanation": "Tiếng dùng chung, tiếng Nhật phổ thông. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "共通語 chỉ cách nói dùng chung ở nhiều vùng khi đối chiếu với phương ngữ."
               }
             }
           ],
@@ -2317,7 +2317,7 @@
               "id": "kaiwa-osk-01-pp-01",
               "p": "おらんかった",
               "cn": "おらんかった",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "おる mang nghĩa いる. おらんかった là dạng phủ định quá khứ, tương ứng với いなかった.",
               "r": "おらんかった",
               "m": "Không có / đã không có ai ở đó",
               "source": {
@@ -2337,14 +2337,14 @@
                   "Mọi người đều đã hiểu",
                   "Không được phép bước vào"
                 ],
-                "explanation": "Không có / đã không có ai ở đó. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "おる mang nghĩa いる. おらんかった là dạng phủ định quá khứ, tương ứng với いなかった."
               }
             },
             {
               "id": "kaiwa-osk-01-pp-02",
               "p": "見れてます",
               "cn": "みれてます",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "見れる là biến thể hội thoại của 見られる khi nói về khả năng. 見れてます nghĩa là vẫn xem được.",
               "r": "みれてます",
               "m": "Thể khả năng khẩu ngữ của 見られています",
               "source": {
@@ -2364,7 +2364,7 @@
                   "Không thể nhìn thấy gì",
                   "Chưa từng xem lần nào"
                 ],
-                "explanation": "Thể khả năng khẩu ngữ của 見られています. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "見れる là biến thể hội thoại của 見られる khi nói về khả năng. 見れてます nghĩa là vẫn xem được."
               }
             }
           ],
@@ -2413,7 +2413,7 @@
                   "Không ai được phép nhớ",
                   "Tất cả đang trở về nhà"
                 ],
-                "explanation": "いる: có người, tồn tại trong cách nói Kansai này. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "めっちゃおる tương ứng với たくさんいる, tức là có rất nhiều người."
               }
             }
           ],
@@ -2423,7 +2423,7 @@
               "id": "kaiwa-osk-02-pp-01",
               "p": "奢ったったやん",
               "cn": "おごったったやん",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "奢ったった có sắc thái “đã đãi cho rồi”, còn やん nhắc người nghe về việc đó.",
               "r": "おごったったやん",
               "m": "Tôi đã bao cậu rồi mà, nhắc chuyện mình đã đãi",
               "source": {
@@ -2443,14 +2443,14 @@
                   "Cậu luôn bao tôi",
                   "Ngày mai cửa hàng nghỉ"
                 ],
-                "explanation": "Tôi đã bao cậu rồi mà, nhắc chuyện mình đã đãi. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "奢ったった có sắc thái “đã đãi cho rồi”, còn やん nhắc người nghe về việc đó."
               }
             },
             {
               "id": "kaiwa-osk-02-pp-02",
               "p": "言わへん",
               "cn": "いわへん",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "言わへん tương ứng với 言わない. Hai vế đối chiếu việc nói với nam và nữ.",
               "r": "いわへん",
               "m": "言わない: không nói",
               "source": {
@@ -2470,7 +2470,7 @@
                   "Chỉ nói bằng chữ viết",
                   "Không nghe thấy tiếng ai"
                 ],
-                "explanation": "言わない: không nói. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "言わへん tương ứng với 言わない. Hai vế đối chiếu việc nói với nam và nữ."
               }
             }
           ],
@@ -2519,7 +2519,7 @@
                   "Chỉ nghe mà không nói",
                   "Đã viết thành sách"
                 ],
-                "explanation": "言っている: đang nói / hay nói. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "言うてる tương ứng với 言っている trong tiếng Nhật phổ thông."
               }
             }
           ],
@@ -2529,7 +2529,7 @@
               "id": "kaiwa-osk-03-pp-01",
               "p": "買えへん",
               "cn": "かえへん",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "買えへん trong câu này tương ứng với 買えない, nói về việc không thể mua bánh cho mấy ngày sau.",
               "r": "かえへん",
               "m": "買えない: không thể mua",
               "source": {
@@ -2549,14 +2549,14 @@
                   "Đang bắt người khác mua",
                   "Muốn bán hết bánh ngay"
                 ],
-                "explanation": "買えない: không thể mua. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "買えへん trong câu này tương ứng với 買えない, nói về việc không thể mua bánh cho mấy ngày sau."
               }
             },
             {
               "id": "kaiwa-osk-03-pp-02",
               "p": "ちゃうやん",
               "cn": "ちゃうやん",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "ちゃう ở đây tương ứng với 違う. やん thêm ý nhắc người nghe rằng đó đâu phải bánh của ngày mai.",
               "r": "ちゃうやん",
               "m": "違うじゃない: chẳng phải… mà / đâu có phải",
               "source": {
@@ -2576,7 +2576,7 @@
                   "Ngày mai chắc chắn không ăn bánh",
                   "Xin thêm một ổ bánh"
                 ],
-                "explanation": "違うじゃない: chẳng phải… mà / đâu có phải. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "ちゃう ở đây tương ứng với 違う. やん thêm ý nhắc người nghe rằng đó đâu phải bánh của ngày mai."
               }
             }
           ],
@@ -2625,7 +2625,7 @@
                   "Ra lệnh sa thải",
                   "Cảm ơn bằng thư trang trọng"
                 ],
-                "explanation": "Trêu chọc ai đó trong cuộc trò chuyện. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "Trong câu này いじる là trêu chọc ai đó. から cho biết lý do người nói làm vậy."
               }
             }
           ],
@@ -2635,7 +2635,7 @@
               "id": "kaiwa-osk-04-pp-01",
               "p": "ええねん",
               "cn": "ええねん",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "ええ tương ứng với いい. ええねん trong lời khuyên này có sắc thái “làm thế là được”.",
               "r": "ええねん",
               "m": "いいんだ: cứ làm vậy là được trong lời khuyên này",
               "source": {
@@ -2655,14 +2655,14 @@
                   "Bắt buộc phải xin nghỉ việc",
                   "Chỉ được giữ im lặng"
                 ],
-                "explanation": "いいんだ: cứ làm vậy là được trong lời khuyên này. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "ええ tương ứng với いい. ええねん trong lời khuyên này có sắc thái “làm thế là được”."
               }
             },
             {
               "id": "kaiwa-osk-04-pp-02",
               "p": "やから",
               "cn": "やから",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "好きやから tương ứng với 好きだから, nghĩa là “vì thích”.",
               "r": "やから",
               "m": "だから: vì là / bởi vì",
               "source": {
@@ -2682,7 +2682,7 @@
                   "Đã hứa sẽ không gặp",
                   "Nếu trời mưa thì về"
                 ],
-                "explanation": "だから: vì là / bởi vì. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "好きやから tương ứng với 好きだから, nghĩa là “vì thích”."
               }
             }
           ],
@@ -2737,7 +2737,7 @@
                   "Sắp bắt đầu nghe",
                   "Chỉ đang ngủ"
                 ],
-                "explanation": "言っていた: đã nói / có nói. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "言うてた là cách nói vùng Kansai của 言っていた, dùng để kể lại điều người khác đã nói."
               }
             }
           ],
@@ -2747,7 +2747,7 @@
               "id": "kaiwa-osk-05-pp-01",
               "p": "知らんけど",
               "cn": "しらんけど",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "Câu đầu đưa ra phỏng đoán về cửa hàng. 知らんけど ở cuối báo rằng người nói cũng không chắc.",
               "r": "しらんけど",
               "m": "Nói vậy thôi, không dám chắc; để ngỏ độ tin cậy",
               "source": {
@@ -2767,14 +2767,14 @@
                   "Ra lệnh không được đi",
                   "Thông báo đã đóng cửa vĩnh viễn"
                 ],
-                "explanation": "Nói vậy thôi, không dám chắc; để ngỏ độ tin cậy. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "Câu đầu đưa ra phỏng đoán về cửa hàng. 知らんけど ở cuối báo rằng người nói cũng không chắc."
               }
             },
             {
               "id": "kaiwa-osk-05-pp-02",
               "p": "あるんちゃうかな",
               "cn": "あるんちゃうかな",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "あるんちゃうかな tương ứng với あるんじゃないかな, một phỏng đoán khá dè dặt.",
               "r": "あるんちゃうかな",
               "m": "あるのではないかな: có lẽ có nhỉ",
               "source": {
@@ -2794,7 +2794,7 @@
                   "Không được phép sở hữu",
                   "Đã mất sạch từ lâu"
                 ],
-                "explanation": "あるのではないかな: có lẽ có nhỉ. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "あるんちゃうかな tương ứng với あるんじゃないかな, một phỏng đoán khá dè dặt."
               }
             }
           ],
@@ -2843,7 +2843,7 @@
                   "Đừng làm thế",
                   "Tôi không biết"
                 ],
-                "explanation": "Cảm ơn, cách nói Kansai. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "ありがとう ngay sau おおきに cho thấy cả hai đều biểu thị lời cảm ơn ở đây."
               }
             },
             {
@@ -2869,7 +2869,7 @@
                   "Lối nói kính ngữ cao nhất",
                   "Một loại phương ngữ cổ"
                 ],
-                "explanation": "Cách nói thân mật, không dùng kính ngữ. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "タメ口 là cách nói thân mật như giữa người ngang hàng. Dùng với ai còn tùy hoàn cảnh."
               }
             }
           ],
@@ -2879,7 +2879,7 @@
               "id": "kaiwa-osk-06-pp-01",
               "p": "ええで",
               "cn": "ええで",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "方がええ tương ứng với 方がいい. で ở cuối tạo sắc thái nhắn nhủ.",
               "r": "ええで",
               "m": "いいよ: tốt / được đấy, thân mật",
               "source": {
@@ -2899,7 +2899,7 @@
                   "Đã hết giờ bán hàng",
                   "Bắt buộc phải xin lỗi"
                 ],
-                "explanation": "いいよ: tốt / được đấy, thân mật. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "方がええ tương ứng với 方がいい. で ở cuối tạo sắc thái nhắn nhủ."
               }
             }
           ],
@@ -2948,7 +2948,7 @@
                   "Ngày hết hạn của vé",
                   "Cách đọc kính ngữ"
                 ],
-                "explanation": "Câu chốt, nút kết gây cười trong câu chuyện. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "オチ trong một câu chuyện hài là điểm chốt hoặc cú ngoặt cuối làm bật ra tiếng cười."
               }
             },
             {
@@ -2974,7 +2974,7 @@
                   "Tên một món ăn",
                   "Tờ đơn xin nghỉ phép"
                 ],
-                "explanation": "Cách đáp lại, nhất là đáp hài hước. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "返し方 là cách đáp lại. Câu nói kết quả có thể thay đổi tùy cách phản hồi."
               }
             }
           ],
@@ -2984,7 +2984,7 @@
               "id": "kaiwa-osk-07-pp-01",
               "p": "てんねん",
               "cn": "てんねん",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "開けてんねん tương ứng với 開けているんだ. Người nói giải thích mình đang làm gì.",
               "r": "てんねん",
               "m": "ているんだ: giải thích trạng thái đang có",
               "source": {
@@ -3004,7 +3004,7 @@
                   "Tôi không thể mở được",
                   "Cấm người khác mở"
                 ],
-                "explanation": "ているんだ: giải thích trạng thái đang có. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "開けてんねん tương ứng với 開けているんだ. Người nói giải thích mình đang làm gì."
               }
             }
           ],
@@ -3053,7 +3053,7 @@
                   "Người luôn quên tên mình",
                   "Nhân viên chỉ làm ca đêm"
                 ],
-                "explanation": "Người hay để ý, lo nghĩ về mọi chuyện. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "気にしい miêu tả một người hay để tâm hoặc bận lòng vì nhiều chuyện."
               }
             }
           ],
@@ -3063,7 +3063,7 @@
               "id": "kaiwa-osk-08-pp-01",
               "p": "誰からやった？",
               "cn": "だれからやった",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "やった ở đây tương ứng với だった. Trong tình huống điện thoại, câu hỏi người vừa gọi là ai.",
               "r": "だれからやった",
               "m": "Ai vừa gọi đấy? trong ngữ cảnh điện thoại",
               "source": {
@@ -3083,14 +3083,14 @@
                   "Ai đã mua điện thoại",
                   "Điện thoại này giá bao nhiêu"
                 ],
-                "explanation": "Ai vừa gọi đấy? trong ngữ cảnh điện thoại. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "やった ở đây tương ứng với だった. Trong tình huống điện thoại, câu hỏi người vừa gọi là ai."
               }
             },
             {
               "id": "kaiwa-osk-08-pp-02",
               "p": "わからへん",
               "cn": "わからへん",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "わからへん tương ứng với わからない. Người nói không biết đó là món tempura gì.",
               "r": "わからへん",
               "m": "わからない: không biết, không hiểu",
               "source": {
@@ -3110,7 +3110,7 @@
                   "Không được ăn tempura",
                   "Đã gọi thêm một suất"
                 ],
-                "explanation": "わからない: không biết, không hiểu. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "わからへん tương ứng với わからない. Người nói không biết đó là món tempura gì."
               }
             }
           ],
@@ -3165,7 +3165,7 @@
                   "Cách gọi kính trọng khách hàng",
                   "Đơn vị đếm người"
                 ],
-                "explanation": "あなた: bạn / anh / chị, cách gọi thân mật. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "あんた chỉ người đang được nói chuyện cùng. Từ này có thể nghe thân hoặc cộc tùy quan hệ."
               }
             },
             {
@@ -3191,7 +3191,7 @@
                   "Nói dối về nơi ở",
                   "Thông báo giờ đóng cửa"
                 ],
-                "explanation": "Công khai, tiết lộ điều trước đó chưa nói. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "カミングアウト là việc công khai điều cá nhân mình chưa nói ra. Cần bối cảnh mới biết cụ thể là điều gì."
               }
             }
           ],
@@ -3201,7 +3201,7 @@
               "id": "kaiwa-osk-09-pp-01",
               "p": "行こ",
               "cn": "いこ",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "行こ là cách rút gọn của 行こう. どっか là “đâu đó”, cho thấy đây là lời rủ đi cùng.",
               "r": "いこ",
               "m": "行こう: đi nào, rút gọn ý chí / rủ rê",
               "source": {
@@ -3221,7 +3221,7 @@
                   "Không được đi đâu",
                   "Không thể bước đi"
                 ],
-                "explanation": "行こう: đi nào, rút gọn ý chí / rủ rê. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "行こ là cách rút gọn của 行こう. どっか là “đâu đó”, cho thấy đây là lời rủ đi cùng."
               }
             }
           ],
@@ -3270,7 +3270,7 @@
                   "Con trai út",
                   "Cô giáo chủ nhiệm"
                 ],
-                "explanation": "Mẹ, má; cách gọi thân mật Kansai. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "おかん là cách gọi mẹ thân mật, thường gặp trong lời nói vùng Kansai."
               }
             }
           ],
@@ -3280,7 +3280,7 @@
               "id": "kaiwa-osk-10-pp-01",
               "p": "いてる",
               "cn": "いてる",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "いてる tương ứng với いる khi nói rằng có người gọi điện vào giờ tương tự.",
               "r": "いてる",
               "m": "いる: có người / đang ở đó trong cách nói này",
               "source": {
@@ -3300,14 +3300,14 @@
                   "Tất cả cuộc gọi đều bị chặn",
                   "Ngày mai sẽ sửa điện thoại"
                 ],
-                "explanation": "いる: có người / đang ở đó trong cách nói này. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "いてる tương ứng với いる khi nói rằng có người gọi điện vào giờ tương tự."
               }
             },
             {
               "id": "kaiwa-osk-10-pp-02",
               "p": "やった",
               "cn": "やった",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "女やった tương ứng với 女だった, miêu tả người nói trong quá khứ.",
               "r": "やった",
               "m": "だった: đã là / hồi đó là",
               "source": {
@@ -3327,7 +3327,7 @@
                   "Không được phép làm nữ giới",
                   "Đang đặt tên một nhân vật"
                 ],
-                "explanation": "だった: đã là / hồi đó là. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "女やった tương ứng với 女だった, miêu tả người nói trong quá khứ."
               }
             }
           ],
@@ -3376,7 +3376,7 @@
                   "Chị gái đang về nhà",
                   "Ông giáo đang ngủ"
                 ],
-                "explanation": "Bố, ba; cách gọi thân mật Kansai. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "おとん là cách gọi bố thân mật. おとんにも nghĩa là “bố cũng từng…”."
               }
             },
             {
@@ -3402,7 +3402,7 @@
                   "Im lặng tuyệt đối",
                   "Di chuyển rất chậm"
                 ],
-                "explanation": "Lấp lánh; ở đây tả vẻ rạng rỡ. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "キラキラ mô phỏng ánh sáng lấp lánh, phù hợp với động từ 光る trong câu."
               }
             }
           ],
@@ -3412,7 +3412,7 @@
               "id": "kaiwa-osk-11-pp-01",
               "p": "じゃないねんけど",
               "cn": "じゃないねんけど",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "じゃないねんけど tương ứng với じゃないんだけど. Người nói giải thích rồi để mở phần tiếp theo.",
               "r": "じゃないねんけど",
               "m": "じゃないんだけど: giải thích rằng không phải thế",
               "source": {
@@ -3432,7 +3432,7 @@
                   "Không được phép cắt tóc",
                   "Tôi sẽ nhuộm tóc ngày mai"
                 ],
-                "explanation": "じゃないんだけど: giải thích rằng không phải thế. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "じゃないねんけど tương ứng với じゃないんだけど. Người nói giải thích rồi để mở phần tiếp theo."
               }
             }
           ],
@@ -3481,7 +3481,7 @@
                   "Bánh mì phủ bơ",
                   "Trứng cuộn với mì"
                 ],
-                "explanation": "Trứng trong canh miso đỏ, gọi tắt trong đoạn này. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "Đây là tên gọi tắt được người nói giải thích trong ngữ cảnh món ăn. 玉 chỉ trứng và 赤だし chỉ canh miso đỏ."
               }
             },
             {
@@ -3507,7 +3507,7 @@
                   "Một loại trà lạnh",
                   "Cơm cuộn không có nhân"
                 ],
-                "explanation": "Trong đoạn về sushi: cuộn bầu khô có wasabi. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "Trong đoạn nói về sushi, người nói dùng 鉄砲 cho món có nhân かんぴょう và wasabi. Từ này còn có nghĩa khác ngoài ngữ cảnh món ăn."
               }
             }
           ],
@@ -3517,7 +3517,7 @@
               "id": "kaiwa-osk-12-pp-01",
               "p": "見えへん",
               "cn": "みえへん",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "おいしそうに見えへん tương ứng với おいしそうに見えない, tức là trông không có vẻ ngon.",
               "r": "みえへん",
               "m": "見えない: không thấy / trông không…",
               "source": {
@@ -3537,7 +3537,7 @@
                   "Tôi chắc chắn đã ăn",
                   "Món ăn đã hết sạch"
                 ],
-                "explanation": "見えない: không thấy / trông không…. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "おいしそうに見えへん tương ứng với おいしそうに見えない, tức là trông không có vẻ ngon."
               }
             }
           ],
@@ -3592,7 +3592,7 @@
                   "Một bài báo khoa học",
                   "Một loại nước chấm"
                 ],
-                "explanation": "Chơi chữ dựa trên âm gần giống. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "ダジャレ là chơi chữ dựa trên những âm gần giống nhau. Ở đây người nói nhắc tới câu đùa của bố."
               }
             }
           ],
@@ -3602,7 +3602,7 @@
               "id": "kaiwa-osk-13-pp-01",
               "p": "もたれへん",
               "cn": "もたれへん",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "もたれへん tương ứng với もたれない khi nói về cảm giác nặng bụng. 気する cho thấy đây là cảm nhận cá nhân.",
               "r": "もたれへん",
               "m": "Không bị nặng bụng, khó tiêu theo cảm nhận người nói",
               "source": {
@@ -3622,14 +3622,14 @@
                   "Chắc chắn không còn dầu trong món ăn",
                   "Tuyệt đối không được ăn ponzu"
                 ],
-                "explanation": "Không bị nặng bụng, khó tiêu theo cảm nhận người nói. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "もたれへん tương ứng với もたれない khi nói về cảm giác nặng bụng. 気する cho thấy đây là cảm nhận cá nhân."
               }
             },
             {
               "id": "kaiwa-osk-13-pp-02",
               "p": "使ったる",
               "cn": "つかったる",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "使ったる tương ứng với 使ってやる, diễn đạt sẽ dùng cho ai đó và có thể nghe mạnh tùy ngữ điệu.",
               "r": "つかったる",
               "m": "使ってあげる: để tôi dùng cho, giọng thân mật",
               "source": {
@@ -3649,7 +3649,7 @@
                   "Đã dùng hết rồi",
                   "Tôi không biết dùng"
                 ],
-                "explanation": "使ってあげる: để tôi dùng cho, giọng thân mật. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "使ったる tương ứng với 使ってやる, diễn đạt sẽ dùng cho ai đó và có thể nghe mạnh tùy ngữ điệu."
               }
             }
           ],
@@ -3698,7 +3698,7 @@
                   "Đây là lời cảm ơn",
                   "Bắt buộc phải dừng nói"
                 ],
-                "explanation": "そうしたら: thế rồi / vậy thì. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "ほんだら nối với diễn biến kế tiếp, tương tự そうしたら trong tiếng Nhật phổ thông."
               }
             },
             {
@@ -3724,7 +3724,7 @@
                   "Bị cho là giàu có",
                   "Bị xem là nói nhỏ"
                 ],
-                "explanation": "面白い: thú vị, hài hước. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "おもろい tương ứng với おもしろい. と思われる cho biết người khác thấy mình thú vị."
               }
             }
           ],
@@ -3734,7 +3734,7 @@
               "id": "kaiwa-osk-14-pp-01",
               "p": "気ぃつけや",
               "cn": "きいつけや",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "気ぃつけや tương ứng với 気をつけてね, một lời nhắc hãy cẩn thận.",
               "r": "きいつけや",
               "m": "気をつけてね: nhớ cẩn thận nhé, thân mật",
               "source": {
@@ -3754,7 +3754,7 @@
                   "Đừng lo vì chắc chắn an toàn",
                   "Đi ngủ ngay lập tức"
                 ],
-                "explanation": "気をつけてね: nhớ cẩn thận nhé, thân mật. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "気ぃつけや tương ứng với 気をつけてね, một lời nhắc hãy cẩn thận."
               }
             }
           ],
@@ -3803,7 +3803,7 @@
                   "Cơm nắm",
                   "Một loại kẹo"
                 ],
-                "explanation": "Cháo; thêm さん tạo cách gọi thân thuộc. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "さん được thêm vào tên món cháo như một cách gọi thân thuộc."
               }
             },
             {
@@ -3829,7 +3829,7 @@
                   "Khoai sống",
                   "Mì lạnh"
                 ],
-                "explanation": "Đậu phụ chiên mỏng, cách gọi thân thuộc. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "お揚げ là đậu phụ chiên, còn さん làm cách gọi món nghe thân thuộc."
               }
             },
             {
@@ -3855,7 +3855,7 @@
                   "Củ cải trắng",
                   "Nấm hương"
                 ],
-                "explanation": "Khoai lang trong ngữ cảnh người nói xác nhận. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "Người nghe hỏi lại vì 芋 có thể chỉ nhiều loại củ. Trong đoạn hội thoại này người nói làm rõ ý là khoai lang."
               }
             }
           ],
@@ -3906,7 +3906,7 @@
                   "Một đứa trẻ tên Ame",
                   "Bánh mì nướng"
                 ],
-                "explanation": "Kẹo, cách gọi trìu mến / thân thuộc. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "ちゃん được thêm vào あめ để gọi viên kẹo một cách thân mật."
               }
             }
           ],
@@ -3916,7 +3916,7 @@
               "id": "kaiwa-osk-16-pp-01",
               "p": "食べへん",
               "cn": "たべへん",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "食べへん tương ứng với 食べない. 配ってるだけ đối chiếu việc chỉ phát đồ ăn với việc ăn.",
               "r": "たべへん",
               "m": "食べない: không ăn",
               "source": {
@@ -3936,14 +3936,14 @@
                   "Không thể chia cho người khác",
                   "Đang xin thêm kẹo"
                 ],
-                "explanation": "食べない: không ăn. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "食べへん tương ứng với 食べない. 配ってるだけ đối chiếu việc chỉ phát đồ ăn với việc ăn."
               }
             },
             {
               "id": "kaiwa-osk-16-pp-02",
               "p": "古いんちゃうかな",
               "cn": "ふるいんちゃうかな",
-              "gt": "Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe.",
+              "gt": "ちゃうかな ở đây diễn tả phỏng đoán. 多分 cũng cho thấy người nói chưa chắc món đó đã cũ.",
               "r": "ふるいんちゃうかな",
               "m": "古いのではないかな: có lẽ cũ rồi nhỉ",
               "source": {
@@ -3963,7 +3963,7 @@
                   "Cấm giữ kẹo trong túi",
                   "Không biết kẹo là gì"
                 ],
-                "explanation": "古いのではないかな: có lẽ cũ rồi nhỉ. Cách dùng trong hội thoại Osaka; mức độ thân mật phụ thuộc quan hệ giữa người nói và người nghe."
+                "explanation": "ちゃうかな ở đây diễn tả phỏng đoán. 多分 cũng cho thấy người nói chưa chắc món đó đã cũ."
               }
             }
           ],

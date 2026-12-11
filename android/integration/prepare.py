@@ -208,7 +208,7 @@ patch(root, '    id("com.android.application") version "9.4.1" apply false',
 # Upstream quality tasks expect tools not copied into this generated build; CI tests source separately.
 patch(root, 'apply(from = "quality.gradle.kts")', '// Integration patches are validated in the NeutronDict workflow.')
 gradle = OUT / "app/build.gradle.kts"
-patch(gradle, 'applicationId = "com.kienhoang.dualsubreplay"', 'applicationId = "com.neutrondict.app.preview"')
+patch(gradle, 'applicationId = "com.kienhoang.dualsubreplay"', 'applicationId = if (providers.gradleProperty("rakulangCompanion").orNull == "true") "com.neutrondict.app.companion" else "com.neutrondict.app.preview"')
 patch(gradle, 'val appVersionName = "1.0.4"', 'val appVersionName = "1.0.4-neutrondict-preview"')
 extra = '\n'.join('    implementation(project(":' + name + '"))' for name,_,_ in modules)
 patch(gradle, "dependencies {", '''dependencies {

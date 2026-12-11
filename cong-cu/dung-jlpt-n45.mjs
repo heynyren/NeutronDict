@@ -84,9 +84,9 @@ export function buildN45(source, editorial) {
       const choices=candidates.filter(x=>!banned.has(x.i) && !(row.avoid||[]).includes(x.i));
       const offset=hash(row.id)%choices.length;
       const wrong=Array.from({length:3},(_,i)=>choices[(offset+i)%choices.length].text);
-      const p={id:level.toLowerCase()+":"+row.id,sourceEntityId:row.id,p:row.p,m:row.m,cn:"",gt:"",
+      const p={id:level.toLowerCase()+":"+row.id,sourceEntityId:row.id,p:row.p,m:row.m,cn:"",gt:row.why,
         source:{...(original.senses.find(s=>s.lesson===row.lesson)?.source||original.senses[0]?.source),exampleEditorial:true},
-        quiz:{kind:"pp-context",context:row.j,translation:row.v,answer:row.m,wrong}};
+        quiz:{kind:"pp-context",context:row.j,focus:row.focus,translation:row.v,explanation:row.why,answer:row.m,wrong}};
       lessons[row.lesson-base].pp.push(p);
       lessons[row.lesson-base].vd.push({j:row.j,v:row.v,g:level.toLowerCase()+":"+row.id,editorial:true});
     }

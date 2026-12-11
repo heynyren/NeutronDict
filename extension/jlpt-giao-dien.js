@@ -945,7 +945,7 @@
       if (chay.lat) {
         mat.appendChild(el("div", "jl-nghia", the.muc.m));
         if (the.muc.hv) mat.appendChild(el("div", "jl-hv", T("Hán Việt") + ": " + the.muc.hv));
-        if (the.vd) { mat.appendChild(el("div", "jl-vd", the.vd.j)); if (the.vd.v) mat.appendChild(el("div", "jl-vd-v", the.vd.v)); }
+
       }
       mat.appendChild(nut("jl-loa", icon("speaker-high", 20), (e) => { e.stopPropagation(); A.nghe(the.muc.r.replace(/[〜～]/g, "")); }));
     } else if (the.kieu === "han") {
@@ -971,9 +971,10 @@
         mat.appendChild(el("div", "jl-nghia", the.muc.m));
         if (the.muc.cn) mat.appendChild(el("div", "jl-doc", the.muc.cn));
         if (the.muc.gt) mat.appendChild(el("div", "jl-gt", the.muc.gt));
-        if (the.vd) { mat.appendChild(el("div", "jl-vd", the.vd.j)); if (the.vd.v) mat.appendChild(el("div", "jl-vd-v", the.vd.v)); }
+
       }
     }
+    if (chay.lat && the.vd) hienViDu(mat, the.vd.j, the.vd.v);
     if (!chay.lat) mat.appendChild(el("div", "jl-goi-y", T("Chạm để lật thẻ")));
     card.appendChild(mat);
     // Nhả chuột sau cú vuốt cũng sinh `click`: thư viện vuốt đã chặn (preventDefault), ta bỏ qua để thẻ không lật nhầm.
@@ -1032,7 +1033,7 @@
       de.appendChild(cau);
       if (q.de.dich) de.appendChild(el("div", "jl-vd-v", q.de.dich));
     } else {
-      de.appendChild(el("div", q.source ? "jl-cau" : "jl-lon" + (q.kieu === "nghia-tu" || q.kieu === "hv-han" ? " vi" : ""), q.de.chinh));
+      de.appendChild(el("div", q.source || q.de.chinh === q.dapAn.cau ? "jl-cau" : "jl-lon" + (q.kieu === "nghia-tu" || q.kieu === "hv-han" ? " vi" : ""), q.de.chinh));
       if (q.de.phu) de.appendChild(el("div", "jl-nho-dong", q.de.phu));
       if (q.de.nghe && q.kieu === "tu-nghia") de.appendChild(nut("jl-loa", icon("speaker-high", 20), () => A.nghe(q.de.nghe)));
     }
@@ -1101,10 +1102,7 @@
     const KHEN = ["Chính xác!", "Tuyệt vời!", "Quá đỉnh!", "Giỏi lắm!", "Chuẩn rồi!"];
     const tieu = dung ? T(KHEN[Math.floor(Math.random() * KHEN.length)]) : T("Chưa đúng");
     fb.appendChild(el("div", "jl-fb-tieude", th.nhanVat.emoji + " " + tieu + (dung && chay.combo >= 3 ? "  🔥×" + chay.combo : "")));
-    fb.appendChild(el("div", "jl-fb-dap", giaiThich(q)));
-    if (q.source) {
-      fb.appendChild(el("div", "jl-vd-v", q.dapAn.explanation));
-    }
+    hienDapAn(fb, q);
     const hang = el("div", "jl-fb-nut");
     hang.appendChild(nut("jl-bao", "🚩 " + T("Báo câu sai"), async () => {
       td.baoLoi[q.id] = Date.now(); await luu(); A.toast(T("Đã ghi nhận. Câu này sẽ không xuất hiện lại.")); hang.querySelector(".jl-bao").disabled = true;
@@ -1114,11 +1112,31 @@
     if (A.nghe && (q.kieu === "tu-doc" || q.kieu === "tu-nghia") && dung) { /* không đọc lại: đã đọc ở đề */ }
   }
 
-  function giaiThich(q) {
-    const d = q.dapAn || {};
-    if (q.kieu === "han-hv" || q.kieu === "han-on" || q.kieu === "hv-han") return d.c + "  ·  " + (d.hv || "—") + "  ·  On: " + (d.on || "—") + "  ·  Kun: " + (d.kun && d.kun !== "---" ? d.kun : "—");
-    if (q.kieu.indexOf("pp-") === 0) return (d.p || "") + " = " + (d.m || "") + (d.cau ? "\n" + d.cau + (d.dich ? "\n" + d.dich : "") : "");
-    return (d.w || "") + (d.r && d.r !== d.w ? "（" + d.r + "）" : "") + " = " + (d.m || "") + (d.cau ? "\n" + d.cau + (d.dich ? "\n" + d.dich : "") : "");
+  function hienViDu(parent, cau, dich) {
+    if (!cau) return;
+    const jp = el("div", "jl-vd", cau);
+    jp.lang = "ja";
+    parent.appendChild(jp);
+    if (dich) {
+      const vi = el("div", "jl-vd-v", dich);
+      vi.lang = "vi";
+      parent.appendChild(vi);
+    }
+  }
+
+  function hienDapAn(parent, q) {
+    const d = q.dapAn;
+    parent.appendChild(el("div", "jl-fb-dap", T("Đáp án") + ": " + q.chon[q.dung]));
+    if (d.c) {
+      parent.appendChild(el("div", "jl-doc", [d.c, d.hv && T("Hán Việt") + ": " + d.hv,
+        d.on && "On: " + d.on, d.kun && "Kun: " + d.kun].filter(Boolean).join(" · ")));
+    } else {
+      const term = d.p || d.w;
+      const reading = d.r && d.r !== term ? "（" + d.r + "）" : "";
+      if (term) parent.appendChild(el("div", "jl-doc", term + reading + " — " + d.m));
+    }
+    if (d.explanation && d.explanation !== d.m) parent.appendChild(el("div", "jl-gt", d.explanation));
+    hienViDu(parent, d.cau, d.dich);
   }
 
   function tiep() {
@@ -1170,7 +1188,11 @@
     if (chay.sai.length) {
       const sai = el("details", "jl-sai");
       sai.appendChild(el("summary", null, T("Các câu sai") + " (" + chay.lai.length + ")"));
-      chay.lai.forEach((q) => sai.appendChild(el("div", "jl-sai-dong", giaiThich(q))));
+      chay.lai.forEach(q => {
+        const row = el("div", "jl-sai-dong");
+        hienDapAn(row, q);
+        sai.appendChild(row);
+      });
       hop.appendChild(sai);
     }
     const hang = el("div", "jl-chay-nut");
