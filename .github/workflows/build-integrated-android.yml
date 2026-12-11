@@ -43,7 +43,7 @@ jobs:
         working-directory: android/integration/build
         run: |
           chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --stacktrace --max-workers=2
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon --info --stacktrace --max-workers=2
       - name: Unit test diagnostics
         if: failure()
         run: |
