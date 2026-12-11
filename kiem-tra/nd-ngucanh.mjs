@@ -49,6 +49,7 @@ soat("mục đã xoá thì bỏ qua", h.e === null);
 console.log("\nSổ tay: ngữ cảnh liền sau nghĩa");
 const now = Date.now();
 await sw.evaluate(async (now) => {
+  self.dichChuoi = async (t) => "DỊCH:" + t;
   await chrome.storage.local.set({ settings: { ngu: "en" }, notebook: {
     "envi:interest": { word: "interest", dict: "envi", reading: "", means: ["lãi suất"], ts: now,
       src: { url: "https://x.test", title: "t", sel: "interest", cau: "The bank raised interest rates." },
@@ -80,9 +81,6 @@ soat("bản dịch hiện ngay trong khối", a && a.dich === "Ngân hàng tăng
 soat("mục chưa có bản dịch vẫn hiện câu và có nút 'Dịch câu'", b && b.ngucLienSau && /Dịch câu/.test(b.dich || ""), b && b.dich);
 
 console.log("\nDịch câu ngữ cảnh theo yêu cầu");
-await sw.evaluate(() => {
-  self.dichChuoi = async (t) => "DỊCH:" + t;
-});
 const r = await sw.evaluate(() => dichNguCanh("envi:leverage"));
 const sau = await sw.evaluate(async () => (await chrome.storage.local.get("notebook")).notebook["envi:leverage"]);
 soat("trả về bản dịch", r === "DỊCH:Firms use leverage to boost returns.", r);

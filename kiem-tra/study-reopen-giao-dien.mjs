@@ -25,7 +25,7 @@ try{
     channel:"chromium",headless:true,args:["--disable-extensions-except="+dir,"--load-extension="+dir]
   });
   const sw=ext.serviceWorkers()[0]||await ext.waitForEvent("serviceworker"),id=sw.url().split("/")[2];
-  await sw.evaluate(async seed=>chrome.storage.local.set({notebook:seed,settings:{ngu:"ja",chu:"vi",nhip:false,coVu:false,tach:false},decks:{},hoc:{},nhipMs:{}}),seed);
+  await sw.evaluate(async seed=>chrome.storage.local.set({notebook:seed,settings:{ngu:"ja",chu:"vi",nhip:false,coVu:false,tach:false},decks:{},hoc:{ja:{badges:Object.fromEntries(self.TienDo.HUY_HIEU.map(h=>[h.id,"2026-11-02"]))}},nhipMs:{}}),seed);
   const ep=await ext.newPage(),ee=[];
   ep.on("pageerror",e=>{ee.push(e.message);console.log("Extension error",e.message);});
   await ep.goto("chrome-extension://"+id+"/notebook.html");

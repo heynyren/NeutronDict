@@ -105,10 +105,17 @@ try{
   const fs=await import("node:fs");
   const ok=await sw.evaluate(()=>PdfSource.activate(self.__src));
   soat("activate() báo đã dùng tab cũ",ok===true);
-  await pg.waitForTimeout(500);
-  await pg.waitForTimeout(5000);
+  const targetUrl = base + "#page=5";
+  // The PDF viewer can commit its fragment outside Playwright’s main-frame navigation events.
+  const deadline = Date.now() + 20000;
+  let currentUrl;
+  do {
+    currentUrl = await sw.evaluate(async id => (await chrome.tabs.get(id)).url, tab.id);
+    if (currentUrl === targetUrl) break;
+    await pg.waitForTimeout(100);
+  } while (Date.now() < deadline);
   await pg.screenshot({path:path.join(docDir,"sau.png")});
-  soat("URL tab đổi sang #page=5",pg.url()===base+"#page=5",pg.url().replace(base,""));
+  soat("URL tab đổi sang #page=5",currentUrl===targetUrl,currentUrl?.replace(base,""));
   // Đọc số trang trình xem hiện — chữ "PAGE n TOP" to ở đầu vùng đọc.
   soat("ảnh chụp sau khi về khác ảnh lúc đang ở trang 6",
     Buffer.compare(fs.readFileSync(path.join(docDir,"truoc.png")),fs.readFileSync(path.join(docDir,"sau.png")))!==0);
