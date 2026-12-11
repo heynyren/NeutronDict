@@ -27,6 +27,7 @@ for (const [level, digest] of Object.entries(layouts)) {
   for (const p of course._idx.pp) {
     assert.ok(engine.theYeu(course, p.id).vd?.v, p.id);
     assert.ok(p.gt.trim(), p.id);
+    if (level === "n2" || level === "n3") assert.ok(p.usage, p.id);
     if (p.quiz?.focus) assert.ok(p.quiz.context.includes(p.quiz.focus), p.id);
   }
   let checked = 0;
@@ -43,7 +44,14 @@ for (const [level, digest] of Object.entries(layouts)) {
       }
       if (q.de.truoc != null) assert.equal(q.de.truoc + q.chon[q.dung] + q.de.sau, d.cau);
       if (q.id.startsWith("gram_53a329a3a4be432223dd")) assert.equal(q.kieu, "pp-nghia");
-      if (q.kieu === "pp-nghia") assert.equal(q.de.chinh, d.cau);
+      if (q.kieu === "pp-nghia") {
+        assert.equal(q.de.chinh, d.cau);
+        const target = course._idx.ppTheoId.get(q.mucId);
+        const sameUsage = course._idx.pp.filter(p => p.usage === target.usage);
+        for (const option of q.chon.filter((_, i) => i !== q.dung)) {
+          assert.ok(!sameUsage.some(p => p.m === option), q.id);
+        }
+      }
       checked++;
     }
   }

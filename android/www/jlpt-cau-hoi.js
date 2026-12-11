@@ -321,8 +321,29 @@
   }
   function tenPhap(p) { return String(p || "").replace(KY_HIEU_SO, "").trim(); }
 
+  // Meanings from closely related constructions often also fit the sentence.
+  // Exclude the entire family, including neighbouring grammatical functions.
+  const closeUsages = [
+    ["belief", "inference", "risk", "appearance", "report"], ["time", "change", "repeat", "state", "result"],
+    ["condition", "need", "ability", "mechanism"], ["cause", "basis", "inference", "result", "response"],
+    ["contrast", "neg", "condition", "replace"], ["add", "scope", "example", "focus"],
+    ["view", "compare", "contrast", "basis"], ["role", "topic", "situation", "view", "name"],
+    ["will", "purpose", "norm", "advice", "request", "need"], ["emotion", "will", "belief"],
+    ["method", "basis", "mechanism", "purpose"], ["memory", "belief", "time"]
+  ];
+
+  function otherUsages(p, pool) {
+    const exclude = new Set([p.usage]);
+    for (const group of closeUsages) if (group.includes(p.usage)) {
+      for (const usage of group) exclude.add(usage);
+    }
+    return pool.filter(x => !p.usage || (x.usage && !exclude.has(x.usage)));
+  }
+
   function cauPhap(mon, kieu, p, rng, vdPp) {
-    const pool = nguon(mon, p._ch, "pp");
+    // Use the full course so even a chapter devoted to one function has
+    // enough genuinely distinct alternatives.
+    const pool = otherUsages(p, mon._idx.pp);
     const examples = vdPp.get(p.id) || [];
     const ex = examples[0];
     const sense = ex?.sense || p.m;
