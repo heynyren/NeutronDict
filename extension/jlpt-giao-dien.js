@@ -969,7 +969,9 @@
       mat.appendChild(el("div", "jl-lon pp", CH.tenPhap(the.muc.p)));
       if (chay.lat) {
         mat.appendChild(el("div", "jl-nghia", the.muc.m));
-        if (the.muc.cn) mat.appendChild(el("div", "jl-doc", the.muc.cn));
+        // N2/N3 legacy formation fields mix OCR column labels. The intact
+        // example and its explanation demonstrate the form on those cards.
+        if (the.muc.cn && monId !== "n2" && monId !== "n3") mat.appendChild(el("div", "jl-doc", the.muc.cn));
         if (the.muc.gt) mat.appendChild(el("div", "jl-gt", the.muc.gt));
 
       }

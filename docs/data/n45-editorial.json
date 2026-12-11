@@ -34,7 +34,11 @@
       {
         "id": "voc_e8b29a6176c1b3047597",
         "m": "danh thiếp",
-        "sourceIndex": 6
+        "sourceIndex": 6,
+        "example": {
+          "j": "名刺に電話番号とメールアドレスが書いてあるので、何かあったらこちらにご連絡ください。",
+          "v": "Trên danh thiếp có ghi số điện thoại và email, nếu có gì xin vui lòng liên hệ qua đó."
+        }
       },
       {
         "id": "voc_abe5f367e668f05c83b4",
@@ -138,7 +142,11 @@
       {
         "id": "voc_97aff01d156318d27d42",
         "m": "buổi trưa",
-        "sourceIndex": 26
+        "sourceIndex": 26,
+        "example": {
+          "j": "昼は駅の近くで食べます。",
+          "v": "Buổi trưa tôi ăn ở gần ga."
+        }
       },
       {
         "id": "voc_3c894e11c7fd3bd96eff",
@@ -214,7 +222,11 @@
       {
         "id": "voc_2023945ec8284c07481b",
         "m": "bóng chày",
-        "sourceIndex": 46
+        "sourceIndex": 46,
+        "example": {
+          "j": "息子の将来の夢は、野球の選手になることだそうだ。",
+          "v": "Nghe bảo ước mơ tương lai của con trai tôi là trở thành cầu thủ bóng chày."
+        }
       },
       {
         "id": "voc_f22164d954090e1d7bf3",
@@ -291,7 +303,11 @@
       {
         "id": "voc_1ff4c857201476d15c1c",
         "m": "đăng ký",
-        "sourceIndex": 66
+        "sourceIndex": 66,
+        "example": {
+          "j": "会員として登録する。",
+          "v": "Đăng ký làm hội viên."
+        }
       },
       {
         "id": "voc_13e1957e60cb404cd761",
@@ -357,7 +373,11 @@
       {
         "id": "voc_0123b58def542af851ab",
         "m": "tình trạng; trạng thái",
-        "sourceIndex": 84
+        "sourceIndex": 84,
+        "example": {
+          "j": "最近、体の調子がいい。",
+          "v": "Gần đây sức khỏe của tôi rất tốt."
+        }
       },
       {
         "id": "voc_081aee6614cb12f103d6",
@@ -380,7 +400,11 @@
         "id": "voc_e329e57be71281fe19a0",
         "m": "lúc đầu; phần đầu",
         "r": "はじめ",
-        "sourceIndex": 89
+        "sourceIndex": 89,
+        "example": {
+          "j": "彼のことを、初めは嫌な人だと思ったが、だんだんいい人だとわかってきた。",
+          "v": "Ban đầu tôi nghĩ anh ấy là người khó chịu, nhưng dần dần tôi nhận ra anh ấy là người tốt."
+        }
       },
       {
         "id": "voc_e8eea61d3a203ac3bba6",
@@ -408,7 +432,11 @@
       {
         "id": "voc_293904a7782ed0b23e60",
         "m": "máy móc",
-        "sourceIndex": 98
+        "sourceIndex": 98,
+        "example": {
+          "j": "この機械の使い方を教えていただけませんか",
+          "v": "(Bạn có )thể chỉ cho tôi cách dùng cái máy này không?"
+        }
       },
       {
         "id": "voc_6249907bbe6aefddd517",
@@ -585,7 +613,11 @@
       {
         "id": "voc_c19172a86ece28bf1817",
         "m": "về",
-        "sourceIndex": 138
+        "sourceIndex": 138,
+        "example": {
+          "j": "六時に家へ帰る。",
+          "v": "Sáu giờ tôi về nhà."
+        }
       },
       {
         "id": "voc_af54bb55e9453cad4ead",
@@ -656,7 +688,11 @@
       {
         "id": "voc_b3d5f2d0e592301436bf",
         "m": "viết",
-        "sourceIndex": 154
+        "sourceIndex": 154,
+        "example": {
+          "j": "ノートに名前を書く。",
+          "v": "Tôi viết tên vào vở."
+        }
       },
       {
         "id": "voc_e6ef7a9acb61df8527a4",
@@ -927,7 +963,11 @@
       {
         "id": "voc_b0b6194f706a2836d8ba",
         "m": "buổi trưa; ban ngày",
-        "sourceIndex": 216
+        "sourceIndex": 216,
+        "example": {
+          "j": "昼は明るいです。",
+          "v": "Ban ngày trời sáng."
+        }
       },
       {
         "id": "voc_170ccc23fe82340a1c5b",
@@ -1105,7 +1145,11 @@
       {
         "id": "voc_6a1e3342968d7638470c",
         "m": "vẽ",
-        "sourceIndex": 255
+        "sourceIndex": 255,
+        "example": {
+          "j": "紙に海の絵をかく。",
+          "v": "Tôi vẽ cảnh biển lên giấy."
+        }
       },
       {
         "id": "voc_b6b798fbde14ba253ce8",
@@ -1256,7 +1300,11 @@
       {
         "id": "voc_acc59a8df9b19f630867",
         "m": "đương nhiên",
-        "sourceIndex": 290
+        "sourceIndex": 290,
+        "example": {
+          "j": "もちろん、明日の会議には出席します。",
+          "v": "Tất nhiên tôi sẽ tham dự cuộc họp ngày mai."
+        }
       },
       {
         "id": "voc_152b4ffcb1ccb6d39560",
@@ -1536,7 +1584,11 @@
       {
         "id": "voc_74100d470e5db7c2ca4e",
         "m": "thay đổi",
-        "sourceIndex": 356
+        "sourceIndex": 356,
+        "example": {
+          "j": "旅行の予定をかえる。",
+          "v": "Tôi thay đổi kế hoạch đi du lịch."
+        }
       },
       {
         "id": "voc_e964a2cef35315ffe569",
@@ -1756,7 +1808,11 @@
       {
         "id": "voc_b9d52194ffb54b7922d1",
         "m": "ăn kiêng",
-        "sourceIndex": 403
+        "sourceIndex": 403,
+        "example": {
+          "j": "少し太ったから、明日からダイエットすることにした。",
+          "v": "Vì hơi mập lên nên tôi quyết định ăn kiêng từ ngày mai."
+        }
       },
       {
         "id": "voc_81e4063f8b2f6bd78bb7",
@@ -2815,7 +2871,10 @@
         "v": "Nếu trời mưa thì tôi không đi.",
         "category": 0,
         "why": "が chỉ chủ thể của 降る là 雨. Phần tạo nghĩa “nếu” là たら trong 降ったら.",
-        "focus": "雨が"
+        "focus": "雨が",
+        "avoid": [
+          10
+        ]
       },
       {
         "id": "gram_2027a946eba100973f5c",
@@ -2896,12 +2955,20 @@
       {
         "id": "voc_fdfd21b529a196a7b2d6",
         "m": "vũ trụ",
-        "sourceIndex": 10
+        "sourceIndex": 10,
+        "example": {
+          "j": "宇宙にはたくさんの星がある。",
+          "v": "Trên vũ trụ có rất nhiều ngôi sao."
+        }
       },
       {
         "id": "voc_e97321a6b44a0b7a0d86",
         "m": "đáng sợ; sợ",
-        "sourceIndex": 11
+        "sourceIndex": 11,
+        "example": {
+          "j": "スマホを見ながら歩いていたら、怖い人にぶつかった。",
+          "v": "Đang vừa đi vừa nhìn điện thoại thì tôi va phải một người trông rất đáng sợ."
+        }
       },
       {
         "id": "voc_fa221ff59959efd4c9c7",
@@ -2932,7 +2999,11 @@
         "id": "voc_16261a10aae6f5c2e8da",
         "m": "sóng",
         "r": "なみ",
-        "sourceIndex": 17
+        "sourceIndex": 17,
+        "example": {
+          "j": "台風が近づいているから、波が高い。",
+          "v": "Vì bão đang tiến gần, nên sóng rất cao."
+        }
       },
       {
         "id": "voc_df4d4f48e184a3eab7d0",
@@ -2963,7 +3034,11 @@
       {
         "id": "voc_a1ebad1565578974896a",
         "m": "hầu hết; hầu như",
-        "sourceIndex": 24
+        "sourceIndex": 24,
+        "example": {
+          "j": "明日の発表の準備はもうほとんどできている。",
+          "v": "Việc chuẩn bị cho bài thuyết trình ngày mai hầu như đã xong rồi."
+        }
       },
       {
         "id": "voc_22a34a9f912842c356cc",
@@ -2973,7 +3048,11 @@
       {
         "id": "voc_3ccb2826c7ddf3ad6d6e",
         "m": "ước mơ; giấc mơ",
-        "sourceIndex": 26
+        "sourceIndex": 26,
+        "example": {
+          "j": "日本に留学するという夢が、ついに叶った。",
+          "v": "Giấc mơ du học Nhật Bản của tôi cuối cùng đã trở thành hiện thực."
+        }
       },
       {
         "id": "voc_e47a7f2c92257b19fd04",
@@ -3003,7 +3082,11 @@
       {
         "id": "voc_a85b01a7f39e54eba99d",
         "m": "hình dạng",
-        "sourceIndex": 32
+        "sourceIndex": 32,
+        "example": {
+          "j": "子供が作ったクッキーは、形 は少し変だが、味はおいしかった。",
+          "v": "Bánh quy do bọn trẻ làm hình thù hơi kỳ nhưng vị ngon."
+        }
       },
       {
         "id": "voc_2b04ffedf4f7976e3609",
@@ -3044,7 +3127,11 @@
       {
         "id": "voc_24e8f717da94e7de6e74",
         "m": "tương lai",
-        "sourceIndex": 40
+        "sourceIndex": 40,
+        "example": {
+          "j": "社長は会社の将来を考えている。",
+          "v": "Giám đốc đang suy nghĩ về tương lai của công ty."
+        }
       },
       {
         "id": "voc_8ef80c95236ee805684b",
@@ -3100,7 +3187,11 @@
       {
         "id": "voc_0ce0b2adbe2a88b88937",
         "m": "hàng hóa; đồ vật",
-        "sourceIndex": 52
+        "sourceIndex": 52,
+        "example": {
+          "j": "この店は安くていい品物が多いです。",
+          "v": "Cửa hàng này nhiều mặt hàng rẻ mà chất lượng tốt."
+        }
       },
       {
         "id": "voc_7a6dfce20c0b2cdaf4cc",
@@ -3367,7 +3458,11 @@
       {
         "id": "voc_8daafb4e06779a045e7c",
         "m": "góc",
-        "sourceIndex": 108
+        "sourceIndex": 108,
+        "example": {
+          "j": "テーブルの隅にコップが置かれている。",
+          "v": "Có một cái cốc ở góc bàn."
+        }
       },
       {
         "id": "voc_e01eb12682a60e537cf0",
@@ -3382,7 +3477,11 @@
       {
         "id": "voc_458fce4f6ef15516c59d",
         "m": "tròn",
-        "sourceIndex": 111
+        "sourceIndex": 111,
+        "example": {
+          "j": "が丸いが、姉は顔が細長い。私は顔",
+          "v": "Mặt tôi tròn, còn chị gái tôi có khuôn mặt dài."
+        }
       },
       {
         "id": "voc_a684410139c6c7d9e770",
@@ -3392,7 +3491,11 @@
       {
         "id": "voc_2f6d9892fc70ef50dc19",
         "m": "Trái Đất",
-        "sourceIndex": 114
+        "sourceIndex": 114,
+        "example": {
+          "j": "地球は太陽の周りを回っている。",
+          "v": "Trái đất quay quanh mặt trời."
+        }
       },
       {
         "id": "voc_35f87ddd58119ded2f45",
@@ -3449,7 +3552,11 @@
       {
         "id": "voc_84a0d0fbd0fa584fabde",
         "m": "trụ sở chính",
-        "sourceIndex": 125
+        "sourceIndex": 125,
+        "example": {
+          "j": "明日、部長が本社を訪問する。",
+          "v": "Ngày mai, trưởng ban sẽ đến thăm trụ sở chính."
+        }
       },
       {
         "id": "voc_450b63fca5b5afc61762",
@@ -3500,12 +3607,20 @@
       {
         "id": "voc_3dfd2cbf2e03650d1fc0",
         "m": "đẹp",
-        "sourceIndex": 136
+        "sourceIndex": 136,
+        "example": {
+          "j": "この島の景色はとても美しい。",
+          "v": "Phong cảnh hòn đảo này rất đẹp."
+        }
       },
       {
         "id": "voc_eb7d7e5bc8d67dc1b32e",
         "m": "thiên nhiên",
-        "sourceIndex": 137
+        "sourceIndex": 137,
+        "example": {
+          "j": "ぶ。海や川へ行き、自然の中で遊",
+          "v": "Ra biển, ra sông và vui chơi trong thiên nhiên."
+        }
       },
       {
         "id": "voc_128ff4240caaec5f60c3",
@@ -3577,7 +3692,11 @@
       {
         "id": "voc_1cb6ad5eade4cd7d05b5",
         "m": "nước máy",
-        "sourceIndex": 151
+        "sourceIndex": 151,
+        "example": {
+          "j": "台風で水道が使えなくなってしまった。",
+          "v": "Vì bão nên không dùng được nước máy."
+        }
       },
       {
         "id": "voc_9e04780f5b78b9683a0a",
@@ -3617,7 +3736,11 @@
       {
         "id": "voc_aa8eabf81a114bfcc649",
         "m": "dạ dày",
-        "sourceIndex": 159
+        "sourceIndex": 159,
+        "example": {
+          "j": "食べすぎて、胃が痛い。",
+          "v": "Tôi ăn nhiều quá nên bị đau dạ dày."
+        }
       },
       {
         "id": "voc_deb1c337f090443c8198",
@@ -3639,7 +3762,11 @@
         "id": "voc_8ff924d32656054395a7",
         "m": "vé số; xổ số",
         "r": "たからくじ",
-        "sourceIndex": 163
+        "sourceIndex": 163,
+        "example": {
+          "j": "宝くじが当たったら、世界一周旅行に行きたい。",
+          "v": "Nếu trúng xổ số, tôi muốn đi du lịch vòng quanh thế giới."
+        }
       },
       {
         "id": "voc_2d18f042d8da294a1732",
@@ -3690,12 +3817,20 @@
       {
         "id": "voc_b59117da412835d6e935",
         "m": "máy giặt",
-        "sourceIndex": 173
+        "sourceIndex": 173,
+        "example": {
+          "j": "携帯電話を洗濯機で洗ってしまった。",
+          "v": "Tôi đã lỡ giặt điện thoại di động bằng máy giặt."
+        }
       },
       {
         "id": "voc_8fa0ec60535e99dca8ac",
         "m": "quy tắc; nội quy",
-        "sourceIndex": 174
+        "sourceIndex": 174,
+        "example": {
+          "j": "交通規則に従って運転してください。",
+          "v": "Hãy lái xe theo quy định giao thông."
+        }
       },
       {
         "id": "voc_e4cdb9a2af8e251463a2",
@@ -3715,7 +3850,11 @@
       {
         "id": "voc_527bedec5435779a011c",
         "m": "miễn phí",
-        "sourceIndex": 178
+        "sourceIndex": 178,
+        "example": {
+          "j": "この動物園には、小学生以下の子どもは無料で入れる。",
+          "v": "Ở vườn thú này, trẻ em tiểu học trở xuống được vào cửa miễn phí."
+        }
       },
       {
         "id": "voc_0ed88303d6ed6a309df1",
@@ -3730,7 +3869,11 @@
       {
         "id": "voc_8298ae8b3c0edb8a028b",
         "m": "cảnh sát",
-        "sourceIndex": 182
+        "sourceIndex": 182,
+        "example": {
+          "j": "財布を盗まれたので、警察に相談した。",
+          "v": "Vì bị trộm mất ví nên tôi đã báo cảnh sát."
+        }
       },
       {
         "id": "voc_bba5170c18a844e8e3d6",
@@ -3740,7 +3883,11 @@
       {
         "id": "voc_0f4ea13b1e32ce059598",
         "m": "việc gấp",
-        "sourceIndex": 184
+        "sourceIndex": 184,
+        "example": {
+          "j": "急用ができてしまったので、今日はお先に失礼します。",
+          "v": "Do có việc gấp nên hôm nay tôi xin phép về trước."
+        }
       },
       {
         "id": "voc_0e888acaf7e7fa69f844",
@@ -3766,12 +3913,20 @@
       {
         "id": "voc_3345771f2fec05922694",
         "m": "vắng nhà",
-        "sourceIndex": 189
+        "sourceIndex": 189,
+        "example": {
+          "j": "部屋が真っ暗だから、ホアさんは留守のはずです。",
+          "v": "Phòng tối om nên hẳn là Hoa đi vắng rồi."
+        }
       },
       {
         "id": "voc_dbf78fb6d6589c7101a4",
         "m": "nỗi buồn",
-        "sourceIndex": 190
+        "sourceIndex": 190,
+        "example": {
+          "j": "彼女と別れた悲しみで、勉強する気分になれない",
+          "v": "(Vì nỗi buồn )chia tay với cô ấy nên tôi không có tâm trạng học. TỪ VỰNG ❷"
+        }
       },
       {
         "id": "voc_8112cf54a87de1f5ad19",
@@ -3802,7 +3957,11 @@
       {
         "id": "voc_a210f9246b2251abe231",
         "m": "đồ nội thất",
-        "sourceIndex": 197
+        "sourceIndex": 197,
+        "example": {
+          "j": "昼食代 (tiền bữa trưa)・この部屋には家具がほとんどありません。",
+          "v": "Phòng này hầu như không có đồ nội thất gì."
+        }
       },
       {
         "id": "voc_839af09aeabc19eb4027",
@@ -3893,7 +4052,11 @@
       {
         "id": "voc_58ccf950fef37f320f3c",
         "m": "nguyên liệu",
-        "sourceIndex": 215
+        "sourceIndex": 215,
+        "example": {
+          "j": "本棚を作るのに必要な材料は、あそこの店で売っていますよ。",
+          "v": "Nguyên vật liệu cần để làm giá sách thì cửa hàng đằng kia có bán đấy."
+        }
       },
       {
         "id": "voc_aa5e13b4abf5a193142b",
@@ -3908,7 +4071,11 @@
       {
         "id": "voc_9a3984b0aa1adfb709b1",
         "m": "gia vị",
-        "sourceIndex": 218
+        "sourceIndex": 218,
+        "example": {
+          "j": "この料理に使う調味料は、塩とこしょうだけです。",
+          "v": "Gia vị cho món này, chỉ có muối và nước tương thôi."
+        }
       },
       {
         "id": "voc_5566e585cef2e2753481",
@@ -3950,12 +4117,20 @@
       {
         "id": "voc_526f67d182176deaa2e5",
         "m": "leo núi",
-        "sourceIndex": 229
+        "sourceIndex": 229,
+        "example": {
+          "j": "山登りに役立つものを探している。",
+          "v": "Tôi đang tìm những vật dụng hữu ích cho việc leo núi."
+        }
       },
       {
         "id": "voc_46cc61c278b4390e9203",
         "m": "sự cho phép; giấy phép",
-        "sourceIndex": 232
+        "sourceIndex": 232,
+        "example": {
+          "j": "息子が高校の寮に入るのを許可した。",
+          "v": "Tôi đã cho phép con trai vào ký túc xá của trường trung học."
+        }
       },
       {
         "id": "voc_93a9ae3716c6224bbdc6",
@@ -3971,7 +4146,11 @@
       {
         "id": "voc_4fa1a630803f3a0afd59",
         "m": "phương pháp",
-        "sourceIndex": 236
+        "sourceIndex": 236,
+        "example": {
+          "j": "漢字を覚えるのにいい方法を教えてください。",
+          "v": "Hãy chỉ cho tôi phương pháp tốt để nhớ chữ Hán."
+        }
       },
       {
         "id": "voc_079981a807543cad60d2",
@@ -4003,7 +4182,11 @@
         "id": "voc_a50e71cef1a2e85f6bf0",
         "m": "bản nhạc",
         "r": "きょく",
-        "sourceIndex": 242
+        "sourceIndex": 242,
+        "example": {
+          "j": "この歌手は自分で曲を作って歌っている。",
+          "v": "Ca sĩ này tự mình viết nhạc rồi hát."
+        }
       },
       {
         "id": "voc_1b979c8ae80fe90a2607",
@@ -4056,7 +4239,11 @@
       {
         "id": "voc_b80fa70972a126822336",
         "m": "sức khỏe",
-        "sourceIndex": 253
+        "sourceIndex": 253,
+        "example": {
+          "j": "健康でいるために、毎日運動している。",
+          "v": "Để duy trì sức khỏe, tôi tập thể dục mỗi ngày."
+        }
       },
       {
         "id": "voc_5fbb287406816c1f8158",
@@ -4077,17 +4264,29 @@
       {
         "id": "voc_747a74caee0cbab3126b",
         "m": "khá; tương đối",
-        "sourceIndex": 257
+        "sourceIndex": 257,
+        "example": {
+          "j": "昨日と比べて、体調がかなりよくなってきた。",
+          "v": "Tôi thấy khỏe hơn khá nhiều so với hôm qua."
+        }
       },
       {
         "id": "voc_185bd3287ce95f694f7e",
         "m": "nhất định",
-        "sourceIndex": 258
+        "sourceIndex": 258,
+        "example": {
+          "j": "遅れる場合は、必ず連絡してください。",
+          "v": "Nếu đến muộn thì nhất định phải liên lạc với tôi nhé."
+        }
       },
       {
         "id": "voc_006c58059b4d290e4f46",
         "m": "tuyệt đối",
-        "sourceIndex": 259
+        "sourceIndex": 259,
+        "example": {
+          "j": "絶対に開けないでください。",
+          "v": "Tuyệt đối không được mở ra nhé."
+        }
       },
       {
         "id": "voc_42ede4899b1384a35718",
@@ -4211,7 +4410,11 @@
       {
         "id": "voc_27ccbb4bd0c3fdbf8dbc",
         "m": "dầu mỏ",
-        "sourceIndex": 285
+        "sourceIndex": 285,
+        "example": {
+          "j": "石油価格はどんどん上がっている。",
+          "v": "Giá dầu đang liên tục tăng lên."
+        }
       },
       {
         "id": "voc_6366768e9361c6aaa550",
@@ -4247,18 +4450,30 @@
       {
         "id": "voc_b8a9604b70d8b11f6366",
         "m": "kỹ thuật",
-        "sourceIndex": 294
+        "sourceIndex": 294,
+        "example": {
+          "j": "この病院には高い技術を持つ医師が集まっている。",
+          "v": "Ở bệnh viện này tập trung các bác sĩ có tay nghề cao."
+        }
       },
       {
         "id": "voc_ab92719756411b114a6b",
         "m": "đất đai",
         "r": "とち",
-        "sourceIndex": 295
+        "sourceIndex": 295,
+        "example": {
+          "j": "彼は新しい土地に引っ越した。",
+          "v": "Anh ấy vừa chuyển đến một vùng đất mới."
+        }
       },
       {
         "id": "voc_fae102051c5c14db3d94",
         "m": "tiếng ồn",
-        "sourceIndex": 296
+        "sourceIndex": 296,
+        "example": {
+          "j": "騒音を出すなと怒られてしまった。",
+          "v": "Tôi bị mắng cấm gây ra tiếng ồn."
+        }
       },
       {
         "id": "voc_b1f8a3c9b0d216567ffb",
@@ -4286,7 +4501,11 @@
         "id": "voc_c27079587c282ca646f0",
         "m": "bạn cùng nhóm; đồng đội",
         "r": "なかま",
-        "sourceIndex": 301
+        "sourceIndex": 301,
+        "example": {
+          "j": "彼は、私たちと一緒に戦った大事な仲間だ。",
+          "v": "Anh ấy là người đồng đội quan trọng đã chiến đấu cùng chúng tôi."
+        }
       },
       {
         "id": "voc_a5b4f02cf427da535fe1",
@@ -4297,7 +4516,11 @@
         "id": "voc_3a18c1face22684cb2db",
         "m": "con chuột",
         "r": "ねずみ",
-        "sourceIndex": 303
+        "sourceIndex": 303,
+        "example": {
+          "j": "台所に置いてあったパンがねずみに食べられている。",
+          "v": "Bánh mì để trong bếp đã bị chuột ăn mất."
+        }
       },
       {
         "id": "voc_698cb7559696034ebacf",
@@ -4358,7 +4581,11 @@
       {
         "id": "voc_2bb2af167c0908a7a96a",
         "m": "giấy tờ; tài liệu",
-        "sourceIndex": 315
+        "sourceIndex": 315,
+        "example": {
+          "j": "机の書類を整える。",
+          "v": "Sắp xếp lại tài liệu có ở trên bàn."
+        }
       },
       {
         "id": "voc_e6183599e4931e8ec3ad",
@@ -4385,7 +4612,11 @@
       {
         "id": "voc_99c4b221b171146de254",
         "m": "tính cách",
-        "sourceIndex": 320
+        "sourceIndex": 320,
+        "example": {
+          "j": "前の彼氏とは、性格が合わなくて別れた。",
+          "v": "Tôi đã chia tay với bạn trai cũ vì không hợp tính cách."
+        }
       },
       {
         "id": "voc_711e975a76eda9437f8b",
@@ -4420,7 +4651,11 @@
       {
         "id": "voc_a976611ac81de00ebf50",
         "m": "bẩn",
-        "sourceIndex": 327
+        "sourceIndex": 327,
+        "example": {
+          "j": "ってきなさい。手が汚いから、洗",
+          "v": "Tay bẩn quá, hãy đi rửa tay đi."
+        }
       },
       {
         "id": "voc_ec580274ae01f3e2faa8",
@@ -4461,7 +4696,11 @@
       {
         "id": "voc_6bfbad1df2c735009883",
         "m": "khăn tắm; khăn lau",
-        "sourceIndex": 335
+        "sourceIndex": 335,
+        "example": {
+          "j": "プールに行くときはタオルを忘れないでください。",
+          "v": "Khi đi bơi, đừng quên mang theo khăn nhé. TỪ VỰNG ❷"
+        }
       },
       {
         "id": "voc_1f8a3543ba1464d10839",
@@ -4537,7 +4776,11 @@
       {
         "id": "voc_8c729cfebe8542ff0020",
         "m": "đại hội; cuộc thi",
-        "sourceIndex": 349
+        "sourceIndex": 349,
+        "example": {
+          "j": "花火大会をする。",
+          "v": "Tổ chức lễ hội pháo hoa."
+        }
       },
       {
         "id": "voc_e3e4b48dc608fc56285a",
@@ -4608,17 +4851,29 @@
       {
         "id": "voc_5c74a6bbbe91874e46ef",
         "m": "thành tích; kết quả học tập",
-        "sourceIndex": 363
+        "sourceIndex": 363,
+        "example": {
+          "j": "中学生のころはクラスで成績が一番だった。",
+          "v": "Hồi cấp hai, tôi là học sinh có thành tích học tập tốt nhất lớp."
+        }
       },
       {
         "id": "voc_1524884885a350b72341",
         "m": "tình hình; dáng vẻ",
-        "sourceIndex": 364
+        "sourceIndex": 364,
+        "example": {
+          "j": "最近山田さんは、疲れている様子だ。",
+          "v": "Gần đây anh Yamada thường trong trạng thái mệt mỏi."
+        }
       },
       {
         "id": "voc_0d0cd5e89ce4d55b44ee",
         "m": "vụ việc; vụ án",
-        "sourceIndex": 365
+        "sourceIndex": 365,
+        "example": {
+          "j": "今朝、職場の近くで事件があった。",
+          "v": "Sáng nay đã xảy ra một vụ việc gần chỗ làm."
+        }
       },
       {
         "id": "voc_e07d9c0ab96a3f0de84a",
@@ -4645,7 +4900,11 @@
       {
         "id": "voc_f2068147d2c69abcdcdc",
         "m": "thủ phạm",
-        "sourceIndex": 370
+        "sourceIndex": 370,
+        "example": {
+          "j": "警察が万引きした犯人をつかまえた。",
+          "v": "Cảnh sát đã bắt được kẻ trộm vặt."
+        }
       },
       {
         "id": "voc_ceb2545c5c7448855f54",
@@ -4702,7 +4961,11 @@
       {
         "id": "voc_ce743f6389116c2a0532",
         "m": "hôm trước",
-        "sourceIndex": 382
+        "sourceIndex": 382,
+        "example": {
+          "j": "達に先日見たという映画のストーリーを聞いた。友",
+          "v": "Tôi đã nghe câu chuyện về bộ phim mà bạn tôi nói là đã xem hôm trước."
+        }
       },
       {
         "id": "voc_f87846806564fd518e60",
@@ -4753,7 +5016,11 @@
       {
         "id": "voc_791f5fd589956dd75c55",
         "m": "dày",
-        "sourceIndex": 391
+        "sourceIndex": 391,
+        "example": {
+          "j": "この辺は冬、寒いので、厚いコートが必要だ。",
+          "v": "Khu vực này vào mùa đông lạnh, nên cần mặc áo khoác dày."
+        }
       },
       {
         "id": "voc_6d5ae77b583abb8a70ad",
@@ -4783,22 +5050,38 @@
       {
         "id": "voc_717e6ba4bb992cc53e79",
         "m": "pháp luật",
-        "sourceIndex": 397
+        "sourceIndex": 397,
+        "example": {
+          "j": "法律を守って生活しなければならない。",
+          "v": "Phải sống tuân thủ pháp luật."
+        }
       },
       {
         "id": "voc_65c354ef31eaa8a38311",
         "m": "hòa bình",
-        "sourceIndex": 398
+        "sourceIndex": 398,
+        "example": {
+          "j": "の中が平和になることを願う。世",
+          "v": "Tôi mong thế giới sẽ trở nên hòa bình."
+        }
       },
       {
         "id": "voc_35c1e5fed1fd99318aef",
         "m": "mục đích",
-        "sourceIndex": 399
+        "sourceIndex": 399,
+        "example": {
+          "j": "最近は、目的もなく大学に行く人が多い。",
+          "v": "Gần đây, có nhiều bạn đi học đại học mà không có mục tiêu rõ ràng."
+        }
       },
       {
         "id": "voc_9fae89e22d70937f2edb",
         "m": "quan hệ",
-        "sourceIndex": 400
+        "sourceIndex": 400,
+        "example": {
+          "j": "私がどんな生活をしていても、あなたには関係ないです。",
+          "v": "Tôi sống thế nào thì không liên quan gì đến bạn cả."
+        }
       },
       {
         "id": "voc_dd50369ab51b67c442f2",
@@ -4865,7 +5148,11 @@
       {
         "id": "voc_fbc19c6ac293a8c75ae2",
         "m": "bộ",
-        "sourceIndex": 414
+        "sourceIndex": 414,
+        "example": {
+          "j": "目覚し時計を７時にセットした。",
+          "v": "Đã cài đồng hồ báo thức lúc 7 giờ."
+        }
       },
       {
         "id": "voc_fe4b39075fbe03884ef1",
@@ -4880,7 +5167,11 @@
       {
         "id": "voc_1c1682eb1f8022028c27",
         "m": "điều tra; khảo sát",
-        "sourceIndex": 417
+        "sourceIndex": 417,
+        "example": {
+          "j": "日本に来る留学生について調査を行った。",
+          "v": "Chúng tôi đã thực hiện một cuộc khảo sát về các du học sinh đến Nhật Bản."
+        }
       },
       {
         "id": "voc_95da05a30e928cf2be8a",
@@ -4915,7 +5206,11 @@
       {
         "id": "voc_951f97ce13f4da7f3abb",
         "m": "thành viên",
-        "sourceIndex": 424
+        "sourceIndex": 424,
+        "example": {
+          "j": "この歌手のファンクラブの会員になると、毎年歌手から手紙が届く。",
+          "v": "Nếu trở thành thành viên trong fanclub của ca sĩ này, bạn sẽ nhận được thư từ ca sĩ mỗi năm."
+        }
       },
       {
         "id": "voc_79d271baac1563fc42e3",
@@ -4937,7 +5232,11 @@
       {
         "id": "voc_3e489e341f9f2d59d0b4",
         "m": "nhỏ; chi tiết",
-        "sourceIndex": 428
+        "sourceIndex": 428,
+        "example": {
+          "j": "細かい字は読みづらい。",
+          "v": "Chữ nhỏ khó đọc."
+        }
       },
       {
         "id": "voc_dea1442f38db8b59e41b",
@@ -4948,7 +5247,11 @@
         "id": "voc_0e1a7d7861d89b12ff43",
         "m": "nước mắt",
         "r": "なみだ",
-        "sourceIndex": 430
+        "sourceIndex": 430,
+        "example": {
+          "j": "彼の話を聞いて、涙が止まらなかった。",
+          "v": "Nước mắt tôi không thể ngừng rơi khi tôi nghe câu chuyện của anh ấy."
+        }
       },
       {
         "id": "voc_c6729d1e76dc5eb727ba",
@@ -4983,7 +5286,11 @@
       {
         "id": "voc_ef7fadeae65b37c98f0b",
         "m": "quần áo giặt",
-        "sourceIndex": 437
+        "sourceIndex": 437,
+        "example": {
+          "j": "天気がいいから、外に洗濯物を干そう。",
+          "v": "Trời đẹp nên hãy phơi đồ ngoài trời."
+        }
       },
       {
         "id": "voc_befa2ed778c03f6ec499",
@@ -5050,7 +5357,11 @@
       {
         "id": "voc_283d0e534466f3aceef1",
         "m": "dừng; đình chỉ",
-        "sourceIndex": 452
+        "sourceIndex": 452,
+        "example": {
+          "j": "この化粧品で肌がかゆくなったり、赤くなったりした場合は、すぐに使用を中止してください。",
+          "v": "Nếu da bị ngứa hoặc đỏ khi sử dụng mỹ phẩm này, hãy ngừng sử dụng ngay lập tức."
+        }
       },
       {
         "id": "voc_701d411b83d211f75d6b",
@@ -5113,12 +5424,20 @@
       {
         "id": "voc_35accc1e0a2992c590f0",
         "m": "nguyên nhân",
-        "sourceIndex": 464
+        "sourceIndex": 464,
+        "example": {
+          "j": "失敗の原因を調べる。",
+          "v": "Tìm hiểu nguyên nhân thất bại."
+        }
       },
       {
         "id": "voc_d10767c6a16d6c696964",
         "m": "tiêm",
-        "sourceIndex": 465
+        "sourceIndex": 465,
+        "example": {
+          "j": "病院で注射をしてもらった。",
+          "v": "Tôi đã được tiêm tại bệnh viện."
+        }
       },
       {
         "id": "voc_fb14e99c19724bf09741",
@@ -5138,7 +5457,11 @@
       {
         "id": "voc_b171012d8ee8ce20e84e",
         "m": "kiến thức",
-        "sourceIndex": 469
+        "sourceIndex": 469,
+        "example": {
+          "j": "勉強して、知識を身に付ける。",
+          "v": "Học tập và trang bị kiến thức."
+        }
       },
       {
         "id": "voc_f6b86e9d3ae8c2234f54",
@@ -5164,7 +5487,11 @@
       {
         "id": "voc_e1d0c40066a02a512feb",
         "m": "giây",
-        "sourceIndex": 474
+        "sourceIndex": 474,
+        "example": {
+          "j": "1 分は 60 秒だ。",
+          "v": "1 phút bằng 60 giây."
+        }
       },
       {
         "id": "voc_de6e38e840268aa6577a",
@@ -5184,12 +5511,20 @@
       {
         "id": "voc_65ba978fe578e06abb59",
         "m": "công bố; trình bày",
-        "sourceIndex": 478
+        "sourceIndex": 478,
+        "example": {
+          "j": "クラスで将来の夢を発表する。",
+          "v": "Phát biểu về ước mơ trong tương lai của mình trước lớp."
+        }
       },
       {
         "id": "voc_66d21d9061ca48249d00",
         "m": "dân số",
-        "sourceIndex": 479
+        "sourceIndex": 479,
+        "example": {
+          "j": "日本や韓国は、人口が減り続けている。",
+          "v": "Nhật Bản và Hàn Quốc dân số đang giảm liên tục."
+        }
       },
       {
         "id": "voc_709e39273b74d21b5b8c",
@@ -5214,12 +5549,20 @@
       {
         "id": "voc_47b29e897336686a2b2a",
         "m": "tán thành",
-        "sourceIndex": 484
+        "sourceIndex": 484,
+        "example": {
+          "j": "彼の意見に賛成する人がたくさんいる。",
+          "v": "Có rất nhiều người đồng ý với ý kiến của anh ta."
+        }
       },
       {
         "id": "voc_5ac125a90d55e25e0886",
         "m": "phản đối",
-        "sourceIndex": 485
+        "sourceIndex": 485,
+        "example": {
+          "j": "司の提案に反対意見を言う。上",
+          "v": "Nói ra ý kiến phản đối với đề xuất của cấp trên."
+        }
       },
       {
         "id": "voc_56fa55351e8a02ada71b",
@@ -5279,7 +5622,11 @@
       {
         "id": "voc_2944a84660d27f8a0eed",
         "m": "học sinh",
-        "sourceIndex": 497
+        "sourceIndex": 497,
+        "example": {
+          "j": "このクラスには 30 人の生徒がいます。",
+          "v": "Lớp này có 30 học sinh."
+        }
       },
       {
         "id": "voc_0b151d669869ed2078a2",
@@ -5385,12 +5732,20 @@
       {
         "id": "voc_892a45710ee31356e903",
         "m": "giảng viên",
-        "sourceIndex": 520
+        "sourceIndex": 520,
+        "example": {
+          "j": "母は大学でフランス語の講師をしています。",
+          "v": "Mẹ tôi đang giảng dạy tiếng Pháp tại trường đại học."
+        }
       },
       {
         "id": "voc_548a99d8c619916c88a0",
         "m": "tác phẩm",
-        "sourceIndex": 521
+        "sourceIndex": 521,
+        "example": {
+          "j": "子供が作った作品を部屋に飾る。",
+          "v": "Trang trí căn phòng bằng tác phẩm do bọn trẻ làm."
+        }
       },
       {
         "id": "voc_65fb16ffc6eaabed1fe2",
@@ -5405,7 +5760,11 @@
       {
         "id": "voc_e9bec16239d29dd76511",
         "m": "sáng tác nhạc",
-        "sourceIndex": 524
+        "sourceIndex": 524,
+        "example": {
+          "j": "祖父は、作曲家として活動している。",
+          "v": "Ông tôi là nhạc sĩ."
+        }
       },
       {
         "id": "voc_557d53d6331c42b97dfd",
@@ -5415,7 +5774,11 @@
       {
         "id": "voc_82cdec6f9ac23e660c4c",
         "m": "đôi khi; thỉnh thoảng",
-        "sourceIndex": 526
+        "sourceIndex": 526,
+        "example": {
+          "j": "あの人はしっかりしているが、たまにミスをする。",
+          "v": "Người đó rất chín chắn, nhưng thỉnh thoảng vẫn mắc lỗi."
+        }
       },
       {
         "id": "voc_b4972bda7d5875d53ab2",
@@ -5485,7 +5848,11 @@
       {
         "id": "voc_6812cf760f54db712724",
         "m": "cả hai",
-        "sourceIndex": 567
+        "sourceIndex": 567,
+        "example": {
+          "j": "ったが、結局両方買った。どちらのケーキにするか迷",
+          "v": "Tôi phân vân không biết chọn chiếc bánh nào, cuối cùng đã mua cả hai."
+        }
       },
       {
         "id": "voc_73610398162864eb557c",

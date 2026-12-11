@@ -75,6 +75,7 @@ export function buildN45(source, editorial) {
       const t={id:level.toLowerCase()+":"+row.id,sourceEntityId:row.id,w:original.w,r,m:row.m,hv:"",source:sourceRef,
         quiz:{kind:"tu-nghia",answer:row.m,wrong:wrongMeaning(row.m,row.id)}};
       lessons[lesson-base].tu.push(t);
+      if (row.example) lessons[lesson-base].vd.push({...row.example, t:t.id});
     }
     for(const row of ed.grammar) {
       const original=byG.get(row.id);if(!original)throw new Error(row.id);

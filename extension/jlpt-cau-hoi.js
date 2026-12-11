@@ -64,11 +64,11 @@
   function chuanBi(mon) {
     if (mon._idx) return mon;
     const idx = { tu: [], han: [], pp: [], tuTheoId: new Map(), ppTheoId: new Map(), vdTu: new Map(), vdPp: new Map(),
-                  vdHan: new Map(), readings: new Map(), spellings: new Map(), chuongTu: [], chuongHan: [], chuongPp: [] };
+                  lessonExamples: new Map(), vdHan: new Map(), readings: new Map(), spellings: new Map(), chuongTu: [], chuongHan: [], chuongPp: [] };
     mon.chuong.forEach((ch, ci) => {
       const ct = [], chh = [], cp = [];
       ch.bai.forEach((b) => {
-        b.tu.forEach((t) => { t._ch = ci; ct.push(t); idx.tu.push(t); idx.tuTheoId.set(t.id, t); });
+        b.tu.forEach((t) => { idx.lessonExamples.set(t, b.vd.filter(v => v.t === t.id)); t._ch = ci; ct.push(t); idx.tu.push(t); idx.tuTheoId.set(t.id, t); });
         b.han.forEach((h) => { h._ch = ci; h.on = tachDoc(h.on); h.kun = tachDoc(h.kun); chh.push(h); idx.han.push(h); });
         b.pp.forEach((p) => { p._ch = ci; cp.push(p); idx.pp.push(p); idx.ppTheoId.set(p.id, p); });
         b.vd.forEach((v) => {
@@ -84,7 +84,7 @@
         if (!map.has(key)) map.set(key, []);
         map.get(key).push(t);
       }
-      const examples = idx.vdTu.get(t.id) || [];
+      const examples = idx.lessonExamples.get(t) || [];
       for (const c of t.w) {
         if (idx.vdHan.has(c) || !/[一-鿿]/u.test(c)) continue;
         const ex = examples.find(v => v.j.includes(t.w) && v.v);
@@ -231,10 +231,15 @@
 
   function cauTu(mon, kieu, t, rng, vdTu) {
     const source = nguon(mon, t._ch, "tu");
-    const examples = vdTu.get(t.id) || [];
+    // Vocabulary IDs may repeat across lessons. Prefer examples in the current
+    // lesson so a different occurrence cannot supply an unrelated sense.
+    const examples = mon._idx.lessonExamples.get(t) || vdTu.get(t.id) || [];
     const same = mon._idx.spellings.get(t.w);
     const heard = mon._idx.readings.get(t.r);
     const possible = kieu === "nghe" ? heard : same;
+    // An isolated homophone has no unique meaning. A different question type
+    // can still test this same item without changing its identity or progress.
+    if (kieu === "nghe" && heard.some(x => x.m !== t.m)) return null;
     const valid = new Set(possible.flatMap(x => meanings(x.m)));
     const pool = source.filter(x => !overlaps(valid, meanings(x.m)));
     if (kieu === "tu-nghia" || kieu === "nghe") {
@@ -262,7 +267,7 @@
       return { id: t.id + ":tu-doc", kieu, mucId: t.id, de: { lenh: "Chọn cách đọc đúng", chinh: t.w, nghe: bo(t.r) }, ...o, dapAn: moTa(t, examples) };
     }
     if (kieu === "dien-tu") {
-      const ds = (vdTu.get(t.id) || []).filter((v) => bo(t.w) && v.j.indexOf(bo(t.w)) >= 0);
+      const ds = examples.filter((v) => bo(t.w) && v.j.indexOf(bo(t.w)) >= 0);
       if (!ds.length) return null;
       const vd = ds[Math.floor((rng || Math.random)() * ds.length)];
       const p = cat(vd.j, bo(t.w));
@@ -320,13 +325,14 @@
     const pool = nguon(mon, p._ch, "pp");
     const examples = vdPp.get(p.id) || [];
     const ex = examples[0];
-    const valid = new Set(meanings(p.m));
+    const sense = ex?.sense || p.m;
+    const valid = new Set([...meanings(sense), ...meanings(p.m)]);
     if (kieu === "pp-nghia") {
       if (!nghiaPhapSach(p.m)) return null;
       const nh = chonNhieu(pool.filter((x) => nghiaPhapSach(x.m) && !overlaps(valid, meanings(x.m))), p, (x) => x.m, [p.m], SO_LUA_CHON - 1, rng);
       if (nh.length < SO_LUA_CHON - 1) return null;
-      const o = lap(p.m, nh.map((x) => x.m), rng);
-      return { id: p.id + ":pp-nghia", kieu, mucId: p.id, de: ex ? { lenh: "Mẫu bên dưới có chức năng gì trong câu?", chinh: ex.j, phu: tenPhap(p.p) } : { lenh: "Mẫu ngữ pháp này có nghĩa", chinh: tenPhap(p.p) }, ...o, dapAn: { p: tenPhap(p.p), m: p.m, explanation: p.gt, ...exampleFields(ex) } };
+      const o = lap(sense, nh.map((x) => x.m), rng);
+      return { id: p.id + ":pp-nghia", kieu, mucId: p.id, de: ex ? { lenh: "Mẫu bên dưới có chức năng gì trong câu?", chinh: ex.j, phu: ex.focus || tenPhap(p.p) } : { lenh: "Mẫu ngữ pháp này có nghĩa", chinh: tenPhap(p.p) }, ...o, dapAn: { p: tenPhap(p.p), m: sense, explanation: ex?.why || p.gt, ...exampleFields(ex) } };
     }
     if (kieu === "pp-dien") {
       const ds = vdPp.get(p.id) || [];
@@ -343,7 +349,7 @@
         if (nh.length < SO_LUA_CHON - 1) continue;
         const o = lap(chu, nh.map(nhHien), rng);
         return { id: p.id + ":pp-dien", kieu, mucId: p.id, de: { lenh: "Điền mẫu ngữ pháp vào chỗ trống", truoc: pc[0], sau: pc[1], dich: vd.v || "" }, ...o,
-          dapAn: { p: tenPhap(p.p), m: p.m, explanation: p.gt, cau: vd.j, dich: vd.v || "" } };
+          dapAn: { p: tenPhap(p.p), m: vd.sense || p.m, explanation: vd.why || p.gt, cau: vd.j, dich: vd.v || "" } };
       }
       return null;
     }
@@ -452,14 +458,17 @@
       const answerSet=variant==="tu-doc"?item.readQuiz:q;
       const id=item.id+":"+variant;
       if(baoLoi[id])continue;
+      const example = (idx.vdTu.get(item.id) || [])[0];
+      const needsContext = item.w && idx.readings.get(item.r).some(x => x.m !== item.m);
       const de=variant==="nghe"?{lenh:"Nghe rồi chọn nghĩa đúng",nghe:item.r}:
         variant==="tu-doc"?{lenh:"Chọn cách đọc đúng",chinh:item.w,phu:item.m}:
         item.p?{lenh:"Mẫu bên dưới có chức năng gì trong câu?",chinh:q.context,phu:q.focus || item.p}:
         item.c?{lenh:"Âm Hán Việt của chữ này",chinh:item.c}:
+        needsContext && example ? {lenh:"Chọn cách hiểu phù hợp với ngữ cảnh",chinh:example.j,phu:item.w} :
         {lenh:"Chọn nghĩa đúng",chinh:item.w,phu:item.r,nghe:item.r};
       out.push({id,mucId:item.id,kieu:variant,de,...lap(answerSet.answer,answerSet.wrong,rng),source:item.source,
         dapAn:{w:item.w,r:item.r,p:item.p,c:item.c,hv:item.hv,on:item.on,kun:item.kun,m:q.answer,
-          ...exampleFields(item.c ? idx.vdHan.get(item.c) : null), ...exampleFields({j:q.context,v:q.translation}), explanation:q.explanation}});
+          ...exampleFields(item.c ? idx.vdHan.get(item.c) : example), ...exampleFields({j:q.context,v:q.translation}), explanation:q.explanation}});
       if(out.length>=chang.soCau)break;
     }
     return xaoTron(out,rng);
@@ -485,7 +494,7 @@
   /** Mục cần học ở một chặng thường: chính các `items`; trùm không có phần học. */
   function theHoc(mon, chang) {
     chuanBi(mon);
-    if (chang.loai === "tu") return chang.items.map((t) => ({ kieu: "tu", muc: t, vd: (mon._idx.vdTu.get(t.id) || [])[0] || null }));
+    if (chang.loai === "tu") return chang.items.map((t) => ({ kieu: "tu", muc: t, vd: (mon._idx.lessonExamples.get(t) || [])[0] || null }));
     if (chang.loai === "han") return chang.items.map((h) => ({ kieu: "han", muc: h, vd: mon._idx.vdHan.get(h.c) || null }));
     if (chang.loai === "pp") return chang.items.map((p) => ({ kieu: "pp", muc: p, vd: (mon._idx.vdPp.get(p.id) || [])[0] || null }));
     return [];
