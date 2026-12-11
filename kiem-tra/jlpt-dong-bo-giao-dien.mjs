@@ -215,9 +215,13 @@ try{
   await reopened.waitForFunction(async()=>JlptTienDo.daXong((await chrome.storage.local.get("jlpt")).jlpt,"n2","cold-start"));
   check("mở lại extension chỉ khai kho chung vẫn tự kéo tiến độ",true);
   // Set a goal on Android, then receive and edit it on the desktop.
-  await phone.evaluate(() => JlptUI.moMon("n2"));
-  for (let i=0;i<12 && await phone.locator(".jl-thoai .jl-btn").count();i++)
-    await phone.locator(".jl-thoai .jl-btn").first().click();
+  await phone.evaluate(async () => {
+    const saved = await Store.get("jlpt");
+    JlptTienDo.monCua(saved, "n2").thoai.batDau = 1;
+    await ghiTienDoJlpt(saved);
+    await JlptUI.lamMoi(true);
+    await JlptUI.moMon("n2");
+  });
   await phone.getByRole("button",{name:"Mục tiêu N2"}).click();
   await phone.locator(".jl-goal input[type=date]").fill("2099-12-05");
   await phone.locator(".jl-goal-row input[type=checkbox]").last().check();
