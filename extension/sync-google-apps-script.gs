@@ -100,12 +100,12 @@ function load_() {
 }
 
 /* Optional JLPT reminder for the owner of this personal sync deployment.
- * Run installN2Reminder_ once from the editor and authorize sending mail.
+ * Run installN2Reminder once from the editor and authorize sending mail.
  * See docs/JLPT-N2-reminders.md. All timestamps are epoch milliseconds.
  */
-function installN2Reminder_() {
+function installN2Reminder() {
   var owner = Session.getEffectiveUser().getEmail();
-  if (!owner) throw new Error("Run this function from your personal Apps Script editor.");
+  if (!owner || Session.getActiveUser().getEmail() !== owner) throw new Error("Run this function from your personal Apps Script editor.");
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {

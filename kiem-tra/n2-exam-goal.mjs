@@ -14,7 +14,7 @@ const gas = vm.createContext({
   PropertiesService: { getScriptProperties: () => ({
     getProperty: k => props.get(k), setProperty: (k,v) => props.set(k,v)
   }) },
-  Session: { getEffectiveUser: () => ({getEmail: () => "owner@example.test"}) },
+  Session: { getActiveUser: () => ({getEmail: () => "owner@example.test"}), getEffectiveUser: () => ({getEmail: () => "owner@example.test"}) },
   LockService: { getScriptLock: () => ({
     waitLock() { assert.equal(held,false); held=true; },
     tryLock() { if (held) return false; held=true; return true; },
@@ -45,7 +45,7 @@ const sync = state => gas.saveWithN2Receipt_({jlpt:td.gui(state)}).n2Receipt;
 const complete = (state,level,id) => td.ghiKetQua(state,level,id,{dung:0,tong:2},now);
 assert.equal(td.goalPlan(pc,ids,now).quota,1);
 const daily=gas.sendN2Reminder_;
-gas.installN2Reminder_();gas.installN2Reminder_();assert.equal(timers.length,1);
+gas.installN2Reminder();gas.installN2Reminder();assert.equal(timers.length,1);
 sync(pc); daily(); assert.equal(sent.length,0);
 setTime("2026-12-11T22:00:00"); daily(); daily(); assert.equal(sent.length,1);
 complete(phone,"n3","a"); sync(phone);

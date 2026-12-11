@@ -5,7 +5,7 @@ Trong **Ôn thi JLPT → N2 → Mục tiêu N2**, chọn ngày thi và các ngà
 ## Bật email cho tài khoản đồng bộ cá nhân
 
 1. Mở [Apps Script](https://script.google.com/home) bằng tài khoản sở hữu kho đồng bộ tiếng Nhật. Mở dự án đang dùng, sao lưu mã hiện tại rồi cập nhật bằng `extension/sync-google-apps-script.gs`. Giữ đúng giá trị TOKEN và FILE_NAME đang dùng.
-2. Trong trình chỉnh sửa, chọn hàm `installN2Reminder_`, nhấn **Run**, kiểm tra tài khoản và cấp quyền gửi email cho chính dự án. Chạy lại hàm vẫn chỉ tạo một bộ hẹn giờ.
+2. Trong trình chỉnh sửa, chọn hàm `installN2Reminder`, nhấn **Run**, kiểm tra tài khoản và cấp quyền gửi email cho chính dự án. Chạy lại hàm vẫn chỉ tạo một bộ hẹn giờ.
 3. Vào **Deploy → Manage deployments**. Sửa web app hiện có, chọn **New version → Deploy** để giữ địa chỉ kết thúc bằng `/exec`.
 4. Trong cài đặt đồng bộ của extension và Android, nhập cùng URL và mã kết nối cho kho tiếng Nhật hoặc kho chung. Trong **Mục tiêu N2**, bật nhắc email và lưu. Sau khi đồng bộ, mở lại mục tiêu để xem trạng thái.
 5. Lịch chạy trên máy chủ khoảng mỗi 10 phút, theo múi giờ hiển thị trong mục tiêu. Trên các ngày đã chọn, email có thể đến từ 22:00 đến trước 00:00. Giờ thực tế phụ thuộc bộ hẹn giờ và hạn mức gửi của Google. Khi máy chủ nhận được một chặng N2 đã hoàn thành hôm đó, kể cả ôn lại, email dừng cho hôm đó. Khi học ngoại tuyến, cần kết nối và đồng bộ để máy chủ nhận kết quả.
