@@ -1,4 +1,4 @@
-# RaKuLanG 4.52.0
+# RaKuLanG 4.53.0
 
 ## Thiết lập và học ngoại tuyến
 
@@ -25,6 +25,14 @@ Trong **YouTube**, tiêu đề tab đang mở nằm dưới tên Rakubidio. Ch�
 Ảnh màn hình dưới đây dùng tiêu đề và nguồn tin giả lập để kiểm thử.
 
 <img src="4.50/news.png" width="340" alt="Giao diện tin nổi bật và bài đọc trên điện thoại">
+
+## Học cùng Shiro trong Sổ tay
+
+Mở **Học ngay** hoặc **Ôn từng đường** ở Sổ tay. Shiro đi cùng bạn khi nhìn chữ, nghe câu, điền khuyết và ghép câu. Bạn có thể bấm Nhớ, Quên hoặc vuốt thẻ như trước. Khi ghép sai, Shiro gợi ý cách thử lại. Xem câu gốc vẫn giữ trạng thái cần ôn.
+
+<img src="4.50/study-shiro.png" width="285" alt="Shiro cùng học từ 花見"> <img src="4.50/study-shiro-retry.png" width="285" alt="Shiro động viên sau khi chọn nhầm từ">
+
+Lời thoại đi theo ngôn ngữ giao diện trong cả năm lựa chọn Việt, Anh, Nhật, Trung và Hàn. Lời thoại và hình động nằm sẵn trên máy. Giọng đọc dùng hệ thống phát âm sẵn có. Tắt **Phát chuông và lời cổ vũ** trong Cài đặt để chỉ xem chữ và hình. Khi bài nghe tiếp theo tự phát, Shiro nhường lời để bạn tập trung nghe câu.
 
 ## Shiro trên hành trình học tiếng Nhật
 

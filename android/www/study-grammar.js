@@ -39,7 +39,8 @@ function render(host,it,api){
   async function submit(show){
     if(saving||done)return;
     if(!show&&selected.map(id=>q.manh[id].text).join("")!==q.cau){
-      feedback.textContent=t("Chưa đúng. Hãy đổi thứ tự các mảnh rồi thử lại.");return;
+      feedback.textContent=t("Chưa đúng. Hãy đổi thứ tự các mảnh rồi thử lại.");
+      api.feedback?.("order");return;
     }
     saving=true;paint();shown=show;
     try{
@@ -51,6 +52,7 @@ function render(host,it,api){
       const translation=add("div","np-translation",q.nghia||t("Đang dịch…"),result);
       if(!q.nghia)Promise.resolve(api.translate(q.cau)).then(t=>{if(translation.isConnected)translation.textContent=t||t("Chưa lấy được bản dịch.");}).catch(()=>{translation.textContent=t("Chưa lấy được bản dịch.");});
       check.hidden=reveal.hidden=true;next.hidden=false;
+      api.feedback?.(show ? "reveal" : "right");
     }catch(err){failed=true;feedback.textContent=t2("Chưa lưu được: {error} Bấm Kiểm tra để thử lại.",{error:t(err.message)});}
     finally{saving=false;paint();}
   }

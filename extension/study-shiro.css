@@ -1,0 +1,61 @@
+/* Outside #stCard so swipes and grading never carry Shiro away. */
+#stShiro:not([hidden]) {
+  --tone:var(--accent);
+  --size:clamp(62px,10vh,88px);
+  display:flex; align-items:center; gap:12px; min-height:var(--size);
+  margin:0 auto 10px; width:min(100%,560px); text-align:left;
+}
+#stShiro[data-mood="right"],#stShiro[data-mood="done"] { --tone:var(--good); }
+#stShiro[data-mood="retry"] { --tone:#de7554; }
+.st-mascot {
+  flex:none; position:relative; width:var(--size); height:var(--size);
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--tone) 18%,transparent),transparent 72%);
+  pointer-events:none;
+}
+.st-figure { display:block; width:100%; height:100%; filter:drop-shadow(0 3px 3px #11364428); }
+.st-figure::after { position:absolute; top:1%; right:3%; font-size:18px; }
+#stShiro[data-mood="retry"] .st-figure::after { content:"♥";color:#ef735e; }
+#stShiro:is([data-mood="right"],[data-mood="done"]) .st-figure::after { content:"✦";color:#f4aa24; }
+.st-bubble {
+  flex:0 1 auto; position:relative; border-radius:16px 16px 16px 4px;
+  padding:9px 15px; min-width:0; background:var(--surface);
+  box-shadow:0 3px 14px #0a36430a; color:var(--ink);
+  border:1px solid color-mix(in srgb,var(--tone) 23%,var(--surface));
+}
+.st-bubble::before {
+  content:""; position:absolute; bottom:9px; left:-6px; width:10px; height:10px;
+  background:inherit; border-bottom:inherit; border-left:inherit; transform:rotate(45deg);
+}
+.st-bubble b { display:block; font-size:12px; color:color-mix(in srgb,var(--tone) 63%,var(--ink)); }
+.st-line { display:block; font-size:15px; font-weight:550; line-height:1.36; overflow-wrap:anywhere; text-wrap:pretty; }
+@media (max-width:360px),(max-height:680px) {
+  #stShiro:not([hidden]) { --size:60px; gap:8px; margin-bottom:7px; }
+  .st-bubble { padding:7px 11px; }
+  .st-line { font-size:14px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #stShiro .jl-shiro { animation:shiro-x .4s steps(8,end) 8,shiro-y 3.2s steps(8,end); }
+  #stShiro[data-mood="study"] .st-figure { animation:st-breathe 3s ease-in-out infinite; transform-origin:bottom; }
+  #stShiro[data-mood="retry"] .jl-shiro {
+    animation:shiro-x .4s steps(8,end) 4,st-nod 1.6s steps(4,end);
+  }
+  #stShiro[data-mood="retry"] .st-figure { animation:st-sway 1.6s ease-in-out; }
+  #stShiro:is([data-mood="right"],[data-mood="done"]) .jl-shiro { background-image:var(--shiro-moves); }
+  #stShiro[data-mood="right"] .jl-shiro { animation:shiro-x .4s steps(8,end) 3,shiro-cheer-y 1.2s steps(3,end); }
+  #stShiro[data-mood="done"] .jl-shiro { animation:shiro-x .4s steps(8,end) 5,shiro-win-y 2s steps(5,end); }
+  #stShiro:is([data-mood="right"],[data-mood="done"]) .st-figure { animation:st-jump .61s ease-in-out 2; }
+  .st-figure::after { animation:st-glow .7s ease-out 2; }
+}
+@keyframes st-breathe { 50% { transform:scale(1.01,.977); } }
+@keyframes st-nod { from{background-position-y:57.142857%} to{background-position-y:114.285714%} }
+@keyframes st-sway { 30%{transform:rotate(-7deg)} 62%{transform:rotate(6deg)} }
+@keyframes st-jump { 20%{transform:scale(1.05,.9)} 55%{transform:translateY(-11%) rotate(-9deg)} }
+@keyframes st-glow { from {transform:translateY(50%) scale(.25);opacity:.2} 55% {transform:translateY(-18%) scale(1.2)} }
+#stDienMat #stShiro:not([hidden]),#stGrammar #stShiro:not([hidden]) { margin-top:12px; }
+@media (prefers-reduced-motion:reduce) {
+  #stShiro, #stShiro *, #stShiro *::after { animation:none!important; transition:none!important; }
+}
+/* Keep the result badge off the answers and the Next button. */
+.st-bubble .st-hieuung { position:absolute; inset:-6px -6px auto auto; }
+.st-bubble .st-hieuung .hu { width:24px; height:24px; border-width:1.5px; box-shadow:0 2px 6px #17313b16; }
+.st-bubble .st-hieuung .hu svg { width:13px; height:13px; }

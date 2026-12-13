@@ -2,6 +2,7 @@
 (function(g){
   const more={
   "en": {
+    "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "Play a chime and spoken feedback after grading. In Notebook, Shiro speaks the interface language.",
     "Xem lại Shiro ăn mừng": "Replay Shiro’s celebration",
     " (tự động)": "(auto)",
     " Chuỗi {n} ngày đang chờ bạn.": "A {n}-day streak is waiting for you.",
@@ -292,6 +293,7 @@
     "🔥×": "🔥×"
   },
   "zh": {
+    "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "评分后播放提示音和鼓励语。在笔记本中，Shiro 会使用界面语言。",
     "Xem lại Shiro ăn mừng": "重看 Shiro 的庆祝动作",
     " (tự động)": "（自动）",
     " Chuỗi {n} ngày đang chờ bạn.": "一连串的 {n} 天等待着您。",
@@ -1779,6 +1781,7 @@
     "🔥×": "🔥×"
   },
   "ko": {
+    "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "채점 후 종소리와 응원 음성을 재생합니다. 노트에서 시로는 화면에 설정된 언어로 말해요.",
     "Xem lại Shiro ăn mừng": "시로의 축하 동작 다시 보기",
     " (tự động)": "(자동)",
     " Chuỗi {n} ngày đang chờ bạn.": "일련의 {n}일이 여러분을 기다립니다.",
@@ -3266,6 +3269,7 @@
     "🔥×": "🔥×"
   },
   "ja": {
+    "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "採点後にチャイムと応援の声を流す。ノートではシロが表示言語で話します。",
     "Xem lại Shiro ăn mừng": "シロのお祝いをもう一度見る",
     " Chuỗi {n} ngày đang chờ bạn.": "{n} 日連続の記録が待っています。",
     " · cần mạng": "· インターネット接続が必要",

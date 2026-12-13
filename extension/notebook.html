@@ -7,6 +7,7 @@
   <script src="pastel.js"></script>
   <link rel="stylesheet" href="ngu-phap.css">
   <link rel="stylesheet" href="jlpt.css">
+  <link rel="stylesheet" href="study-shiro.css">
   <style>
     /* ----------------------------------------------------------------------
        Bố cục riêng của trang Sổ tay: cột trái cố định, cột phải cuộn.
@@ -253,7 +254,7 @@
       </div>
       <label class="check">
         <input type="checkbox" id="setCoVu">
-        <span data-chu>Chấm bài xong thì có tiếng cổ vũ — 「すごいね」 khi nhớ, 「がんばって」 khi quên, kèm một tiếng chuông ngắn</span>
+        <span data-chu>Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.</span>
       </label>
       <label class="check">
         <input type="checkbox" id="setChiaDoi">
@@ -391,7 +392,6 @@
 
 <!-- ====================== Buổi học ====================== -->
 <div id="studyOverlay">
-  <div id="stHieuUng" class="st-hieuung" aria-hidden="true"></div>
   <div class="sttop">
     <button id="stClose" class="btn sm ghost" type="button" data-chu>Đóng</button>
     <span id="stProg" class="t-small muted grow" style="text-align:center"></span>
@@ -413,6 +413,10 @@
   </div>
   <div class="stwrap">
     <div class="stcol">
+      <div id="stShiro" hidden>
+        <span class="st-mascot" aria-hidden="true"></span>
+        <div class="st-bubble"><div id="stHieuUng" class="st-hieuung" aria-hidden="true"></div><b>Shiro</b><span class="st-line" role="status" aria-atomic="true"></span></div>
+      </div>
       <div id="stGrammar" class="card" style="display:none" data-khong-vuot-tab></div>
     <div id="stBody">
         <div class="studycard" id="stCard">
@@ -633,6 +637,7 @@
 <script src="jlpt-tien-do.js"></script>
 <script src="jlpt-cau-hoi.js"></script>
 <script src="jlpt-theme.js"></script>
+  <script src="study-shiro.js"></script>
 <script src="jlpt-canh-gioi.js"></script>
 <script src="jlpt-nhac.js"></script>
 <script src="jlpt-language.js"></script>

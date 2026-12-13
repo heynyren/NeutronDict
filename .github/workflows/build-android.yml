@@ -95,11 +95,11 @@ jobs:
       - name: Patch native (menu bôi đen, Chia sẻ, tên app)
         run: node patch-android.js
 
-      - name: Đặt số phiên bản app (4.52.0)
+      - name: Đặt số phiên bản app (4.53.0)
         run: |
           f=android/app/build.gradle
-          sed -i -E 's/versionName "[^"]*"/versionName "4.52.0"/' "$f" || true
-          sed -i -E 's/versionCode [0-9]+/versionCode 18/' "$f" || true
+          sed -i -E 's/versionName "[^"]*"/versionName "4.53.0"/' "$f" || true
+          sed -i -E 's/versionCode [0-9]+/versionCode 19/' "$f" || true
           grep -E 'versionName|versionCode' "$f" || true
 
       - name: Generate RaKuLanG polar bear icons
@@ -139,6 +139,9 @@ jobs:
           cp android/RaKuLanG-debug.apk "$out/$name.apk"
           for art in hanh-trinh.webp okinawa.webp shiro.webp shiro-{n5,n4,n3,n2,kaiwa}{,-small,-actions}.webp; do
             unzip -p "$out/$name.apk" "assets/public/jlpt/$art" | cmp - "$out/extension/jlpt/$art"
+          done
+          for file in study-shiro.js study-shiro.css study-grammar.js; do
+            unzip -p "$out/$name.apk" "assets/public/$file" | cmp - "$out/extension/$file"
           done
           test -x "$out/Cap-nhat-RaKuLanG.command"
           (cd "$out/extension" && zip -qr "$GITHUB_WORKSPACE/android/RaKuLanG-extension-$version.zip" .)

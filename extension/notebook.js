@@ -1189,7 +1189,7 @@ function getAudio(url) {
  * thì ra một thứ không ai nghe được.
  */
 /** Mã đầy đủ cho từng thứ tiếng mình có thể phải đọc. */
-const GIONG = { vi: "vi-VN", ja: "ja-JP", en: "en-US", zh: "zh-CN" };
+const GIONG = { vi: "vi-VN", ja: "ja-JP", en: "en-US", zh: "zh-CN", ko: "ko-KR" };
 
 /**
  * Đọc bằng giọng máy.
@@ -2637,6 +2637,7 @@ async function launchStudy(makeQueue, extra = false) {
     if (!queue.length) { toast(T("Không có mục nào đến hạn trong mục này. Quay lại sau nhé!")); return; }
     const selected = await prepareAdaptiveQueue(queue, extra);
     if (version !== studyLaunchVersion || !selected.queue.length) return;
+    window.StudyShiro.reset();
     session = {queue:selected.queue,adaptive:selected,adaptiveSpent:0,done:0,again:0,deleted:0};
     lastDeleted = null; baiDien = null; tiepBaiDien = null;
     $("stUndo").style.display = "none";
@@ -2708,6 +2709,7 @@ async function startStudyDuong() {
  * @param {string[]} ds tên các đường sẽ ôn, theo đúng thứ tự
  */
 function hocRieng(it, ds) {
+  window.StudyShiro.reset();
   session = { queue: ds.map((d) => Object.assign({}, it, { _d: d })),
               done: 0, again: 0, deleted: 0, rieng: it.key };
   lastDeleted = null;
@@ -2730,7 +2732,7 @@ const HU_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 1
 const HU_V = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.8l5 5L19.5 7"/></svg>';
 
 /**
- * Dấu X đỏ nhạt (quên) hoặc dấu V xanh (nhớ) nổi lên giữa màn rồi tan.
+ * Dấu X (quên) hoặc dấu V (nhớ) ở góc lời thoại của Shiro.
  *
  * Phần tử dùng lại chứ không dựng mới mỗi lượt: bấm F/J dồn dập thì chỉ khởi
  * động lại hoạt ảnh, không đẻ thêm nút DOM. Không `await` gì cả — hiệu ứng phải
@@ -2830,11 +2832,17 @@ function dungDongHo() {
   else if (baiDien && baiDien.moc) msDaDung = Math.round(performance.now() - baiDien.moc);
 }
 
+function shiroFeedback(key) {
+  window.StudyShiro.react(key, () => CAI.coVu !== false,
+    (text, lang) => ttsSpeak(text, lang, { rate: 1.02, pitch: 1.12 }));
+}
+
 function veNguPhapTrongHoc(it) {
   $("stBody").style.display = "none";
   const host = $("stGrammar"); host.style.display = "";
   $("stDone").style.display = "none";
   window.StudyGrammar.render(host, it, {
+    feedback: key => { if (session.queue[0] === it) shiroFeedback(key); },
     record: ghiNguPhap,
     translate: cau => new Promise(resolve => chrome.runtime.sendMessage({type:"TRANSLATE",text:cau,from:"ja",to:"vi"},r=>resolve(chrome.runtime.lastError?"":r?.text || ""))),
     next: ({correct,retry}) => {
@@ -2866,6 +2874,7 @@ function showCard(giuLat, xem) {
   // một thẻ người học chưa kịp nhìn.
   { const a = document.activeElement; if (a && a !== document.body && ovl.contains(a)) a.blur(); }
   if (!it) { finishStudy(); return; }
+  if (!giuLat) window.StudyShiro.card(it, !!xem);
   if (it._d === "grammar") { veNguPhapTrongHoc(it); return; }
   // Bài điền khuyết: dựng đề TRƯỚC khi vẽ gì. Không dựng được (câu hay bản dịch vừa mất)
   // thì bỏ thẻ này khỏi buổi chứ không kẹt ở một màn trống.
@@ -3153,7 +3162,7 @@ async function grade(remembered, tuVuot) {
   // Thẻ bay đi (vuốt đã tự dựng bản sao rồi), thẻ kế hiện lên ngay sau.
   if (!tuVuot) window.TheVuot.bay($("stCard"), remembered, 0);
   hieuUng(remembered);
-  coVu(remembered);
+  shiroFeedback(remembered ? "right" : "retry");
   // Chốt giờ TRƯỚC mọi lượt await: chờ ghi sổ xong mới đo là đo cả tốc độ ổ đĩa.
   const ms = msDaDung !== null ? msDaDung
     : (mocHienThe ? Math.round(performance.now() - mocHienThe) : 0);
@@ -3290,7 +3299,7 @@ async function chonDien(chon) {
   const nho = window.CauDien.cham(b.de, chon);
   veKetQuaDien(b, chon, nho, ms);
   hieuUng(nho);
-  coVu(nho);
+  shiroFeedback(nho ? "right" : "retry");
   // BỎ thẻ này khỏi hàng đợi trước mọi lượt await, không thì showCard() dựng lại đúng đề này.
   session.queue.shift();
   const daCham = await gradeWord(b.it.key, nho, ms, "dien");
@@ -3596,6 +3605,7 @@ async function undoDelete() {
 }
 
 async function finishStudy() {
+  window.StudyShiro.finish();
   window.AdaptiveStudy.clearClock();
   if (window.NhipDoc) window.NhipDoc.dung();
   theTrenMan = null;
@@ -3637,6 +3647,8 @@ async function finishStudy() {
 }
 
 function closeStudy() {
+  window.StudyShiro.reset();
+  clearTimeout(henPhat);
   ++studyLaunchVersion;
   session = {queue:[],done:0,again:0,deleted:0};
   baiDien = null; tiepBaiDien = null;
@@ -3660,6 +3672,7 @@ $("stReveal").addEventListener("click", revealCard);
 let henPhat = null;
 
 function phatCauNghe() {
+  window.StudyShiro.quiet();
   const it = theCardHienTai();
   if (!it || !it.cauNghe || !it.cauNghe.cau) return;
   const lv = ((it.duong || {}).nghe || {}).lv;

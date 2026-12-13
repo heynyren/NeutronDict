@@ -42,9 +42,15 @@ try{
  await p.locator('[data-ma="grammar"]').click();
  await p.locator("#stGrammar .np-piece").first().waitFor();
  const pieces=await p.evaluate(()=>session.queue[0]._grammar.manh.map(x=>x.text.trim()));
+ assert.ok(await p.locator('#stShiro [data-outfit="n4"]').isVisible());
+ for(const text of [...pieces].reverse())await p.locator("#stGrammar .np-pieces").nth(1).getByRole("button",{name:text,exact:true}).first().click();
+ await p.locator("#stGrammar").getByRole("button",{name:"Kiểm tra",exact:true}).click();
+ assert.ok(await p.locator('#stGrammar #stShiro[data-mood="retry"]').isVisible());
+ while(await p.locator("#stGrammar .np-answer .np-piece").count())await p.locator("#stGrammar .np-answer .np-piece").first().click();
  for(const text of pieces)await p.locator("#stGrammar .np-pieces").nth(1).getByRole("button",{name:text,exact:true}).first().click();
  await p.locator("#stGrammar").getByRole("button",{name:"Kiểm tra",exact:true}).click();
  await p.waitForFunction(()=>document.querySelector("#stGrammar .np-feedback").textContent.includes("đã đóng băng"));
+ assert.ok(await p.locator('#stGrammar #stShiro[data-mood="right"]').isVisible());
  assert.equal(await p.locator("#stGrammar .np-original").textContent(),"私は毎朝日本語を勉強します。");
  assert.equal(await p.locator("#stGrammar .np-translation").textContent(),"Tôi học tiếng Nhật mỗi sáng.");
  // A mixed session catches the hidden-container bug that grammar-only tests missed.

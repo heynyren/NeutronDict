@@ -79,6 +79,7 @@ await page.click("#study");
 await page.waitForFunction(() => document.getElementById("studyOverlay").classList.contains("show"));
 await cho(200);
 
+soat("Shiro đồng hành ngay cả khi tắt tiếng", await page.locator('#stShiro[data-mood="study"] [data-outfit="n3"]').isVisible());
 console.log("Vuốt ngắn");
 {
   await page.keyboard.press("Space"); await cho(150);
@@ -98,6 +99,7 @@ let w1;
   soat("đang kéo: thẻ đi theo chuột và có dấu V", giua.nho && giua.dau && /translate/.test(giua.tf), giua.tf);
   await keo(130, true); await nha();
   await cho(80);
+  soat("Shiro ăn mừng khi vuốt phải", await page.locator('#stShiro[data-mood="right"]').count() === 1);
   const bay = await page.evaluate(() => { const g = document.querySelector(".the-bay"); return g ? { dau: !!g.querySelector(".the-dau.nho"), id: !!g.querySelector("[id]") } : null; });
   soat("bản sao thẻ đang bay, mang dấu V, không nhân đôi id", bay && bay.dau && !bay.id, JSON.stringify(bay));
   await cho(600); await detMung(); await cho(300);
@@ -120,6 +122,7 @@ let w2;
   soat("đang kéo trái: dấu X", g.q && g.d);
   await keo(-160); await nha(); await cho(700); await detMung(); await cho(300);
   const t = await trang();
+  soat("Shiro động viên khi vuốt trái", await page.locator('#stShiro[data-mood="retry"]').count() === 1);
   soat("đã chấm Quên: again 1, thẻ xếp lại cuối hàng", t.again === 1 && t.ls === 2 && t.q === 4, JSON.stringify(t));
   const d = await doc(w2);
   soat("sổ ghi lượt quên", d.duong.nhin.ts > now && d.duong.nhin.ngay <= 3, JSON.stringify(d.duong.nhin));
