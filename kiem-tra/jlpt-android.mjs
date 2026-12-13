@@ -45,6 +45,31 @@ try {
   soat("hiện 5 màn mở và N1 sắp có", await p.evaluate(() => { const t = [...document.querySelectorAll(".jl-the")]; return t.length === 6 && t[4].dataset.mon === "kaiwa" && t.slice(0,5).every(x=>!x.classList.contains("sap")) && t[5].classList.contains("sap") && !t[0].classList.contains("khoa") && !t[1].classList.contains("khoa") && !t[1].classList.contains("sap"); }));
   await cho(600);                                   // chờ hết hoạt ảnh trượt của tab (lúc đang trượt, fixed tính theo khung đang dịch)
   soat("màn chọn cấp không có nhạc nền của một khóa cụ thể", await p.evaluate(() => document.querySelector(".jl-nhac")?.hidden === true));
+  soat("Raku, Taro và Kai có khớp đầu, mắt, tay riêng", await p.evaluate(() =>
+    [".nv-dau",".nv-mat",".nv-tay"].every(s => document.querySelectorAll(".jl-the-nv "+s).length===5)));
+  await p.tap('.jl-the[data-mon="n2"]');
+  await p.waitForSelector(".jl-dai-duong .ok-rua");
+  await p.waitForSelector(".jl-thoai");
+  await xongThoai(p);
+  soat("Okinawa chỉ có một đàn cá, rùa, sứa phía sau các nút", await p.evaluate(() => {
+    const scene=document.querySelector(".jl-dai-duong");
+    return getComputedStyle(scene).pointerEvents==="none" && scene.querySelectorAll(".ok-duoi").length===5 &&
+      [".ok-vay-gan",".ok-sua",".ok-chuong",".ok-duoi"].every(s=>getComputedStyle(scene.querySelector(s)).animationName!=="none");
+  }));
+  const viTri=()=>p.evaluate(()=>document.querySelector(".ok-rua").getBoundingClientRect().x);
+  const xR=await viTri(); await cho(480);
+  soat("Rùa bơi qua bản đồ",Math.abs((await viTri())-xR)>1);
+  await p.emulateMedia({reducedMotion:"reduce"});
+  soat("Giảm chuyển động dừng các sinh vật",await p.evaluate(()=>
+    document.querySelector(".jl-dai-duong").getAnimations({subtree:true}).length===0));
+  await p.emulateMedia({reducedMotion:"no-preference"});
+  await bamChang(p,".jl-nut.hien");
+  await p.waitForSelector(".jl-thoai",{state:"detached"});
+  soat("Kai chào trên bảng chặng",!!await p.$(".jl-chao .jl-nv-svg"));
+  await p.evaluate(()=>window.JlptUI.quayLai());
+  await p.evaluate(()=>window.JlptUI.quayLai());
+  await p.waitForSelector(".jl-the");
+  soat("Đã dọn hoạt ảnh khi quay về",!await p.$(".jl-dai-duong"));
   await p.tap('.jl-the[data-mon="n3"]');
   await p.waitForSelector(".jl-thoai");
   await xongThoai(p);

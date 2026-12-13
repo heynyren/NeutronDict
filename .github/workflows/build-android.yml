@@ -137,7 +137,9 @@ jobs:
           git archive HEAD extension mcp docs/RAKULANG-4.49.md | tar -x -C "$out"
           cp cong-cu/Cap-nhat-RaKuLanG.command "$out/"
           cp android/RaKuLanG-debug.apk "$out/$name.apk"
-          unzip -p "$out/$name.apk" assets/public/jlpt/hanh-trinh.webp | cmp - "$out/extension/jlpt/hanh-trinh.webp"
+          for art in hanh-trinh.webp okinawa.webp; do
+            unzip -p "$out/$name.apk" "assets/public/jlpt/$art" | cmp - "$out/extension/jlpt/$art"
+          done
           test -x "$out/Cap-nhat-RaKuLanG.command"
           (cd "$out/extension" && zip -qr "$GITHUB_WORKSPACE/android/RaKuLanG-extension-$version.zip" .)
           (cd "$RUNNER_TEMP" && zip -qr "$GITHUB_WORKSPACE/android/RaKuLanG-Mac-$version.zip" "$name")

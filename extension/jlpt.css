@@ -765,3 +765,97 @@ body.jlpt-toan .side { display: none; }
 .jl-chay .jl-the-hoc.keo-quen { border:4px solid #e5484d; }
 .jl-chay .jl-btn.chinh { background:color-mix(in srgb,var(--m1,#165c78),#081c39 36%); color:#fff; }
 @media(max-width:600px){.jl-chon .jl-the{ min-height:267px; padding:16px; }.jl-chon .jl-the-mo{font-size:12.5px}.jl-chon .jl-the-ds{gap:14px}}
+
+/* Bạn đồng hành */
+.jl-chon .jl-the-nv { width:57px; height:57px; right:9px; bottom:5px; }
+.jl-chon .jl-the .jl-bar { width:calc(100% - 57px); }
+.jl-chao { display:flex; align-items:center; gap:10px; }
+.jl-ban-dong-hanh { display:block; flex:0 0 48px; height:48px; }
+.jl-nv-svg .nv-tay,.jl-nv-svg .nv-duoi,.jl-nv-svg [transform] { transform-box:view-box; }
+.nv-dau { transform-origin:50% 88%; }
+.jl-dai-duong { position:absolute; inset:0; z-index:20; pointer-events:none; overflow:hidden; }
+.ok-ran { position:absolute; inset:0; background:url("jlpt/okinawa.webp") center / 100% 100% no-repeat;
+  opacity:calc(.97 - var(--jl-depth) * .82); filter:brightness(calc(.98 - var(--jl-depth) * .56)); }
+@media(max-aspect-ratio:1/1) { .ok-ran { background-size:cover; } }
+.ok-boi,.ok-dan,.ok-troi,.ok-tia { position:absolute; }
+.ok-tia { inset:-6%; transform-origin:23% 0; mix-blend-mode:screen;
+  background:linear-gradient(65deg,transparent 34%,#cdffff29 37%,transparent 41%,#ebffff29 42%,transparent 44%,#abffff1a 51%,transparent 58%);
+  opacity:calc(1 - var(--sau,0)); }
+.ok-boi { top:39%; width:100%; transform:translateX(6%); opacity:clamp(0,1.5 - var(--sau,0) * 2.4,1); }
+.ok-rua { display:block; width:clamp(110px,19vw,285px); overflow:visible; }
+.ok-vay-gan { transform-origin:121px 66px; }
+.ok-vay-xa { transform-origin:129px 54px; }
+.ok-dan { top:68%; width:100%; transform-origin:left; transform:translateX(70%) scaleX(-1); opacity:calc(.94 - .46 * var(--sau,0)); }
+.ok-nhom { position:relative; width:clamp(100px,14vw,214px); aspect-ratio:1; }
+.ok-nhom > div { position:absolute; }
+.ok-dan svg,.ok-sua { display:block; overflow:visible; }
+.ok-dan svg { width:100%; }
+.ok-duoi { transform-origin:24px 25px; }
+.ok-troi { top:31%; right:5%; width:clamp(48px,7vw,104px); opacity:calc(.64 + .36 * var(--sau,0)); }
+.ok-sua { width:100%; filter:drop-shadow(0 0 9px #f9afff8c); }
+.ok-chuong,.ok-tua { transform-box:fill-box; }
+.ok-chuong { transform-origin:center bottom; }
+.ok-tua { transform-origin:center top; }
+.jl-khi.bot i { box-shadow:inset 2px 2px 1px #fff9,inset -2px -2px 2px #91efff88; }
+.jl-bd > .jl-khi.bot { z-index:1; }
+.jl-bd > .jl-khi.bot i { top:75vh; animation-delay:calc(var(--w) * 1.5); }
+@media(prefers-reduced-motion:no-preference) {
+  .jl-nv-svg .nv-dau { animation:jl-nghieng 6.5s ease-in-out infinite; }
+  .jl-nv-svg .nv-mat { animation:jl-liec 5.7s ease-in-out infinite; }
+  .jl-the[data-mon="n4"] .nv-dau,.jl-the[data-mon="n4"] .nv-mat { animation-delay:-2.3s; }
+  .jl-the[data-mon="kaiwa"] .nv-dau,.jl-the[data-mon="kaiwa"] .nv-mat { animation-delay:-4s; }
+  .jl-the[data-mon="n3"] .nv-mat { animation-delay:-1.2s; }
+  .jl-nv-svg .nv-tay { animation:jl-chao-tay 5.2s ease-in-out infinite; }
+  .jl-the:is(:hover,:focus-visible) .jl-the-nv,.jl-ban-dong-hanh { animation:jl-han-hoan .83s ease-out both; }
+  .jl-the:is(:hover,:focus-visible) .nv-tay,.jl-ban-dong-hanh .nv-tay,.jl-nv-canh.noi .nv-tay { animation:jl-vay-chao .45s ease-in-out 3; }
+  .jl-nv-canh.noi .nv-dau { animation:jl-gat .77s ease-in-out infinite; }
+  .jl-nv-bong { animation:jl-bong-tho 2.2s ease-in-out infinite; }
+  .ok-tia { animation:ok-nang 9s ease-in-out infinite alternate; }
+  .ok-boi { animation:ok-luot 31s linear -7s infinite; }
+  .ok-rua { animation:ok-boi 4.4s ease-in-out infinite; }
+  .ok-vay-gan { animation:ok-quat 4.4s ease-in-out infinite; }
+  .ok-vay-xa { animation:ok-quat-xa 4.4s ease-in-out -.18s infinite; }
+  .ok-dan { animation:ok-nguoc 19s linear -6s infinite; }
+  .ok-dan svg { animation:ok-lac 3.6s ease-in-out var(--le) infinite alternate; }
+  .ok-duoi { animation:ok-quay .38s ease-in-out var(--le) infinite alternate; }
+  .ok-troi { animation:ok-troi 14s ease-in-out -3s infinite alternate; }
+  .ok-sua { animation:ok-day 3.8s ease-in-out infinite; }
+  .ok-chuong { animation:ok-co 3.8s ease-in-out infinite; }
+  .ok-tua { animation:ok-tua 2.6s ease-in-out infinite alternate; }
+}
+@keyframes jl-nghieng { 0%,28%,64%,100%{transform:rotate(0)} 37%,48%{transform:rotate(-7deg)} 75%,80%{transform:rotate(4deg)} }
+@keyframes jl-liec {
+  0%,28%,34%,60%,70%,92%,96%,100%{transform:none}
+  31%,94%,98%{transform:scaleY(.05)}
+  40%,53%{transform:translate(-1.6px,1px)} 75%,85%{transform:translate(1.5px,-1px)}
+}
+@keyframes jl-gat { 50%{transform:translateY(2px) rotate(4deg)} }
+@keyframes jl-bong-tho { 50%{transform:scaleX(.86);opacity:.65} }
+@keyframes jl-chao-tay { 0%,60%,100%{transform:rotate(0)} 70%,83%{transform:rotate(-34deg)} 77%,92%{transform:rotate(9deg)} }
+@keyframes jl-vay-chao { 50%{transform:rotate(-46deg)} }
+@keyframes jl-han-hoan { 0%,100%{transform:none} 15%{transform:scale(1.05,.93)} 46%{transform:translateY(-9px) rotate(8deg)} 73%{transform:translateY(1px) rotate(-5deg)} }
+@keyframes ok-nang { to{transform:skewX(-11deg) scaleX(1.2)} }
+@keyframes ok-luot { from{transform:translateX(-32%)} to{transform:translateX(103%)} }
+@keyframes ok-boi {
+  0%,100%{transform:translateY(3%) rotate(-4deg)}
+  34%{transform:translateY(-10%) rotate(-10deg)} 75%{transform:translateY(-3%) rotate(2deg)}
+}
+@keyframes ok-quat {
+  0%,100%{transform:rotate(48deg) scaleY(.42)}
+  32%{transform:rotate(-8deg) scaleY(1)}
+  57%{transform:rotate(16deg) scaleY(.88)}
+  80%{transform:rotate(42deg) scaleY(.45)}
+}
+@keyframes ok-quat-xa { 0%,100%{transform:rotate(10deg)} 36%{transform:rotate(-35deg) scaleY(.32)} 65%{transform:rotate(-16deg) scaleY(.64)} }
+@keyframes ok-nguoc { from{transform:translateX(117%) scaleX(-1)} to{transform:translateX(-40%) scaleX(-1)} }
+@keyframes ok-lac { from{transform:translateY(-30%) rotate(-6deg)} to{transform:translateY(30%) rotate(6deg)} }
+@keyframes ok-quay { from{transform:scaleX(.45) rotate(-9deg)} to{transform:scaleX(1) rotate(6deg)} }
+@keyframes ok-troi { from{transform:translate(12%,87%) rotate(13deg)} to{transform:translate(-65%,-14%) rotate(-8deg)} }
+@keyframes ok-day { 0%,100%{transform:none} 43%{transform:translateY(-19%)} }
+@keyframes ok-co { 0%,100%{transform:scale(1.06,.9)} 27%{transform:scale(.8,1.16)} 65%{transform:scale(1,1)} }
+@keyframes ok-tua { from{transform:skewX(-9deg)} to{transform:skewX(8deg)} }
+@media(prefers-reduced-motion:reduce) {
+  .jl-nv-svg *,.jl-gioi-khung *,.jl-khi.bot i,.jl-nv-canh,.jl-the:hover .jl-the-nv .nv-mieng { animation:none!important; }
+  .jl-nv-canh.noi .nv-cuoi { opacity:1; }
+  .jl-khi.bot i { display:none; }
+}

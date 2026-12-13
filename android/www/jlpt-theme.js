@@ -185,7 +185,7 @@
       '<g class="nv-tay" style="transform-origin:72px 66px"><ellipse cx="78" cy="68" rx="6" ry="11" fill="#9c7752" transform="rotate(-25 78 68)"/></g>' +
       '<ellipse cx="25" cy="73" rx="6" ry="10" fill="#9c7752" transform="rotate(20 25 73)"/>' +
       '<ellipse cx="39" cy="95" rx="10" ry="5" fill="#6b4f35"/><ellipse cx="61" cy="95" rx="10" ry="5" fill="#6b4f35"/>' +
-      '<circle cx="26" cy="22" r="9" fill="#8a6a48"/><circle cx="74" cy="22" r="9" fill="#8a6a48"/><circle cx="26" cy="23" r="4.5" fill="#3a2a1e"/><circle cx="74" cy="23" r="4.5" fill="#3a2a1e"/>' +
+      '<g class="nv-dau"><circle cx="26" cy="22" r="9" fill="#8a6a48"/><circle cx="74" cy="22" r="9" fill="#8a6a48"/><circle cx="26" cy="23" r="4.5" fill="#3a2a1e"/><circle cx="74" cy="23" r="4.5" fill="#3a2a1e"/>' +
       '<ellipse cx="50" cy="42" rx="28" ry="23" fill="#c29a6e"/>' +
       '<ellipse cx="38" cy="42" rx="9.5" ry="8" fill="#3a2a1e" transform="rotate(-20 38 42)"/><ellipse cx="62" cy="42" rx="9.5" ry="8" fill="#3a2a1e" transform="rotate(20 62 42)"/>' +
       '<ellipse cx="50" cy="52" rx="13" ry="9" fill="#f1dcb8"/>' +
@@ -194,7 +194,7 @@
       '<path class="nv-cuoi" d="M44 54q6 5 12 0" stroke="#3a2a1e" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
       '<ellipse class="nv-mieng" cx="50" cy="56" rx="3.8" ry="3.2" fill="#6a2a2a"/>' +
       '<path d="M50 18l-6 -9q6 -4 12 0z" fill="#3fb868"/>' +
-      '</g></svg>';
+      '</g></g></svg>';
   }
 
   function veKai() {
@@ -205,7 +205,7 @@
       '<g class="nv-tay" style="transform-origin:72px 66px"><ellipse cx="76" cy="68" rx="6" ry="11" fill="#7a5233" transform="rotate(-25 76 68)"/></g>' +
       '<ellipse cx="26" cy="74" rx="6" ry="10" fill="#7a5233" transform="rotate(20 26 74)"/>' +
       '<ellipse cx="40" cy="95" rx="10" ry="5" fill="#6e4a2e"/><ellipse cx="60" cy="95" rx="10" ry="5" fill="#6e4a2e"/>' +
-      '<circle cx="31" cy="26" r="7" fill="#7a5233"/><circle cx="69" cy="26" r="7" fill="#7a5233"/>' +
+      '<g class="nv-dau"><circle cx="31" cy="26" r="7" fill="#7a5233"/><circle cx="69" cy="26" r="7" fill="#7a5233"/>' +
       '<ellipse cx="50" cy="44" rx="26" ry="22" fill="#9a6b45"/>' +
       '<ellipse cx="50" cy="54" rx="16" ry="11" fill="#ead3ac"/>' +
       '<path d="M23 34Q50 20 77 34" stroke="#1b6a8a" stroke-width="4" fill="none"/>' +
@@ -215,7 +215,7 @@
       '<path d="M35 53l-15-3M35 56l-15 3M65 53l15-3M65 56l15 3" stroke="#3a2a1e" stroke-width="1" stroke-linecap="round"/>' +
       '<path class="nv-cuoi" d="M44 56q6 5 12 0" stroke="#3a2a1e" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
       '<ellipse class="nv-mieng" cx="50" cy="58" rx="3.8" ry="3.2" fill="#6a2a2a"/>' +
-      '</g></svg>';
+      '</g></g></svg>';
   }
 
   /* ============================================ cảnh "sắp có" (N1, N4, N5): xem trước, cũng chuyển động */
@@ -421,14 +421,63 @@
     return th.canh(ci < 0 ? tong - 1 : ci, tong, !!rong);
   }
 
-  /** SVG nhân vật của một màn (đã gắn sẵn hoạt ảnh). */
-  function nhanVat(mon) {
-    if (["kaiwa","n4","n5"].includes(mon)) {
-      const icon = goc.chrome?.runtime?.getURL ? goc.chrome.runtime.getURL("icons/icon128.png") : "brand-mark.png";
-      return '<svg class="jl-nv-svg" viewBox="0 0 128 128" aria-label="Raku"><image href="' + icon + '" width="128" height="128"/></svg>';
-    }
-    return mon === "n2" ? veKai() : veTaro();
+  // Các bộ phận tách rời để xoay quanh khớp, kể cả khi thiết bị tắt chuyển động.
+  function veRaku(mon) {
+    const khan = mon === "n4" ? "#df4259" : mon === "n5" ? "#ef779d" : "#129ba5";
+    const hoa = mon === "n5" ? '<g transform="translate(75 20)" fill="#ff94b6">' +
+      [0,72,144,216,288].map(a=>'<ellipse cy="-5" rx="3.5" ry="5" transform="rotate('+a+')"/>').join("") +
+      '<circle r="3" fill="#ffe28b"/></g>' : "";
+    return '<svg class="jl-nv-svg nv-raku" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<g class="nv-nhun" stroke="#345366" stroke-width="1.7">' +
+      '<ellipse cx="49" cy="74" rx="24" ry="22" fill="#e6f5fb"/><ellipse cx="49" cy="76" rx="17" ry="17" fill="white" stroke="none"/>' +
+      '<g fill="#eefaff"><ellipse cx="35" cy="93" rx="11" ry="6"/><ellipse cx="63" cy="93" rx="11" ry="6"/>' +
+      '<ellipse cx="26" cy="73" rx="7" ry="12" transform="rotate(27 26 73)"/></g>' +
+      '<g class="nv-tay" style="transform-origin:68px 69px"><path d="M63 68Q77 43 84 56Q89 66 73 77Q65 81 63 68" fill="white"/>' +
+      '<g fill="#ffadba" stroke="none"><ellipse cx="76" cy="64" rx="4" ry="3.3"/><circle cx="74" cy="58" r="1.5"/><circle cx="79" cy="57" r="1.5"/><circle cx="82" cy="61" r="1.5"/></g></g>' +
+      '<path d="M30 54Q23 69 43 69L35 82L46 86L52 70Q73 70 69 55Z" fill="'+khan+'"/>' +
+      '<g class="nv-dau"><g fill="white"><circle cx="23" cy="20" r="12"/><circle cx="77" cy="20" r="12"/></g>' +
+      '<g stroke="none" fill="#f4c5cc"><circle cx="23" cy="20" r="7"/><circle cx="77" cy="20" r="7"/></g>' +
+      '<path d="M16 40C16 19 33 10 50 10S84 19 84 40Q84 65 50 65Q16 65 16 40Z" fill="#fff"/>' +
+      '<g stroke="none" fill="#ffb7c1"><ellipse cx="28" cy="45" rx="6" ry="3.5"/><ellipse cx="72" cy="45" rx="6" ry="3.5"/></g>' +
+      '<g class="nv-mat" stroke="none" fill="#172b36"><ellipse cx="35" cy="36" rx="4.2" ry="5"/><ellipse cx="65" cy="36" rx="4.2" ry="5"/>' +
+      '<circle cx="36" cy="34" r="1.5" fill="white"/><circle cx="66" cy="34" r="1.5" fill="white"/></g>' +
+      '<path d="M44 42Q50 39 56 42Q56 48 50 48T44 42" fill="#1d3442" stroke="none"/>' +
+      '<path class="nv-cuoi" d="M42 49Q46 54 50 48Q54 54 58 49" stroke-linecap="round" fill="none"/>' +
+      '<ellipse class="nv-mieng" cx="50" cy="51" rx="5.5" ry="5" fill="#d75b76"/><g stroke="none">'+hoa+'</g></g></g></svg>';
   }
 
-  goc.JlptTheme = { canhN45Full, MON, SAP_CO, mauChuong, canh, canhSapCo, nhanVat, tron };
+  function nhanVat(mon) {
+    return mon === "n2" ? veKai() : mon === "n3" ? veTaro() : veRaku(mon);
+  }
+
+  // Một đàn bơi liên tục qua các chương. Tốc độ vẫy đuôi lệch nhau giữa từng cá thể.
+  function sinhVatBien() {
+    const rua = '<svg viewBox="0 0 200 120" class="ok-rua">' +
+      '<g stroke-linejoin="round" stroke="#144e58" stroke-width="1.8">' +
+      '<path fill="#398680" d="M38 64Q15 68 7 90Q24 88 51 73M40 59Q28 46 10 51L34 68"/>' +
+      '<path class="ok-vay-xa" d="M135 60Q128 24 92 9Q95 27 113 61Z" fill="#398680"/>' +
+      '<path d="M118 57L155 43Q182 26 193 48Q200 64 174 65L141 75Z" fill="#89c69b"/>' +
+      '<path d="M145 69Q164 60 181 61L192 57Q185 70 142 75Z" fill="#ffecbd" stroke="none"/>' +
+      '<path d="M177 55Q185 58 193 53" fill="none"/><circle cx="177" cy="46" r="5" fill="#142d40" stroke="#d0e7b4"/><circle cx="178" cy="44" r="1.7" fill="#fff" stroke="none"/>' +
+      '<path d="M157 45l6-6 6 5-5 6zm-9 7 6-4 4 5-5 5zm14 2 5-4 4 5-5 4z" fill="#307969" stroke="none"/>' +
+      '<path d="M24 67Q60 98 144 70L128 52Z" fill="#f3d597"/>' +
+      '<path d="M20 65Q94 -9 150 60Q125 86 20 65Z" fill="#49796b" stroke="#ffe499" stroke-width="3"/>' +
+      '<path d="M23 64L56 57L77 64L104 54L130 61L149 59M56 57L62 38L87 29L106 33L104 54M77 64L78 72M130 61L126 42M62 38L50 45" fill="none" stroke="#e1c882" stroke-width="2.2"/>' +
+      '<path d="M64 41Q80 31 100 34L95 37L74 42ZM42 54L54 46L51 52ZM110 36L122 43L119 46Z" fill="#b5c97c" stroke="none"/>' +
+      '<g class="ok-vay-gan"><path d="M133 61C130 84 100 109 64 110Q85 96 101 68Q117 55 133 61Z" fill="#6daa86"/>' +
+      '<path d="M123 65L128 68L121 76L115 72ZM108 70L112 76L105 83L100 79ZM97 84L101 86L94 93L89 92ZM112 82L117 80L111 88L105 89Z" fill="#246362" stroke="none"/></g></g></svg>';
+    const ca = '<svg viewBox="0 0 85 52"><path class="ok-duoi" d="M24 25Q10 12 2 12Q9 25 2 40Q15 38 24 25Z" fill="#ffbd44"/>' +
+      '<path d="M21 25Q39 -1 66 14L81 25Q54 50 21 25Z" fill="#ffb12c"/><path d="M27 29Q53 35 81 25Q53 49 27 29" fill="#ffe9b5"/>' +
+      '<path d="M44 11Q34 18 43 34M60 12Q49 19 60 35" stroke="#fff3cf" stroke-width="7" fill="none"/>' +
+      '<path d="M49 24L31 17Q34 29 49 28" fill="#df7026"/><circle cx="68" cy="21" r="3.4" fill="#0c3348"/><circle cx="69" cy="20" r="1.2" fill="white"/></svg>';
+    const dan = [[0,0,1],[-37,-22,.77],[-53,21,.86],[-80,-6,.55],[-98,34,.64]].map(([x,y,s],i)=>
+      '<div style="left:'+x+'%;top:'+y+'%;width:'+s*43+'%;--le:'+-i*.47+'s">'+ca+'</div>').join("");
+    const sua = '<svg viewBox="0 0 100 150" class="ok-sua">' +
+      [18,31,44,56,69,82].map((x,i)=>'<path class="ok-tua" style="animation-delay:'+-i*.52+'s" d="M'+x+' 51q-10 18 0 36t-3 '+(40-i%3*7)+'" fill="none" stroke="#ffd3fd" opacity=".78" stroke-linecap="round" stroke-width="'+(i%2?2:4)+'"/>').join("") +
+      '<g class="ok-chuong" fill="#f5abed" stroke="#ffebff" stroke-width="2"><path fill-opacity=".56" d="M5 53C5 -10 95 -10 95 53Q85 65 73 54Q61 66 50 55Q39 66 27 54Q15 65 5 53Z"/>' +
+      '<path d="M26 52Q25 15 50 6Q75 15 74 52M50 6V54" fill="none" opacity=".58"/><path d="M17 32Q23 19 37 15" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>';
+    return '<div class="ok-tia"></div><div class="ok-boi">'+rua+'</div><div class="ok-dan"><div class="ok-nhom">'+dan+'</div></div><div class="ok-troi">'+sua+'</div>';
+  }
+
+  goc.JlptTheme = { canhN45Full, MON, SAP_CO, mauChuong, canh, canhSapCo, nhanVat, sinhVatBien, tron };
 })(typeof self !== "undefined" ? self : this);

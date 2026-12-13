@@ -347,6 +347,12 @@
       l.dataset.k = String(k);
       kh.appendChild(l); lop.push(l);
     }
+    if (monId === "n2") {
+      const bien = el("div", "jl-dai-duong");
+      bien.setAttribute("aria-hidden", "true");
+      bien.innerHTML = TH.sinhVatBien();
+      kh.appendChild(bien);
+    }
     gioi = { goc: g, kh, lop, ve: lop.map(() => false), secs: [], leo: false, cuon: null, bo: null, cho: 0, u: -1 };
     return g;
   }
@@ -374,14 +380,22 @@
       u = K;
       for (let k = 0; k < K; k++) if (ac >= khoang[k][0] && ac <= khoang[k][1]) { u = k + (ac - khoang[k][0]) / Math.max(1, khoang[k][1] - khoang[k][0]); break; }
     }
+    if (monId === "n2") {
+      // Giữ rạn san hô trong vùng nhìn thấy khi thanh tiêu đề cuộn lên.
+      const top = Math.max(0, g.goc.getBoundingClientRect().top - vTop);
+      const h = Math.max(1, Math.round(vCao - top)) + "px";
+      if (g.kh.style.height !== h) g.kh.style.height = h;
+    }
     if (Math.abs(u - g.u) < 0.002) return;
     g.u = u;
+    if (monId === "n2") g.kh.style.setProperty("--sau", Math.min(1,u/(K-1)).toFixed(2));
     const op = g.lop.map((_, k) => (k === 0 ? 1 : Math.max(0, Math.min(1, (u - (k - 0.3)) / 0.6))));
     g.lop.forEach((l, k) => {
       const kinh = k < op.length - 1 && op[k + 1] >= 0.99;        // đã bị khung phía trên che kín
       const hien = op[k] > 0.01 && !kinh;
       if (hien && !g.ve[k]) { const ti = k / Math.max(1, g.lop.length - 1);
-        l.innerHTML = CG.ve(monId, k, g.ti) + phongCanh(monId, ti);
+        l.innerHTML = CG.ve(monId, k, g.ti) + (monId === "n2"
+          ? '<div class="ok-ran"></div>' : phongCanh(monId, ti));
         l.style.setProperty("--jl-depth", String(ti)); g.ve[k] = true; }
       else if (!hien && g.ve[k] && Math.abs(u - (k + 0.5)) > 2.2) { l.textContent = ""; g.ve[k] = false; }   // xa quá thì giải phóng bộ nhớ
       l.classList.toggle("an", !hien);
@@ -752,7 +766,11 @@
   function moChang(c, idx, mo) {
     const o = overlay("jl-to");
     const p = el("div", "jl-to-hop");
-    p.appendChild(el("div", "jl-to-ten", tenChang(c)));
+    const title = el("div", "jl-to-ten jl-chao", tenChang(c));
+    const mascot = el("span", "jl-ban-dong-hanh");
+    mascot.innerHTML = TH.nhanVat(monId);
+    title.prepend(mascot);
+    p.appendChild(title);
     const tot = TD.tot(td, monId, c.id);
     const cc = ((td.mon[monId] || { chang: {} }).chang[c.id]) || null;
     let mota;
