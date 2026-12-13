@@ -308,9 +308,9 @@
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = laNhat() ? "ja-JP" : "en-US";
+      u.lang = self.Ngu.tts(S.ngu);
       u.rate = 0.9;
-      const ma = laNhat() ? "ja" : "en";
+      const ma = self.Ngu.hopLe(S.ngu);
       const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith(ma));
       if (v) u.voice = v;
       speechSynthesis.speak(u);
@@ -850,7 +850,7 @@
       place(); requestAnimationFrame(place);
     } else {
       self.Song.gui(
-        { type: "LOOKUP", word: text, dict: nhat ? "javi" : "auto", chiHanTu: nhat && quaDai },
+        { type: "LOOKUP", word: text, dict: S.ngu === "zh" ? "zhvi" : nhat ? "javi" : "auto", chiHanTu: nhat && quaDai },
         (res, loi) => {
           if (host !== cuaToi) return;
           const r = (loi || !res)
@@ -871,7 +871,7 @@
 
     if (laCau) {
       self.Song.gui(
-        { type: "TRANSLATE", text: text, from: nhat ? "ja" : "auto", to: nhat ? "vi" : "" },
+        { type: "TRANSLATE", text: text, from: S.ngu === "zh" ? "zh-CN" : nhat ? "ja" : "auto", to: nhat || S.ngu === "zh" ? "vi" : "" },
         (res, loi) => {
         if (host !== cuaToi) return;
         veDich(kh.o.word, (loi || !res)

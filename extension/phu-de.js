@@ -1374,15 +1374,15 @@
     const veNutNgu = () => {
       nutNgu.textContent = "";
       const t = document.createElement("span");
-      t.textContent = NGU === "ja" ? T("Nhật – Việt") : T("Anh – Việt");
+      t.textContent = NGU === "zh" ? "Trung – Việt" : NGU === "ja" ? T("Nhật – Việt") : T("Anh – Việt");
       nutNgu.appendChild(t);
       nutNgu.title = T2("Đang lưu vào sổ tiếng {ngu} — bấm để đổi",
-        { ngu: NGU === "ja" ? T("Nhật") : T("Anh") });
+        { ngu: T(self.Ngu.ten(NGU)) });
     };
     veNutNgu();
     S.veNutNgu = veNutNgu;
     nutNgu.addEventListener("click", async () => {
-      const moi = NGU === "ja" ? "en" : "ja";
+      const moi = self.Ngu.tiep(NGU);
       const { settings } = await self.Song.doc("settings");
       await self.Song.ghi({ settings: Object.assign({}, settings || {}, { ngu: moi }) });
       // Không tự đổi NGU ở đây: onChanged sẽ lo, và chính nó dựng lại bảng.

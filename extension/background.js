@@ -237,7 +237,7 @@ function laMotTu(s, ngu) {
   const t = (s || "").trim();
   if (!t) return false;
   if (/[.!?;…。！？；\n]/.test(t)) return false;
-  if (self.Ngu.hopLe(ngu) === "ja") return t.length <= 12 && !/\s/.test(t);
+  if (self.Ngu.hopLe(ngu) !== "en") return t.length <= 12 && !/\s/.test(t);
   return t.length <= 32 && t.split(/\s+/).length <= 2;
 }
 
@@ -703,7 +703,7 @@ async function dichNguCanh(key) {
   const h = self.CauNghe.hienThi(it);
   if (!h) return "";
   if (h.dich) return h.dich;
-  const tu = (it.dict === "javi" || it.dict === "vija") ? "ja" : "en";
+  const tu = it.dict === "zhvi" ? "zh-CN" : (it.dict === "javi" || it.dict === "vija") ? "ja" : "en";
   const dich = await dichChuoi(h.cau, tu, "vi");
   if (!dich || dich.trim() === h.cau.trim()) return "";
   return vaSau(async () => {
@@ -732,7 +732,7 @@ async function dichCauNghe(key) {
   const cau = it && it.cauNghe && it.cauNghe.cau;
   if (!cau) return "";
   if (it.cauNghe.dich) return it.cauNghe.dich;
-  const tu = (it.dict === "javi" || it.dict === "vija") ? "ja" : "en";
+  const tu = it.dict === "zhvi" ? "zh-CN" : (it.dict === "javi" || it.dict === "vija") ? "ja" : "en";
   const sourceVersion = it.cauNghe.ts;
   const dich = await dichChuoi(cau, tu, "vi");
   if (!dich || dich.trim() === cau.trim()) return "";
@@ -810,7 +810,7 @@ async function boiThemDuong(toiDa) {
   const dienBoi = (it) => {
     if (!it || it.del || it.kind === "sent") return false;
     const d = it.dict;
-    return d === "javi" || d === "vija" || d === "envi" || d === "kanji";
+    return d === "javi" || d === "vija" || d === "zhvi" || d === "envi" || d === "kanji";
   };
 
   /*
@@ -1480,7 +1480,7 @@ async function cauNgheVaSau(key, e, dict, nhanh) {
  */
 async function nghiaVaSau(key, word, dict) {
   await new Promise((r) => setTimeout(r, 3000));
-  const vi = String(await dichChuoi(word, dict === "javi" ? "ja" : "en", "vi") || "").trim();
+  const vi = String(await dichChuoi(word, dict === "zhvi" ? "zh-CN" : dict === "javi" ? "ja" : "en", "vi") || "").trim();
   if (!vi || vi === String(word).trim()) return;
   const ghi = await vaSau(async () => {
     const nb = (await chrome.storage.local.get("notebook")).notebook || {};
@@ -1616,6 +1616,7 @@ async function lookupEntry(rawWord, dict) {
   if (!word) return [];
 
   // Tiếng Nhật đi đường Google Dịch; tiếng Anh đi các đường bên dưới.
+  if (dict === "zhvi" || dict === "vizh") return self.Ngu.traTrung(word, dict, dichTu, gtxRomaji);
   if (dict === "javi" || dict === "jvi") return lookupJa(word);
   if (dict === "vija") return lookupViJa(word);
 
@@ -1992,7 +1993,7 @@ async function saveWord(entry, dict) {
   else if (!e.cauNghe.dich) dichCauNghe(key).then(() => scheduleSync(self.Ngu.nguCuaKhoa(key))).catch(() => {});
   // Chưa có nghĩa (Google bị chặn lúc lưu, mạng chập chờn…) — thử lại một lần
   // sau ít giây thay vì để mục nằm trong sổ trống trơn.
-  if (!e.means.length && (d === "javi" || d === "envi") && e.kind !== "sent") nghiaVaSau(key, e.word, d).catch(() => {});
+  if (!e.means.length && (d === "zhvi" || d === "javi" || d === "envi") && e.kind !== "sent") nghiaVaSau(key, e.word, d).catch(() => {});
   // Mục MỚI hoàn toàn mới tính vào "hôm nay lưu bao nhiêu"; lưu đè một mục đã có
   // (tra lại cùng một từ) thì không, nếu không con số đó chỉ đếm số lần bấm nút.
   if (!old || old.del) await ghiNhanLuu(self.Ngu.nguCuaKhoa(key));
@@ -2056,7 +2057,7 @@ async function dichChuoi(text, f, t, nhanh) {
 
 async function dichMayChu(text, f, t) {
   try {
-    const { syncUrl, syncToken } = await chrome.storage.local.get(["syncUrl", "syncToken"]);
+    const { url:syncUrl, token:syncToken } = await cauHinhSync();
     if (!syncUrl) return "";
     const r = await layCoHan(syncUrl, {
       method: "POST",
@@ -2086,7 +2087,7 @@ async function dichMayChu(text, f, t) {
  */
 async function dichMayChuNhieu(texts, f, t) {
   try {
-    const { syncUrl, syncToken } = await chrome.storage.local.get(["syncUrl", "syncToken"]);
+    const { url:syncUrl, token:syncToken } = await cauHinhSync();
     if (!syncUrl || !texts || !texts.length) return null;
     const r = await fetch(syncUrl, {
       method: "POST",
@@ -2168,7 +2169,7 @@ async function handleTranslate(rawText, from, to) {
   let out = "";
   try { out = await gtxTranslate(text, f, t); } catch (e) { out = ""; }
   if (!out) {
-    const { syncUrl } = await chrome.storage.local.get("syncUrl");
+    const { url:syncUrl } = await cauHinhSync();
     return { ok: false, error: syncUrl
       ? "Google đang tạm chặn dịch vì quá nhiều lượt, mà máy chủ dự phòng cũng chưa trả về được. Hãy thử lại sau ít phút."
       : "Google đang tạm chặn dịch vì quá nhiều lượt. Thử lại sau ít phút, hoặc cấu hình đồng bộ để dùng máy chủ dự phòng." };
@@ -2180,23 +2181,9 @@ async function handleTranslate(rawText, from, to) {
 }
 
 // ==== Đồng bộ Google Drive qua Apps Script ====
-/**
- * Đang dùng KHO CHUNG hay mỗi ngôn ngữ một cloud?
- *
- * Khai kho chung thì mọi ngôn ngữ đi chung một máy chủ — xem KHOA_CHUNG trong
- * ngu.js. Chưa khai thì chạy nếp cũ, người đang dùng không phải đổi gì.
- */
-async function cauHinhSync(ngu) {
-  const c = self.Ngu.KHOA_CHUNG;
-  const khoC = await chrome.storage.local.get([c.url, c.token]);
-  if (khoC[c.url]) return { url: khoC[c.url], token: khoC[c.token] || "", chung: true };
-  const k = self.Ngu.khoaSync(ngu || "en");
-  const kho = await chrome.storage.local.get([k.url, k.token]);
-  return { url: kho[k.url] || "", token: kho[k.token] || "", chung: false };
-}
-
-async function driveRequest(body, ngu) {
-  const cfg = await cauHinhSync(ngu);
+async function cauHinhSync() { return self.Ngu.docCfg(); }
+async function driveRequest(body, ngu, cfg) {
+  cfg = cfg || await cauHinhSync();
   const syncUrl = cfg.url, syncToken = cfg.token;
   if (!syncUrl) throw new Error("Chưa cấu hình URL đồng bộ cho tiếng " + self.Ngu.ten(ngu));
   const r = await fetch(syncUrl, {
@@ -2246,145 +2233,19 @@ function mergeByTs(a, b) {
 }
 function countActive(nb) { let n = 0; for (const k in nb) if (!nb[k].del) n++; return n; }
 
-// Mỗi ngôn ngữ một lượt đồng bộ riêng, và không cho hai lượt CÙNG ngôn ngữ
-// chạy chồng lên nhau (chồng nhau thì hai bên đọc-sửa-ghi cùng một kho).
 const syncing = {};
-
-/**
- * Gộp hai cloud cũ về KHO CHUNG.
- *
- * Chạy đúng một lần, lúc người dùng chuyển sang nếp mới. Đọc cả hai cloud cũ,
- * hợp với sổ đang có trên máy, rồi ghi trọn vào kho chung.
- *
- * Phép hợp dùng chính Muc.tron của lượt đồng bộ thường, nên KHÔNG bên nào bị
- * đè mất: máy này giữ tiếng Nhật, máy kia giữ tiếng Anh — gộp xong có cả hai.
- * Cloud cũ để nguyên, không xoá: lỡ có chuyện thì vẫn còn đường lui.
- */
-async function gopCloudCu() {
-  const c = self.Ngu.KHOA_CHUNG;
-  const khoC = await chrome.storage.local.get([c.url, c.token]);
-  if (!khoC[c.url]) throw new Error("Chưa khai URL kho chung");
-
-  const may = await chrome.storage.local.get(["notebook", "decks", "hoc"]);
-  let nb = may.notebook || {}, decks = may.decks || {};
-  let hoc = self.Ngu.tachHoc(may.hoc);
-  let jlpt = (await chrome.storage.local.get("jlpt")).jlpt;
-
-  for (const ngu of self.Ngu.DS) {
-    const k = self.Ngu.khoaSync(ngu);
-    const kho = await chrome.storage.local.get([k.url, k.token]);
-    if (!kho[k.url]) continue;                     // ngôn ngữ này chưa từng có cloud
-    let data;
-    try {
-      const r = await fetch(kho[k.url], {
-        method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ token: kho[k.token] || "", action: "load" })
-      });
-      const d = await r.json();
-      if (!d || d.ok === false) continue;          // cloud này hỏng thì bỏ qua, đừng kéo cả lượt gộp xuống
-      data = d.data || {};
-    } catch (e) { continue; }
-    const xaNb = data.notebook !== undefined ? (data.notebook || {}) : (data || {});
-    nb = mergeByTs(nb, xaNb);
-    decks = mergeByTs(decks, data.decks || {});
-    const xaHoc = self.Ngu.tachHoc(data.hoc);
-    // Cloud cũ giữ tiến độ của ĐÚNG ngôn ngữ nó phụ trách; tachHoc trả nó về
-    // nhánh "en" khi gói không có vỏ { ja, en } — nên lấy theo cả hai đường.
-    hoc[ngu] = self.TienDo.tron(hoc[ngu], xaHoc[ngu] || (data.hoc && !data.hoc.ja && !data.hoc.en ? data.hoc : null));
-    if (ngu === "ja") jlpt = self.JlptTienDo.tron(jlpt, data.jlpt);
-  }
-
-  await vaSau(async () => {
-    const fresh = await chrome.storage.local.get(["notebook", "decks", "hoc"]);
-    nb = traAnh(mergeByTs(fresh.notebook || {}, nb), fresh.notebook || {});
-    decks = mergeByTs(fresh.decks || {}, decks);
-    const freshHoc = self.Ngu.tachHoc(fresh.hoc);
-    for (const n of self.Ngu.DS) hoc[n] = self.TienDo.tron(freshHoc[n], hoc[n]);
-    await chrome.storage.local.set({ notebook: nb, decks: decks, hoc: hoc });
-  });
-  /*
-   * Ghi trọn lên kho chung, không lọc theo ngôn ngữ nữa.
-   *
-   * Phải mang theo cả `luyenNoi` và `soDoSrs` của máy: Apps Script lưu NGUYÊN
-   * cả gói `data`, nên gửi gói thiếu hai khoá ấy là xoá sạch chúng trên kho
-   * chung. Lượt gộp này chỉ chạy một lần lúc chuyển nếp, nhưng một lần cũng đủ
-   * mất các đoạn Luyện nói người dùng tự viết.
-   */
-  const chung = await driveRequest({ action: "load" }, "ja");
-  jlpt = self.JlptTienDo.tron(jlpt, ((chung || {}).data || {}).jlpt);
-  await vaSau(async () => {
-    jlpt = self.JlptTienDo.tron((await chrome.storage.local.get("jlpt")).jlpt, jlpt);
-    await chrome.storage.local.set({ jlpt });
-  });
-  const them = await chrome.storage.local.get(["luyenNoi", "soDoSrs", "phuDeSua", "nguPhapSrs"]);
-  await driveRequest({ action: "save", data: { notebook: boAnh(nb), decks: decks, hoc: hoc,
-    luyenNoi: them.luyenNoi || {}, soDoSrs: them.soDoSrs || {}, nguPhapSrs: them.nguPhapSrs || {},
-    phuDeSua: them.phuDeSua || {}, jlpt: self.JlptTienDo.gui(jlpt) } }, "ja");
-  return countActive(nb);
+// Cả ba ngôn ngữ dùng cùng một lượt đọc–gộp–ghi. Không bỏ qua yêu cầu nhập kho cũ.
+function syncNow(rawNgu, nhap = false) {
+  if (syncing.shared) return nhap ? syncing.shared.catch(()=>{}).then(()=>syncNow(rawNgu,true)) : syncing.shared;
+  syncing.shared = doSync(rawNgu, nhap).finally(()=>{ syncing.shared = null; });
+  return syncing.shared;
 }
-
-function syncNow(rawNgu) {
+function syncTatCa() { return syncNow("ja"); }
+function gopCloudCu() { return syncNow("ja",true); }
+async function doSync(rawNgu, nhap) {
   const ngu = self.Ngu.hopLe(rawNgu);
-  if (syncing[ngu]) return syncing[ngu];
-  syncing[ngu] = doSync(ngu).finally(() => { syncing[ngu] = null; });
-  return syncing[ngu];
-}
-
-/** Đồng bộ CẢ HAI cloud. Bên nào chưa khai URL thì lặng lẽ bỏ qua. */
-async function syncTatCa() {
-  // Kho chung thì một lượt là xong cả sổ — chạy vòng theo ngôn ngữ chỉ tổ đẩy
-  // cùng một gói lên hai lần.
-  /*
-   * HỎNG THÌ PHẢI NÓI RA.
-   *
-   * Bản trước nuốt mọi lỗi rồi trả 0, nên giao diện báo "đồng bộ xong, 0 mục" —
-   * nhìn y hệt một lượt đồng bộ sạch sẽ trên quyển sổ chẳng có gì mới. Một lỗi
-   * làm hỏng TOÀN BỘ phép gộp (xem `goc`/`root` trong muc.js) vẫn hiện ra là
-   * thành công, và nó im lặng như thế rất lâu: hai máy không hề chép được gì
-   * cho nhau mà cả hai đều báo đã đồng bộ.
-   *
-   * Giờ: một bên hỏng mà bên kia chạy thì vẫn tính là có chạy; hỏng SẠCH thì
-   * ném ra, để chỗ gọi hiện đúng câu lỗi.
-   */
-  const c = self.Ngu.KHOA_CHUNG;
-  const khoC = await chrome.storage.local.get(c.url);
-  if (khoC[c.url]) return syncNow("ja");
-
-  let n = 0, coChay = false, loiCuoi = null;
-  for (const ngu of self.Ngu.DS) {
-    const k = self.Ngu.khoaSync(ngu);
-    const kho = await chrome.storage.local.get(k.url);
-    if (!kho[k.url]) continue;
-    try { n += await syncNow(ngu); coChay = true; }
-    catch (e) { loiCuoi = e; }        // bên kia hỏng thì bên này vẫn chạy
-  }
-  if (!coChay && loiCuoi) throw loiCuoi;
-  return n;
-}
-
-/**
- * Đồng bộ MỘT ngôn ngữ với cloud của chính nó.
- *
- * Hai điều phải tuyệt đối giữ đúng, vì sai là mất dữ liệu thật trên Drive:
- *
- *  1. Chỉ GỬI LÊN phần thuộc ngôn ngữ này (Ngu.locSo). Cloud tiếng Nhật không
- *     được nhận từ vựng tiếng Anh, và ngược lại — mỗi kho giữ đúng thứ của nó,
- *     y như hồi còn là hai extension riêng.
- *  2. Khi GHI XUỐNG MÁY thì phải giữ nguyên phần của ngôn ngữ KIA. Ở đây dùng
- *     mergeByTs, mà phép đó là phép HỢP — nên phần kia không thể bị xoá, kể cả
- *     lúc cloud này trả về rỗng.
- *
- * Và như bản cũ: sổ tay rỗng không bao giờ xoá được cloud, vì rỗng ∪ cloud =
- * cloud. Cài mới rồi bấm đồng bộ là kéo hết về, không mất gì.
- */
-async function doSync(rawNgu) {
-  const ngu = self.Ngu.hopLe(rawNgu);
-  // Kho chung: KHÔNG lọc theo ngôn ngữ nữa — cả sổ đi lên, cả sổ nhận về. Đây
-  // là toàn bộ khác biệt giữa hai nếp; phần gộp bên dưới vốn đã là phép HỢP nên
-  // không phải đổi gì thêm.
-  const dungChung = (await cauHinhSync(ngu)).chung;
-  const resp = await driveRequest({ action: "load" }, ngu);
-  const data = (resp && resp.data) || {};
+  const cfg = await cauHinhSync();
+  const data = await self.Ngu.goiChung(cfg, o => driveRequest({action:"load"}, ngu, o), nhap);
   let remoteNb, remoteDecks, remoteHoc;
   let remoteNoi, remoteDo, remoteSua;
   if (data && typeof data === "object" && data.notebook !== undefined) {
@@ -2398,40 +2259,10 @@ async function doSync(rawNgu) {
     remoteNb = data || {}; remoteDecks = {}; remoteHoc = null;
     remoteNoi = {}; remoteDo = {}; remoteSua = {};
   }
-  // Cloud cũ có thể lẫn khoá của ngôn ngữ khác (đồng bộ nhầm một lần nào đó).
-  // Vẫn nhận về máy — không vứt dữ liệu của người dùng — nhưng khi gửi lên thì
-  // lọc lại cho sạch.
-  const remoteCuaToi = dungChung ? remoteNb : self.Ngu.locSo(remoteNb, ngu);
-
-  const store = await chrome.storage.local.get(["notebook", "decks", "hoc", "luyenNoi", "soDoSrs", "phuDeSua", "nguPhapSrs", "jlpt"]);
-  const hocTach = self.Ngu.tachHoc(store.hoc);
-  const nbCuaToi = dungChung ? (store.notebook || {}) : self.Ngu.locSo(store.notebook || {}, ngu);
-
-  const mergedNgu = mergeByTs(nbCuaToi, remoteCuaToi);
-  // Sổ con cũng tách theo ngôn ngữ, đúng như hồi còn là hai extension: cloud
-  // tiếng Nhật không nhận sổ tiếng Anh và ngược lại.
-  const soCuaToi = dungChung ? (store.decks || {})
-    : self.Ngu.locSoCon(store.decks || {}, store.notebook || {}, ngu);
-  const mergedDecks = mergeByTs(soCuaToi,
-    dungChung ? remoteDecks : self.Ngu.locSoCon(remoteDecks, remoteNb, ngu));
-  // Tiến độ học KHÔNG trộn theo kiểu "bản mới hơn thắng" như sổ tay — xem
-  // TienDo.tron() để biết vì sao (tóm tắt: 8 lượt trên điện thoại và 5 lượt
-  // trên máy tính đều là lượt thật, không bên nào được xoá bên nào).
-  /*
-   * Tiến độ học.
-   *
-   * Nếp cũ: mỗi cloud giữ tiến độ của MỘT ngôn ngữ, nên gửi thẳng nhánh ấy.
-   * Kho chung: phải giữ cả hai nhánh trong một gói { ja, en } — gộp riêng từng
-   * nhánh, vì tron() làm việc trên một nhánh chứ không hiểu cái vỏ ngoài.
-   */
-  let mergedHoc;
-  if (dungChung) {
-    const xa = self.Ngu.tachHoc(remoteHoc);
-    mergedHoc = {};
-    for (const n of self.Ngu.DS) mergedHoc[n] = self.TienDo.tron(hocTach[n], xa[n]);
-  } else {
-    mergedHoc = self.TienDo.tron(hocTach[ngu], remoteHoc);
-  }
+  const store = await chrome.storage.local.get(["notebook","decks","hoc","luyenNoi","soDoSrs","phuDeSua","nguPhapSrs","jlpt"]);
+  const mergedNgu = mergeByTs(store.notebook || {},remoteNb);
+  const mergedDecks = mergeByTs(store.decks || {},remoteDecks);
+  const mergedHoc = self.Ngu.hopHoc(self.Ngu.tachHoc(store.hoc),remoteHoc);
 
   /*
    * Hai thứ nữa đi theo gói đồng bộ, mỗi thứ một phép gộp KHÁC NHAU.
@@ -2466,22 +2297,22 @@ async function doSync(rawNgu) {
   const mergedSua = self.Muc.tron(store.phuDeSua || {}, remoteSua);
   const mergedGrammar = self.Muc.tron(store.nguPhapSrs || {}, data.nguPhapSrs || {});
   // JLPT thuộc tiếng Nhật. Kho chung luôn mang theo, cả khi đang học tiếng Anh.
-  const syncJlpt = dungChung || ngu === "ja";
+  const syncJlpt = true;
   const mergedJlpt = syncJlpt ? self.JlptTienDo.tron(store.jlpt, data.jlpt) : null;
   const jlptGui = syncJlpt ? self.JlptTienDo.gui(mergedJlpt) : data.jlpt;
 
   const guiDi = boAnh(mergedNgu);
   const saved = await driveRequest({
     action: "save",
-    data: { notebook: guiDi, decks: mergedDecks, hoc: mergedHoc,
+    data: { ...data, notebook: guiDi, decks: mergedDecks, hoc: mergedHoc,
             luyenNoi: mergedNoi, soDoSrs: mergedDo, phuDeSua: mergedSua, nguPhapSrs: mergedGrammar,
             ...(jlptGui !== undefined ? { jlpt: jlptGui } : {}) }
-  }, ngu);
+  }, ngu, cfg);
   if (syncJlpt && jlptGui?.n2Goal) await chrome.storage.local.set({ n2GoalReceipt: saved?.n2Receipt || null });
 
   // Đọc lại dữ liệu máy NGAY TRƯỚC KHI GHI: người dùng có thể vừa sửa (phân
   // loại sổ, xoá, chấm điểm...) trong lúc chờ mạng -> phải giữ các thay đổi đó.
-  const { finalNb, finalDecks, finalHoc, finalHocNgu, finalNoi, finalDo, finalSua, finalGrammar, finalJlpt } = await vaSau(async () => {
+  const { finalNb, finalDecks, finalHoc, finalNoi, finalDo, finalSua, finalGrammar, finalJlpt } = await vaSau(async () => {
   const fresh = await chrome.storage.local.get(["notebook", "decks", "hoc", "luyenNoi", "soDoSrs", "phuDeSua", "nguPhapSrs", "jlpt"]);
   const freshHoc = self.Ngu.tachHoc(fresh.hoc);
   // mergeByTs là phép HỢP: phần ngôn ngữ kia trong fresh.notebook đi qua nguyên vẹn.
@@ -2491,15 +2322,7 @@ async function doSync(rawNgu) {
   const finalDecks = mergeByTs(fresh.decks || {}, mergedDecks);
   // Kho chung: mergedHoc là gói { ja, en }, phải gộp từng nhánh vào bản mới
   // nhất trên máy. Nếp cũ: nó là tiến độ của đúng một ngôn ngữ.
-  let finalHoc, finalHocNgu;
-  if (dungChung) {
-    finalHoc = Object.assign({}, freshHoc);
-    for (const n of self.Ngu.DS) finalHoc[n] = self.TienDo.tron(freshHoc[n], (mergedHoc || {})[n]);
-    finalHocNgu = finalHoc[ngu];
-  } else {
-    finalHocNgu = self.TienDo.tron(freshHoc[ngu], mergedHoc);
-    finalHoc = Object.assign({}, freshHoc, { [ngu]: finalHocNgu });
-  }
+  const finalHoc = self.Ngu.hopHoc(freshHoc,mergedHoc);
   // Đọc lại rồi mới gộp, y như sổ tay: người dùng có thể vừa thêm một đoạn nói
   // hoặc vừa chấm xong một thẻ trong lúc chờ mạng.
   const finalNoi = self.Muc.tron(fresh.luyenNoi || {}, mergedNoi);
@@ -2511,15 +2334,13 @@ async function doSync(rawNgu) {
                                    luyenNoi: finalNoi, soDoSrs: finalDo, phuDeSua: finalSua, nguPhapSrs: finalGrammar,
                                    ...(syncJlpt ? { jlpt: finalJlpt } : {}) });
 
-    return { finalNb, finalDecks, finalHoc, finalHocNgu, finalNoi, finalDo, finalSua, finalGrammar, finalJlpt };
+    return { finalNb, finalDecks, finalHoc, finalNoi, finalDo, finalSua, finalGrammar, finalJlpt };
   });
 
   // Có thay đổi mới phát sinh -> đẩy nốt lên Drive ở lượt sau
   // So bản ĐÃ BỎ ẢNH với gói vừa gửi: so bản còn ảnh thì lần nào cũng khác
   // nhau, và lượt đồng bộ này tự hẹn lượt sau, mãi mãi.
-  const nbSo = dungChung ? finalNb : self.Ngu.locSo(finalNb, ngu);
-  const soSo = dungChung ? finalDecks : self.Ngu.locSoCon(finalDecks, finalNb, ngu);
-  const hocSo = dungChung ? finalHoc : finalHocNgu;
+  const nbSo = finalNb, soSo = finalDecks, hocSo = finalHoc;
   if (JSON.stringify(boAnh(nbSo)) !== JSON.stringify(guiDi) ||
       JSON.stringify(soSo) !== JSON.stringify(mergedDecks) ||
       JSON.stringify(hocSo) !== JSON.stringify(mergedHoc) ||

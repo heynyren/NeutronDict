@@ -183,6 +183,8 @@ function fmtDate(ts) {
 }
 function dirLabel(d) {
   if (d === "kanji") return T("Hán tự");
+  if (d === "zhvi") return T("Trung→Việt");
+  if (d === "vizh") return T("Việt→Trung");
   if (d === "javi") return T("Nhật→Việt");
   if (d === "vija") return T("Việt→Nhật");
   if (d === "vien") return T("Việt→Anh");
@@ -1187,7 +1189,7 @@ function getAudio(url) {
  * thì ra một thứ không ai nghe được.
  */
 /** Mã đầy đủ cho từng thứ tiếng mình có thể phải đọc. */
-const GIONG = { vi: "vi-VN", ja: "ja-JP", en: "en-US" };
+const GIONG = { vi: "vi-VN", ja: "ja-JP", en: "en-US", zh: "zh-CN" };
 
 /**
  * Đọc bằng giọng máy.
@@ -1197,7 +1199,7 @@ const GIONG = { vi: "vi-VN", ja: "ja-JP", en: "en-US" };
 function ttsSpeak(text, ngu, tuy) {
   try {
     speechSynthesis.cancel();
-    const ma = GIONG[ngu] ? ngu : ((typeof NGU !== "undefined" && NGU === "ja") ? "ja" : "en");
+    const ma = GIONG[ngu] ? ngu : NGU;
     const t = tuy || {};
     const u = new SpeechSynthesisUtterance(text);
     u.lang = GIONG[ma];
@@ -2754,7 +2756,7 @@ function hieuUng(nho) {
 function coVu(nho) {
   if (!window.CoVu || CAI.coVu === false) return;
   window.CoVu.chuong(nho);
-  const ngu = NGU === "ja" ? "ja" : "en";
+  const ngu = NGU;
   // Đọc nhanh hơn và cao giọng hơn lúc đọc từ vựng: đây là một tiếng reo, đọc
   // đúng nhịp tra từ điển thì nghe như đang thông báo ở sân bay.
   setTimeout(() => ttsSpeak(window.CoVu.loi(nho, ngu), ngu, { rate: 1.02, pitch: 1.12 }),
@@ -2785,7 +2787,7 @@ function datLoiNhac() {
   if (!window.NhipDoc) return;
   window.NhipDoc.datNhac(CAI.nhacPhut, () => {
     const chu = window.NhipDoc.loiNhac(NGU);
-    ttsSpeak(chu, NGU === "ja" ? "ja" : "en");
+    ttsSpeak(chu, NGU);
     // Nói kèm một dòng chữ: tai nghe đang rút, hoặc máy không có giọng thứ
     // tiếng đó, thì ít ra mắt vẫn nhận được lời nhắc.
     toast(chu);
@@ -3661,7 +3663,7 @@ function phatCauNghe() {
   const it = theCardHienTai();
   if (!it || !it.cauNghe || !it.cauNghe.cau) return;
   const lv = ((it.duong || {}).nghe || {}).lv;
-  ttsSpeak(it.cauNghe.cau, NGU === "ja" ? "ja" : "en", { rate: window.Srs.tocDoNghe(lv) });
+  ttsSpeak(it.cauNghe.cau, NGU, { rate: window.Srs.tocDoNghe(lv) });
 }
 $("stNghePhat").addEventListener("click", phatCauNghe);
 // Bảng phím tắt: ẩn được, và nhớ lựa chọn đó.
@@ -4126,7 +4128,8 @@ async function restoreJson(file) {
       const vao = window.Ngu.tachHoc(imp.hoc);
       const gop = {
         ja: window.TienDo.tron(cur.ja, vao.ja),
-        en: window.TienDo.tron(cur.en, vao.en)
+        en: window.TienDo.tron(cur.en, vao.en),
+        zh: window.TienDo.tron(cur.zh, vao.zh)
       };
       await chrome.storage.local.set({ hoc: gop });
       nguDaNap = NGU;
@@ -4162,75 +4165,23 @@ async function clearAll() {
 
 function setStatus(t) { $("syncStatus").textContent = t; }
 
-/*
- * Mỗi ngôn ngữ một cloud riêng, đúng như hồi còn là hai extension.
- *
- * Cặp khoá của tiếng Anh giữ nguyên tên cũ ("syncUrl"/"syncToken"), nên người
- * đang dùng RaKuLanG không phải khai lại gì — cloud tiếng Anh chạy tiếp y
- * như trước. Tiếng Nhật dùng cặp mới, khai một lần.
- */
 async function loadConfig() {
-  const k = window.Ngu.khoaSync(NGU);
-  const c = window.Ngu.KHOA_CHUNG;
-  const kho = await chrome.storage.local.get([k.url, k.token, c.url, c.token]);
-  $("syncUrl").value = kho[k.url] || "";
-  $("syncToken").value = kho[k.token] || "";
-  if ($("syncUrlChung")) {
-    $("syncUrlChung").value = kho[c.url] || "";
-    $("syncTokenChung").value = kho[c.token] || "";
-    $("syncChungBat").checked = !!kho[c.url];
-    veKhoChung();
-  }
-  const nh = $("syncNhan");
-  if (nh) nh.textContent = T2("Đang cấu hình cloud tiếng {ngu}", { ngu: T(window.Ngu.ten(NGU)) });
-  return { syncUrl: kho[c.url] || kho[k.url], syncToken: kho[c.url] ? kho[c.token] : kho[k.token] };
+  const cfg = await window.Ngu.docCfg();
+  $("syncUrl").value = cfg.url;
+  $("syncToken").value = cfg.token;
+  window.Ngu.nhanCfg(cfg);
+  return { syncUrl: cfg.url };
 }
-/*
- * Bật kho chung thì ô riêng của từng ngôn ngữ mờ đi — không xoá, chỉ mờ. Người
- * dùng có thể tắt kho chung để về nếp cũ, và lúc ấy cấu hình cũ vẫn còn nguyên.
- */
-function veKhoChung() {
-  const bat = $("syncChungBat") && $("syncChungBat").checked;
-  if ($("syncChungO")) $("syncChungO").style.display = bat ? "" : "none";
-  [$("syncUrl"), $("syncToken")].forEach((o) => {
-    if (!o) return;
-    o.disabled = !!bat;
-    o.style.opacity = bat ? "0.45" : "";
-    o.title = bat ? T("Đang dùng kho chung — ô này tạm nghỉ") : "";
-  });
-}
-
 async function saveConfig() {
-  const k = window.Ngu.khoaSync(NGU);
-  const c = window.Ngu.KHOA_CHUNG;
-  if ($("syncChungBat")) {
-    const bat = $("syncChungBat").checked;
-    await chrome.storage.local.set({
-      [c.url]: bat ? $("syncUrlChung").value.trim() : "",
-      [c.token]: bat ? $("syncTokenChung").value.trim() : ""
-    });
-  }
-  const syncUrl = $("syncUrl").value.trim();
-  const syncToken = $("syncToken").value.trim();
-  await chrome.storage.local.set({ [k.url]: syncUrl, [k.token]: syncToken });
-  setStatus(syncUrl
-    ? T2("Đã lưu cấu hình đồng bộ cho tiếng {ngu}.", { ngu: T(window.Ngu.ten(NGU)) })
-    : T2("Đã xoá cấu hình tiếng {ngu}.", { ngu: T(window.Ngu.ten(NGU)) }));
+  const syncUrlChung = $("syncUrl").value.trim();
+  await chrome.storage.local.set({syncUnified:true, syncUrlChung, syncTokenChung:$("syncToken").value.trim()});
+  setStatus(syncUrlChung ? "Đã lưu kho chung." : "Đã ngắt đồng bộ.");
+  await loadConfig();
 }
 
-/**
- * Gộp dữ liệu từ hai cloud cũ về kho chung.
- *
- * Đọc cả hai cloud cũ, hợp với sổ đang có trên máy, rồi ghi vào kho chung. Phép
- * hợp dùng đúng Muc.tron của lượt đồng bộ thường, nên KHÔNG bên nào bị đè mất:
- * máy này giữ tiếng Nhật, máy kia giữ tiếng Anh, gộp xong có cả hai.
- *
- * Chạy trong service worker chứ không ở đây, vì chỉ bên ấy mới có driveRequest
- * và biết đường ra Drive.
- */
 async function gopCloudCu() {
   const st = $("gopStatus");
-  const url = $("syncUrlChung").value.trim();
+  const url = $("syncUrl").value.trim();
   if (!url) { if (st) st.textContent = T("Hãy điền URL kho chung trước đã."); return; }
   await saveConfig();
   if (st) st.textContent = T("Đang gộp…");
@@ -4267,9 +4218,7 @@ function syncSoon() { try { chrome.runtime.sendMessage({ type: "SYNC_SOON", ngu:
 // Quay lại tab Sổ tay -> kéo dữ liệu mới (nếu đã cấu hình đồng bộ).
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden) return;
-  const k = window.Ngu.khoaSync(NGU), c = window.Ngu.KHOA_CHUNG;
-  const kho = await chrome.storage.local.get([k.url, c.url]);
-  if (kho[c.url] || kho[k.url]) syncNow();
+  if ((await window.Ngu.docCfg()).url) syncNow();
 });
 
 /* ==================================================================== */
@@ -4360,10 +4309,11 @@ async function clearCache() {
  */
 
 /** Tên đọc được của từng thứ tiếng. Một chỗ, để nhãn ở mọi nơi giống nhau. */
-const TEN_NGU = { vi: "Tiếng Việt", ja: "Tiếng Nhật", en: "Tiếng Anh" };
+const TEN_NGU = { vi: "Tiếng Việt", ja: "Tiếng Nhật", en: "Tiếng Anh", zh: "Tiếng Trung" };
 
 const HUONG_NOI = {
   en: [["envi", "Anh→Việt", "en", "vi"], ["vien", "Việt→Anh", "vi", "en"]],
+  zh: [["zhvi", "Trung→Việt", "zh", "vi"], ["vizh", "Việt→Trung", "vi", "zh"]],
   ja: [["javi", "Nhật→Việt", "ja", "vi"], ["vija", "Việt→Nhật", "vi", "ja"]],
 };
 
@@ -4811,7 +4761,7 @@ $("clear").addEventListener("click", clearAll);
 $("renameDeck").addEventListener("click", renameDeck);
 $("deleteDeck").addEventListener("click", deleteDeck);
 $("saveCfg").addEventListener("click", saveConfig);
-if ($("syncChungBat")) $("syncChungBat").addEventListener("change", veKhoChung);
+
 if ($("gopCloud")) $("gopCloud").addEventListener("click", gopCloudCu);
 $("syncNow").addEventListener("click", syncNow);
 /**
@@ -4988,17 +4938,18 @@ $("chuNgu").addEventListener("change", async () => {
 
 /** Vẽ lại nút chuyển ngôn ngữ và mọi chỗ ăn theo nó. */
 function veNgu() {
+  $("nguZh").classList.toggle("active", NGU === "zh");
   $("nguEn").classList.toggle("active", NGU === "en");
   $("nguJa").classList.toggle("active", NGU === "ja");
   $("grammar").style.display = "none";
   $("jlpt").style.display = NGU === "ja" ? "" : "none";
   if (NGU !== "ja" && ($("viewGrammar").classList.contains("show") || $("viewJlpt").classList.contains("show"))) moMan("list");
   const sb = $("brandSub");
-  if (sb) sb.textContent = T2("{ngu} · sóng học tập", { ngu: NGU === "ja" ? T("Nhật – Việt") : T("Anh – Việt") });
+  if (sb) sb.textContent = T2("{ngu} · sóng học tập", { ngu: NGU === "zh" ? "Trung – Việt" : NGU === "ja" ? T("Nhật – Việt") : T("Anh – Việt") });
   // Hướng dẫn đọc IPA chỉ có nghĩa với tiếng Anh.
   const ipa = $("ipaGuide");
-  if (ipa) ipa.style.display = NGU === "ja" ? "none" : "";
-  document.title = (NGU === "ja" ? T("Sổ tay Nhật – Việt") : T("Sổ tay Anh – Việt")) + " · RaKuLanG";
+  if (ipa) ipa.style.display = NGU !== "en" ? "none" : "";
+  document.title = (NGU === "zh" ? "Sổ tay Trung – Việt" : NGU === "ja" ? T("Sổ tay Nhật – Việt") : T("Sổ tay Anh – Việt")) + " · RaKuLanG";
 }
 
 async function doiNgu(ngu) {
@@ -5018,6 +4969,7 @@ async function doiNgu(ngu) {
   if ($("viewProgress").classList.contains("show")) veTienDo();
 }
 
+$("nguZh").addEventListener("click", () => doiNgu("zh"));
 $("nguEn").addEventListener("click", () => doiNgu("en"));
 $("nguJa").addEventListener("click", () => doiNgu("ja"));
 

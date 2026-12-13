@@ -4,7 +4,7 @@
  * Dùng chung cho extension và Android. Mọi thứ phụ thuộc app (kho lưu, nạp dữ liệu, đọc to, dịch chữ, icon,
  * thông báo) đi qua một bộ nối `adapter` do mỗi app tự cấp — xem `khoi()`.
  *
- * Không dùng thư viện ngoài, không ảnh; cảnh nền là SVG nhỏ do jlpt-theme.js vẽ.
+ * Tranh được đóng gói ngoại tuyến, dùng chung trên extension và Android.
  */
 (function (goc) {
   "use strict";
@@ -194,6 +194,18 @@
 
   const TRUM = { n5: "boss", n4: "boss", n3: "boss", n2: "boss", kaiwa: "boss" };    // màn có dữ liệu → id trùm cuối
 
+  // Sáu khung tranh trong cùng một ảnh. Cắt viền 3px để tránh lộ ô liền kề.
+  const tranh = {n5:[3,3,"京都"], n4:[630,3,"銀山温泉"], n3:[3,421,"富士山"],
+    n2:[630,421,"沖縄"], kaiwa:[3,839,"大阪"], n1:[630,839,"花火大会"]};
+  function phongCanh(id, buoc = 0) {
+    const [x,y] = tranh[id];
+    const zoom = Math.min(1, Math.max(0, buoc));
+    const w = 621 - zoom * 118, h = 411 - zoom * 78;
+    return '<svg class="jl-tranh" aria-hidden="true" viewBox="' +
+      [x + zoom * 70,y + zoom * 36,w,h].join(" ") +
+      '" preserveAspectRatio="xMidYMid slice"><image width="1254" height="1254" href="jlpt/hanh-trinh.webp"/></svg>';
+  }
+
   function veChonMan() {
     monId = null; mon = null; chang = [];
     lamTrang();
@@ -221,8 +233,9 @@
       b.dataset.mon = id;
       // Cảnh động làm nền thẻ: chọn một chương đẹp nhất của màn (bình minh trên đỉnh / tầng san hô) để xem trước.
       const nen = el("div", "jl-the-canh");
-      nen.innerHTML = TH.canh(id, th.xemTruoc == null ? 6 : th.xemTruoc, true);
+      nen.innerHTML = phongCanh(id);
       b.appendChild(nen);
+      b.appendChild(el("span", "jl-dia-danh", tranh[b.dataset.mon][2]));
       b.appendChild(el("div", "jl-the-phu"));
       const e1 = el("div", "jl-the-emoji", th.emoji);
       const nvc = el("div", "jl-the-nv");
@@ -241,10 +254,12 @@
     });
     TH.SAP_CO.forEach((s) => {
       const b = el("div", "jl-the sap");
+      b.dataset.mon = s.id;
       b.style.setProperty("--i", String(thuTu++));
       const nen = el("div", "jl-the-canh");
-      nen.innerHTML = TH.canhSapCo(s.id);
+      nen.innerHTML = phongCanh(s.id);
       b.appendChild(nen);
+      b.appendChild(el("span", "jl-dia-danh", tranh[b.dataset.mon][2]));
       b.appendChild(el("div", "jl-the-phu"));
       b.appendChild(el("div", "jl-the-emoji", s.emoji));
       const e2 = el("div", "jl-the-thong");
@@ -364,7 +379,9 @@
     g.lop.forEach((l, k) => {
       const kinh = k < op.length - 1 && op[k + 1] >= 0.99;        // đã bị khung phía trên che kín
       const hien = op[k] > 0.01 && !kinh;
-      if (hien && !g.ve[k]) { l.innerHTML = CG.ve(monId, k, g.ti); g.ve[k] = true; }
+      if (hien && !g.ve[k]) { const ti = k / Math.max(1, g.lop.length - 1);
+        l.innerHTML = CG.ve(monId, k, g.ti) + phongCanh(monId, ti);
+        l.style.setProperty("--jl-depth", String(ti)); g.ve[k] = true; }
       else if (!hien && g.ve[k] && Math.abs(u - (k + 0.5)) > 2.2) { l.textContent = ""; g.ve[k] = false; }   // xa quá thì giải phóng bộ nhớ
       l.classList.toggle("an", !hien);
       if (hien) {
@@ -840,7 +857,8 @@
     o.style.setProperty("--m1", th.mau[0]); o.style.setProperty("--m2", th.mau[1]);
     // Cảnh của chương đang chơi làm nền mờ dưới đáy màn hình; nội dung nằm trên.
     const nen = el("div", "jl-chay-canh");
-    nen.innerHTML = CG ? CG.ve(monId, chay.c.ci < 0 ? mon.chuong.length : chay.c.ci, (goc.innerWidth || 1000) / (goc.innerHeight || 700)) : TH.canh(monId, chay.c.ci, true);
+    o.dataset.mon = monId;
+    nen.innerHTML = phongCanh(monId, chay.c.ci < 0 ? 1 : chay.c.ci / mon.chuong.length);
     o.appendChild(nen);
     o.appendChild(khiQuyen(th, "chay"));
     root.appendChild(o);

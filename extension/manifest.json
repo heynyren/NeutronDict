@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "RaKuLanG — Nhật/Anh – Việt",
-  "version": "4.48.1",
-  "description": "Bôi đen từ tiếng Anh trên web hoặc PDF để tra ngay: nghĩa tiếng Việt, phiên âm IPA, phát âm, ví dụ, sổ tay và ôn tập SRS.",
+  "name": "RaKuLanG — Nhật, Anh, Trung – Việt",
+  "version": "4.49.0",
+  "description": "Tra từ Nhật, Anh, Trung trên web và PDF, học qua phụ đề, sổ tay, ôn tập SRS và luyện thi JLPT.",
   "permissions": [
     "contextMenus",
     "tabs",
@@ -25,7 +25,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "RaKuLanG — tra từ tiếng Anh"
+    "default_title": "RaKuLanG — tra từ Nhật, Anh, Trung"
   },
   "background": {
     "service_worker": "background.js"

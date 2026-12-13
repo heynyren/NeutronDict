@@ -264,7 +264,7 @@ function getAudioEl(url) {
 }
 function preloadAudio(url) { if (url) { try { getAudioEl(url); } catch (e) {} } }
 /** Mã đầy đủ cho từng thứ tiếng mình có thể phải đọc. */
-const GIONG = { vi: "vi-VN", ja: "ja-JP", en: "en-US" };
+const GIONG = { vi: "vi-VN", ja: "ja-JP", en: "en-US", zh: "zh-CN" };
 
 /**
  * @param {string} [ngu] "vi" | "ja" | "en"; không truyền thì theo ngôn ngữ đang tra.
@@ -279,7 +279,7 @@ async function speak(text, audio, ngu, tuy) {
   // Giọng theo ngôn ngữ đang bật — đọc 「犬」 bằng giọng tiếng Anh thì ra một
   // thứ không ai nghe được. Trang Luyện nói phải đọc được CẢ HAI chiều nên nó
   // luôn nói rõ thứ tiếng, khỏi đoán.
-  const ma = GIONG[ngu] || (laNhat() ? "ja-JP" : "en-US");
+  const ma = GIONG[ngu] || window.Ngu.tts(NGU);
   const nhip = t.rate != null ? t.rate : 0.9;
   try {
     if (window.NeutronVoice && Plugins.TextToSpeech) {
@@ -1366,6 +1366,7 @@ async function lookupGoc(word, dict) {
   lastLookupError = "";
   if (!w) return [];
   // Tiếng Nhật đi đường Google Dịch; phần dưới là đường tiếng Anh.
+  if (dict === "zhvi" || dict === "vizh") return window.Ngu.traTrung(w, dict, dichTu, gtxRomaji);
   if (dict === "javi") return lookupJa(w);
   if (dict === "vija") return lookupViJa(w);
   // Tự động nhận diện
@@ -1417,51 +1418,23 @@ async function lookupGoc(word, dict) {
 /* Đồng bộ Drive (Apps Script — cùng payload với extension)              */
 /* ==================================================================== */
 
-// Mỗi ngôn ngữ một lượt riêng, và không cho hai lượt CÙNG ngôn ngữ chạy chồng.
 const syncing = {};
-function syncNow(ngu) {
-  const n = window.Ngu.hopLe(ngu || NGU);
-  if (syncing[n]) return syncing[n];
-  syncing[n] = doSync(n).finally(() => { syncing[n] = null; });
-  return syncing[n];
+async function layCfg() {
+  const c = await Store.get("syncChung");
+  const old = (await Store.get("syncCfg")) || {};
+  return window.Ngu.cauHinh(c?.url || c?.unified ? c : null, old.url ? {en:old} : old);
 }
-
-/**
- * Cấu hình cloud của một ngôn ngữ.
- *
- * Bản cũ chỉ có một cặp {url, token} phẳng — đó là cloud TIẾNG ANH, nên giữ
- * nguyên chỗ ấy cho tiếng Anh, người đang dùng không phải khai lại. Tiếng Nhật
- * dùng ngăn mới, khai một lần.
- */
-async function layCfg(ngu) {
-  // KHO CHUNG trước: khai rồi thì mọi ngôn ngữ đi chung một máy chủ, và cờ
-  // `chung` báo cho doSync biết thôi lọc theo ngôn ngữ. Xem KHOA_CHUNG/ngu.js.
-  const c = (await Store.get("syncChung")) || {};
-  if (c.url) return { url: c.url, token: c.token || "", chung: true };
-  const cfg = (await Store.get("syncCfg")) || {};
-  if (cfg.ja !== undefined || cfg.en !== undefined) return cfg[window.Ngu.hopLe(ngu)] || {};
-  return window.Ngu.hopLe(ngu) === "en" ? cfg : {};
+// Cả ba ngôn ngữ dùng cùng một lượt đọc–gộp–ghi. Không bỏ qua yêu cầu nhập kho cũ.
+function syncNow(rawNgu, nhap = false) {
+  if (syncing.shared) return nhap ? syncing.shared.catch(()=>{}).then(()=>syncNow(rawNgu,true)) : syncing.shared;
+  syncing.shared = doSync(rawNgu, nhap).finally(()=>{ syncing.shared = null; });
+  return syncing.shared;
 }
-async function datCfg(ngu, moi) {
-  const cfg = (await Store.get("syncCfg")) || {};
-  const cu = (cfg.ja !== undefined || cfg.en !== undefined) ? cfg : { en: cfg, ja: {} };
-  await Store.set("syncCfg", Object.assign({}, cu, { [window.Ngu.hopLe(ngu)]: moi }));
-}
-
-/**
- * Đồng bộ MỘT ngôn ngữ với cloud của chính nó.
- *
- * Hai điều sống còn: chỉ GỬI LÊN phần thuộc ngôn ngữ này (mọi khoá lọt lưới sẽ
- * biến mất khỏi bản ghi trên Drive), và khi GHI XUỐNG MÁY thì giữ nguyên phần
- * của ngôn ngữ kia — mergeByTs là phép HỢP nên phần kia đi qua nguyên vẹn.
- */
-async function doSync(rawNgu) {
+async function doSync(rawNgu, nhap) {
   const ngu = window.Ngu.hopLe(rawNgu || NGU);
-  const cfg = await layCfg(ngu);
-  if (!cfg.url) throw new Error(T2("Chưa cấu hình URL đồng bộ cho tiếng {ngu}", { ngu: T(window.Ngu.ten(ngu)) }));
-  const load = await httpPostJson(cfg.url, { token: cfg.token || "", action: "load" }, "text/plain;charset=utf-8");
-  if (!load || load.ok === false) throw new Error((load && load.error) || T("Lỗi máy chủ"));
-  const data = load.data || {};
+  const cfg = await layCfg();
+  if (!cfg.url) throw new Error("Chưa cấu hình Apps Script chung.");
+  const data = await window.Ngu.goiChung(cfg, o => httpPostJson(o.url, {token:o.token, action:"load"}, "text/plain;charset=utf-8"), nhap);
   let remoteNb, remoteDecks, remoteHoc, remoteNoi, remoteDo, remoteSua;
   if (data && typeof data === "object" && data.notebook !== undefined) {
     remoteNb = data.notebook || {}; remoteDecks = data.decks || {}; remoteHoc = data.hoc || null;
@@ -1471,34 +1444,13 @@ async function doSync(rawNgu) {
     remoteNb = data || {}; remoteDecks = {}; remoteHoc = null;
     remoteNoi = {}; remoteDo = {}; remoteSua = {};
   }
-  // Cloud cũ có thể lẫn khoá của ngôn ngữ khác; vẫn nhận về máy, nhưng khi gửi
-  // lên thì lọc lại cho sạch.
-  const dungChung = !!cfg.chung;
-  const remoteCuaToi = dungChung ? remoteNb : window.Ngu.locSo(remoteNb, ngu);
-  const mergedNb = mergeByTs(
-    dungChung ? await getNB() : window.Ngu.locSo(await getNB(), ngu), remoteCuaToi);
+  const mergedNb = mergeByTs(await getNB(),remoteNb);
   // Ảnh đính kèm KHÔNG đi lên Drive: byte nằm trong IndexedDB của từng máy, nên
   // bản mô tả gửi lên chỉ là con trỏ trỏ vào ổ đĩa máy này — sang máy khác nó
   // là con trỏ chết, hiện ra một ô ảnh trắng không ai giải thích được.
   const guiDi = boAnh(mergedNb);
-  // Sổ con cũng tách theo ngôn ngữ, đúng như hồi còn là hai app.
-  const nbTatCa = await getNB();
-  const mergedDecks = dungChung
-    ? mergeByTs(await getDecks(), remoteDecks)
-    : mergeByTs(window.Ngu.locSoCon(await getDecks(), nbTatCa, ngu),
-                window.Ngu.locSoCon(remoteDecks, remoteNb, ngu));
-  // Tiến độ học trộn theo luật riêng — xem TienDo.tron().
-  const hocTach = window.Ngu.tachHoc(await Store.get("hoc"));
-  // Kho chung giữ CẢ HAI nhánh tiến độ trong một gói { ja, en }; gộp riêng từng
-  // nhánh vì tron() làm việc trên một nhánh chứ không hiểu cái vỏ ngoài.
-  let mergedHoc;
-  if (dungChung) {
-    const xa = window.Ngu.tachHoc(remoteHoc);
-    mergedHoc = {};
-    for (const n of window.Ngu.DS) mergedHoc[n] = window.TienDo.tron(hocTach[n], xa[n]);
-  } else {
-    mergedHoc = window.TienDo.tron(hocTach[ngu], remoteHoc);
-  }
+  const mergedDecks = mergeByTs(await getDecks(),remoteDecks);
+  const mergedHoc = window.Ngu.hopHoc(window.Ngu.tachHoc(await Store.get("hoc")),remoteHoc);
 
   /*
    * `luyenNoi` và `soDoSrs` PHẢI đi kèm, dù bản Android không tự ghi soDoSrs.
@@ -1521,13 +1473,13 @@ async function doSync(rawNgu) {
    */
   const mergedSua = window.Muc.tron((await Store.get("phuDeSua")) || {}, remoteSua);
   const mergedGrammar = window.Muc.tron((await Store.get("nguPhapSrs")) || {}, data.nguPhapSrs || {});
-  const syncJlpt = dungChung || ngu === "ja";
+  const syncJlpt = true;
   const mergedJlpt = syncJlpt ? window.JlptTienDo.tron(await Store.get("jlpt"), data.jlpt) : null;
   const jlptGui = syncJlpt ? window.JlptTienDo.gui(mergedJlpt) : data.jlpt;
 
   const save = await httpPostJson(cfg.url, {
     token: cfg.token || "", action: "save",
-    data: { notebook: guiDi, decks: mergedDecks, hoc: mergedHoc,
+    data: { ...data, notebook: guiDi, decks: mergedDecks, hoc: mergedHoc,
             luyenNoi: mergedNoi, soDoSrs: mergedDo, phuDeSua: mergedSua, nguPhapSrs: mergedGrammar,
             ...(jlptGui !== undefined ? { jlpt: jlptGui } : {}) }
   }, "text/plain;charset=utf-8");
@@ -1548,15 +1500,7 @@ async function doSync(rawNgu) {
   });
   const finalDecks = mergeByTs(await getDecks(), mergedDecks);
   const freshHoc = window.Ngu.tachHoc(await Store.get("hoc"));
-  let finalHoc, finalHocNgu;
-  if (dungChung) {
-    finalHoc = Object.assign({}, freshHoc);
-    for (const n of window.Ngu.DS) finalHoc[n] = window.TienDo.tron(freshHoc[n], (mergedHoc || {})[n]);
-    finalHocNgu = finalHoc[ngu];
-  } else {
-    finalHocNgu = window.TienDo.tron(freshHoc[ngu], mergedHoc);
-    finalHoc = Object.assign({}, freshHoc, { [ngu]: finalHocNgu });
-  }
+  const finalHoc = window.Ngu.hopHoc(freshHoc,mergedHoc);
   // Đọc lại rồi mới gộp, y như sổ tay: có thể vừa thêm một đoạn nói lúc chờ mạng.
   const finalNoi = window.Muc.tron((await Store.get("luyenNoi")) || {}, mergedNoi);
   const finalDo = window.Srs.tronSoDo((await Store.get("soDoSrs")) || {}, mergedDo);
@@ -1572,11 +1516,11 @@ async function doSync(rawNgu) {
     await Store.set("jlpt", j); return j;
   }) : null;
   await setDecks(finalDecks); await Store.set("hoc", finalHoc);
-  theoDoi.dat(finalHocNgu);
+  theoDoi.dat(finalHoc[NGU]);
   // So bản ĐÃ BỎ ẢNH với gói vừa gửi: so bản còn ảnh thì lần nào cũng khác nhau
   // và lượt đồng bộ này tự hẹn lượt sau, mãi mãi.
-  if (JSON.stringify(boAnh(dungChung ? finalNb : window.Ngu.locSo(finalNb, ngu))) !== JSON.stringify(guiDi) ||
-      JSON.stringify(dungChung ? finalHoc : finalHocNgu) !== JSON.stringify(mergedHoc) ||
+  if (JSON.stringify(boAnh(finalNb)) !== JSON.stringify(guiDi) ||
+      JSON.stringify(finalHoc) !== JSON.stringify(mergedHoc) ||
       JSON.stringify(finalGrammar) !== JSON.stringify(mergedGrammar) ||
       (syncJlpt && JSON.stringify(window.JlptTienDo.gui(finalJlpt)) !== JSON.stringify(jlptGui))) syncSoon(ngu);
   if (syncJlpt && jlptSan && manHienTai === "Jlpt") {
@@ -1683,10 +1627,11 @@ async function scheduleAdaptiveNotifications(allowPrompt=false) {
  */
 
 /** Tên đọc được của từng thứ tiếng. Một chỗ, để nhãn ở mọi nơi giống nhau. */
-const TEN_NGU = { vi: "Tiếng Việt", ja: "Tiếng Nhật", en: "Tiếng Anh" };
+const TEN_NGU = { vi: "Tiếng Việt", ja: "Tiếng Nhật", en: "Tiếng Anh", zh: "Tiếng Trung" };
 
 const HUONG_NOI = {
   en: [["envi", "Anh→Việt", "en", "vi"], ["vien", "Việt→Anh", "vi", "en"]],
+  zh: [["zhvi", "Trung→Việt", "zh", "vi"], ["vizh", "Việt→Trung", "vi", "zh"]],
   ja: [["javi", "Nhật→Việt", "ja", "vi"], ["vija", "Việt→Nhật", "vi", "ja"]],
 };
 
@@ -2116,7 +2061,7 @@ let lastEntries = [];
 let currentSrc = null;   // nguồn của lượt tra hiện tại, để lưu kèm khi bấm Lưu
 
 function switchSub(name) {
-  if (name === "detail" && ($("tabDetail").disabled || laNhat())) name = "word";
+  if (name === "detail" && ($("tabDetail").disabled || NGU !== "en")) name = "word";
   if (name === "kanji" && !laNhat()) name = "word";
   ["word", "detail", "kanji"].forEach((n) => {
     const btn = { word: "tabWord", detail: "tabDetail", kanji: "tabKanji" }[n];
@@ -2532,6 +2477,7 @@ function renderDetail() {
 
 /* Hướng dịch của từng lựa chọn trong ô "Hướng". */
 const HUONG_DICH = {
+  zhvi: { from: "zh-CN", to: "vi" }, vizh: { from: "vi", to: "zh-CN" },
   envi: { from: "en", to: "vi" },
   vien: { from: "vi", to: "en" },
   javi: { from: "ja", to: "vi" },
@@ -2614,7 +2560,7 @@ async function showTranslate(text) {
     // đang tra. Đóng đinh "envi" thì một câu tiếng Nhật nằm trong sổ dưới nhãn
     // Anh–Việt: lượt vá furigana lọc theo hướng nên không bao giờ với tới nó, và
     // câu ấy vĩnh viễn không có cách đọc.
-    const huongCau = laNhat() ? "javi" : "envi";
+    const huongCau = window.Ngu.nganChinh(NGU);
     const key = huongCau + ":" + text;
     const nb0 = await getNB();
     const daCo = window.Muc.banCuaBan(nb0[key]);
@@ -2950,6 +2896,8 @@ let curDeck = ALL;
 
 function dirLabel(d) {
   if (d === "kanji") return T("Hán tự");
+  if (d === "zhvi") return T("Trung→Việt");
+  if (d === "vizh") return T("Việt→Trung");
   if (d === "javi") return T("Nhật→Việt");
   if (d === "vija") return T("Việt→Nhật");
   if (d === "vien") return T("Việt→Anh");
@@ -3980,26 +3928,19 @@ $("deleteDeck").addEventListener("click", async () => {
 });
 
 /* --- cấu hình đồng bộ --- */
-function veKhoChung() {
-  const bat = $("syncChungBat") && $("syncChungBat").checked;
-  if ($("syncChungO")) $("syncChungO").style.display = bat ? "" : "none";
-  [$("syncUrl"), $("syncToken")].forEach((o) => {
-    if (!o) return;
-    o.disabled = !!bat;
-    o.style.opacity = bat ? "0.45" : "";
-  });
-}
-if ($("syncChungBat")) $("syncChungBat").addEventListener("change", veKhoChung);
-
-$("saveCfg").addEventListener("click", async () => {
-  if ($("syncChungBat")) {
-    const bat = $("syncChungBat").checked;
-    await Store.set("syncChung", bat
-      ? { url: $("syncUrlChung").value.trim(), token: $("syncTokenChung").value.trim() }
-      : {});
-  }
-  await datCfg(NGU, { url: $("syncUrl").value.trim(), token: $("syncToken").value.trim() });
+async function saveShared() {
+  await Store.set("syncChung", {url:$("syncUrl").value.trim(),token:$("syncToken").value.trim(),unified:true});
+  window.Ngu.nhanCfg(await layCfg());
   $("syncStatus").textContent = T("Đã lưu cấu hình.");
+}
+$("saveCfg").addEventListener("click", saveShared);
+$("gopCloud").addEventListener("click", async () => {
+  try {
+    await saveShared();
+    await syncNow(NGU,true);
+    $("gopStatus").textContent = "Đã gộp dữ liệu.";
+    await drawNotebook();
+  } catch (err) { $("gopStatus").textContent = err.message; }
 });
 $("syncNow").addEventListener("click", async () => {
   $("syncStatus").textContent = T("Đang đồng bộ…");
@@ -4382,7 +4323,7 @@ function batNhip() {
 function datLoiNhac() {
   if (!window.NhipDoc) return;
   window.NhipDoc.datNhac(CAI_NHIP.nhacPhut, () => {
-    const ngu = laNhat() ? "ja" : "en";
+    const ngu = NGU;
     const chu = window.NhipDoc.loiNhac(ngu);
     speak(chu, null, ngu);
     // Kèm một dòng chữ: tai nghe đang rút, hay máy không có giọng thứ tiếng
@@ -4425,7 +4366,7 @@ function hieuUng(nho) {
 function coVu(nho) {
   if (!window.CoVu || CAI_NHIP.coVu === false) return;
   window.CoVu.chuong(nho);
-  const ngu = laNhat() ? "ja" : "en";
+  const ngu = NGU;
   setTimeout(() => speak(window.CoVu.loi(nho, ngu), null, ngu, { rate: 1.02, pitch: 1.12 }),
              window.CoVu.CHO_NOI);
 }
@@ -4648,7 +4589,7 @@ async function boiThem(key) {
       const c = window.CauNghe.tuNguon(e.src, e.word);
       if (c) {
         let dich = "";
-        try { dich = await gtxTranslate(c.cau, laJa ? "ja" : "en", "vi"); } catch (er) { dich = ""; }
+        try { dich = await gtxTranslate(c.cau, e.dict === "zhvi" ? "zh-CN" : laJa ? "ja" : "en", "vi"); } catch (er) { dich = ""; }
         if (dich && dich.trim() === c.cau.trim()) dich = "";
         await capNhat((n2) => {
           const x = n2[key];
@@ -4662,7 +4603,7 @@ async function boiThem(key) {
     else if (!e.cauNghe.dich && e.cauNghe.cau) {
       // Câu đã có mà lượt dịch trước hụt: thử lại. Bài điền khuyết cần bản dịch làm lời hỏi.
       let dich = "";
-      try { dich = await gtxTranslate(e.cauNghe.cau, laJa ? "ja" : "en", "vi"); } catch (er) { dich = ""; }
+      try { dich = await gtxTranslate(e.cauNghe.cau, e.dict === "zhvi" ? "zh-CN" : laJa ? "ja" : "en", "vi"); } catch (er) { dich = ""; }
       if (dich && dich.trim() !== e.cauNghe.cau.trim()) {
         await capNhat((n2) => {
           const x = n2[key];
@@ -4704,7 +4645,7 @@ async function phatCauNghe() {
   const it = theCardHienTai();
   if (!it || !it.cauNghe || !it.cauNghe.cau) return;
   const lv = ((it.duong || {}).nghe || {}).lv;
-  const rate = window.Srs.tocDoNghe(lv), lang = laNhat() ? "ja" : "en";
+  const rate = window.Srs.tocDoNghe(lv), lang = NGU;
   const tts = () => speak(it.cauNghe.cau, null, lang, { rate });
   try {
     await window.StudyListening.play(it, {rate,tts,cache:()=>Store.get("ytKho"),
@@ -4838,7 +4779,7 @@ async function dichNguCanh(key) {
   if (h.dich) return h.dich;
   const laJa = String(it.dict || "").indexOf("ja") === 0;
   let dich = "";
-  try { dich = await gtxTranslate(h.cau, laJa ? "ja" : "en", "vi"); } catch (e) { dich = ""; }
+  try { dich = await gtxTranslate(h.cau, it.dict === "zhvi" ? "zh-CN" : laJa ? "ja" : "en", "vi"); } catch (e) { dich = ""; }
   if (!dich || dich.trim() === h.cau.trim()) return "";
   await capNhat((n2) => {
     const x = n2[key];
@@ -5417,20 +5358,21 @@ function gaiIcon() {
 /** Các hướng tra có nghĩa với từng ngôn ngữ. */
 const HUONG_NGU = {
   en: [["auto", T("Tự động")], ["envi", T("Anh→Việt")], ["vien", T("Việt→Anh")]],
+  zh: [["zhvi", T("Trung→Việt")], ["vizh", T("Việt→Trung")]],
   ja: [["javi", T("Nhật→Việt")], ["vija", T("Việt→Nhật")]]
 };
 
 function veNgu() {
   // Tab "Chi tiết" là IPA/định nghĩa Anh; "Hán tự" chỉ có nghĩa với tiếng Nhật.
-  $("tabDetail").style.display = laNhat() ? "none" : "";
+  $("tabDetail").style.display = NGU !== "en" ? "none" : "";
   $("tabKanji").style.display = laNhat() ? "" : "none";
 
   $("navJlpt").style.display = laNhat() ? "" : "none";
   if (!laNhat() && (manHienTai === "Grammar" || manHienTai === "Jlpt")) show("Notebook");
-  $("ipaGuideBtn") && ($("ipaGuideBtn").style.display = laNhat() ? "none" : "");
+  $("ipaGuideBtn") && ($("ipaGuideBtn").style.display = NGU !== "en" ? "none" : "");
   const b = $("nguBtn");
-  b.textContent = laNhat() ? "日→V" : "EN→V";
-  b.title = T2("Đang tra {huong} — chạm để đổi", { huong: laNhat() ? T("Nhật–Việt") : T("Anh–Việt") });
+  b.textContent = NGU === "zh" ? "中→V" : laNhat() ? "日→V" : "EN→V";
+  b.title = T2("Đang tra {huong} — chạm để đổi", { huong: NGU === "zh" ? T("Trung–Việt") : laNhat() ? T("Nhật–Việt") : T("Anh–Việt") });
   const sel = $("dir"), cu = sel.value;
   sel.innerHTML = "";
   HUONG_NGU[NGU].forEach(([v, t]) => {
@@ -5443,24 +5385,18 @@ function veNgu() {
 }
 
 $("nguBtn").addEventListener("click", async () => {
-  await doiNgu(laNhat() ? "en" : "ja");
+  await doiNgu(window.Ngu.tiep(NGU));
   veNgu();
   // Đổi ngôn ngữ là đổi cả sổ tay, tiến độ lẫn cloud — nạp lại hết.
   await theoDoi.nap(true);
   const cfg = await layCfg(NGU);
   $("syncUrl").value = cfg.url || "";
   $("syncToken").value = cfg.token || "";
-  if ($("syncChungBat")) {
-    const c = (await Store.get("syncChung")) || {};
-    $("syncUrlChung").value = c.url || "";
-    $("syncTokenChung").value = c.token || "";
-    $("syncChungBat").checked = !!c.url;
-    veKhoChung();
-  }
+  window.Ngu.nhanCfg(cfg);
   await drawNotebook();
   await veChuoiNgay();
   updateDueButton();
-  toast(T2("Đã chuyển sang {huong}", { huong: laNhat() ? T("Nhật–Việt") : T("Anh–Việt") }));
+  toast(T2("Đã chuyển sang {huong}", { huong: NGU === "zh" ? T("Trung–Việt") : laNhat() ? T("Nhật–Việt") : T("Anh–Việt") }));
 });
 
 /** Xoá huy hiệu của ngôn ngữ chưa hề có hoạt động nào — xem Ngu.donHuyHieuLac. */
@@ -5489,6 +5425,7 @@ async function donHuyHieu() {
   if (oChu) oChu.addEventListener("change", () => doiChu(oChu.value));
 
   const cfg = await layCfg(NGU);
+  window.Ngu.nhanCfg(cfg);
   if (cfg.url) {
     $("syncUrl").value = cfg.url;
     $("syncToken").value = cfg.token || "";

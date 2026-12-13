@@ -1,66 +1,35 @@
-/**
- * Mô hình hai ngôn ngữ trong MỘT extension.
- *
- * Vì sao tách hẳn ra một tệp nhỏ thế này: đây là chỗ duy nhất trong cả dự án mà
- * một lỗi lặng lẽ có thể XOÁ dữ liệu trên cloud. Khi đồng bộ, mình chỉ gửi lên
- * cloud phần thuộc về ngôn ngữ đó — nghĩa là mọi khoá KHÔNG được nhận diện
- * đúng sẽ biến mất khỏi bản ghi trên Drive ở lượt lưu kế tiếp.
- *
- * Cái bẫy cụ thể: sổ tay tiếng Nhật có HAI ngăn chứ không phải một —
- * "javi:" (từ vựng) và "kanji:" (Hán tự). Viết bộ lọc thành 'chỉ javi' là mất
- * sạch Hán tự trên cloud. Nên danh sách ngăn nằm ở đây, ngay đầu tệp, và có
- * bài thử riêng canh đúng chuyện đó.
- *
- * Ngoài ra: khoá sổ tay vốn ĐÃ mang tiền tố từ trước ("javi:犬", "envi:dog"),
- * nên hai thứ tiếng sống chung một kho mà không đụng nhau — không phải di trú
- * cấu trúc, chỉ cần lọc cho đúng.
- */
+/** Các ngôn ngữ học có sổ và tiến độ riêng trong cùng một gói Drive. */
 (function (goc) {
   "use strict";
 
-  const DS = ["ja", "en"];
+  const DS = ["ja", "en", "zh"];
 
   /** Ngôn ngữ nào gồm những ngăn sổ tay nào. ĐỌC KỸ chú thích đầu tệp. */
   const NGAN = {
-    ja: ["javi", "kanji"],
-    en: ["envi"]
+    ja: ["javi", "kanji", "vija"],
+    en: ["envi", "vien"],
+    zh: ["zhvi", "vizh"]
   };
 
   /** Ngăn mặc định khi lưu một từ mới. */
-  const NGAN_CHINH = { ja: "javi", en: "envi" };
+  const NGAN_CHINH = { ja: "javi", en: "envi", zh: "zhvi" };
 
   /** Nhãn hiện ra trên nút chuyển. */
-  const TEN = { ja: "Nhật", en: "Anh" };
+  const TEN = { ja: "Nhật", en: "Anh", zh: "Trung" };
 
-  /**
-   * Mỗi ngôn ngữ một cloud riêng.
-   *
-   * Cặp "syncUrl"/"syncToken" giữ nguyên tên cũ và thuộc về TIẾNG ANH — vì bản
-   * gộp này lớn lên từ NeutronDict, nên người đang dùng nó không phải khai lại
-   * gì cả, cloud tiếng Anh chạy tiếp y như cũ.
-   */
-  const KHOA_SYNC = {
-    ja: { url: "syncUrlJa", token: "syncTokenJa" },
-    en: { url: "syncUrl", token: "syncToken" }
-  };
-
-  /*
-   * MỘT KHO CHUNG cho mọi ngôn ngữ.
-   *
-   * Mỗi ngôn ngữ một cloud riêng là nếp cũ, từ hồi đây còn là hai extension
-   * tách rời. Nếp ấy có hai chỗ đau: hai nhà hai máy thì mỗi bên phải khai hai
-   * lần, và thêm một ngôn ngữ mới là thêm một cloud nữa phải dựng, phải nhớ.
-   *
-   * Mà dữ liệu thì VỐN ĐÃ sẵn sàng nằm chung: khoá sổ tay đã mang tiền tố
-   * ngôn ngữ ("javi:", "envi:", "kanji:") nên không đụng nhau, tiến độ học đã
-   * tách sẵn thành { ja, en }, sổ con thì có nhãn ngôn ngữ. Nghĩa là không cần
-   * đổi cấu trúc gì cả — chỉ cần thôi lọc theo ngôn ngữ lúc gửi lên.
-   *
-   * Khai cặp này thì MỌI ngôn ngữ đi chung một máy chủ, và thêm ngôn ngữ mới
-   * sau này chỉ là thêm một tiền tố vào NGAN, không phải dựng thêm cloud nào.
-   * Bỏ trống thì vẫn chạy nếp cũ — người đang dùng không phải đổi gì.
-   */
   const KHOA_CHUNG = { url: "syncUrlChung", token: "syncTokenChung" };
+  const cacNgu = ["en", "ja", "zh"];
+  function tiep(n) { return cacNgu[(cacNgu.indexOf(n) + 1) % cacNgu.length]; }
+  function tts(n) { return ({ en:"en-US", ja:"ja-JP", zh:"zh-CN" })[n] || "en-US"; }
+
+  async function traTrung(text, dict, dich, phienAm) {
+    const nguoc = dict === "vizh";
+    const g = await dich(text, nguoc ? "vi" : "zh-CN", nguoc ? "zh-CN" : "vi");
+    if (!g?.main) return [];
+    const means = nguoc ? [text] : [g.main, ...(g.senses || []).flatMap(s => s.terms || [])];
+    return [{ word: nguoc ? g.main : text, reading: phienAm(g.data, nguoc ? 2 : 3),
+      means: [...new Set(means.filter(Boolean))].slice(0, 10), dict: "zhvi" }];
+  }
 
   function hopLe(ngu) { return DS.indexOf(ngu) >= 0 ? ngu : "en"; }
 
@@ -100,11 +69,11 @@
    * Bản cũ chỉ có một object phẳng. Nó là tiến độ TIẾNG ANH (extension này vốn
    * là NeutronDict), nên chuyển nguyên vào ngăn "en" — không mất lượt nào.
    */
-  function tachHoc(hoc) {
+  function tachHoc(hoc, cu = "en") {
     const h = hoc || {};
-    if (h.ja !== undefined || h.en !== undefined) return { ja: h.ja || null, en: h.en || null };
+    if (DS.some(n => h[n] !== undefined)) return { ja: null, en: null, zh: null, ...h };
     const co = Object.keys(h).length ? h : null;
-    return { ja: null, en: co };
+    return { ja: null, en: null, zh: null, [cu]: co };
   }
 
   /**
@@ -195,12 +164,62 @@
     return { hoc: h, doi };
   }
 
+  // Một URL duy nhất. Không tự chọn đích nếu hai hồ sơ cũ khác nhau.
+  function cauHinh(chung, cu = {}) {
+    const old = Object.entries(cu).filter(([,v]) => v?.url)
+      .map(([ngu,v]) => ({ngu, url:v.url, token:v.token || ""}));
+    const many = new Set(old.map(o=>JSON.stringify([o.url,o.token]))).size > 1;
+    const dest = chung ?? (many ? {} : old[0] || {});
+    return {url:dest.url || "", token:dest.token || "", chung:true,
+      old, conflict: !dest.url && many, flat: old.find(o=>o.url===dest.url)?.ngu || "en"};
+  }
+  async function docCfg() {
+    const d = await chrome.storage.local.get(["syncUrlChung","syncTokenChung","syncUrl","syncToken","syncUrlJa","syncTokenJa","syncUnified"]);
+    return cauHinh(d.syncUrlChung || d.syncUnified ? {url:d.syncUrlChung, token:d.syncTokenChung} : null,
+      {en:{url:d.syncUrl,token:d.syncToken},ja:{url:d.syncUrlJa,token:d.syncTokenJa}});
+  }
+  function hopHoc(a,b) {
+    const h = {...a,...b};
+    for (const n of DS) h[n] = goc.TienDo.tron(a[n],b[n]);
+    return h;
+  }
+  // Đọc tất cả nguồn trước khi ghi. Không đẩy ngược sang bất kỳ kho cũ nào.
+  async function goiChung(cfg, doc, nhap) {
+    const get = async o => {
+      const r = await doc(o);
+      if (r?.ok !== true || !r.data || typeof r.data !== "object" || Array.isArray(r.data))
+        throw new Error(r?.error || "Gói đồng bộ không hợp lệ");
+      const d = r.data.notebook === undefined ? {notebook:r.data} : r.data;
+      return {...d, hoc:tachHoc(d.hoc,o.ngu)};
+    };
+    let d = await get({...cfg, ngu:cfg.flat});
+    if (!nhap) return d;
+    const seen = new Set([cfg.url]);
+    for (const o of cfg.old) {
+      if (seen.has(o.url)) continue;
+      seen.add(o.url);
+      const x = await get(o);
+      const joined = {...x,...d,hoc:hopHoc(d.hoc,x.hoc),
+        soDoSrs:goc.Srs.tronSoDo(d.soDoSrs || {},x.soDoSrs || {}),
+        jlpt:goc.JlptTienDo.tron(d.jlpt,x.jlpt)};
+      for (const k of ["notebook","decks","luyenNoi","phuDeSua","nguPhapSrs"])
+        joined[k] = goc.Muc.tron(d[k] || {},x[k] || {});
+      d = joined;
+    }
+    return d;
+  }
+  function nhanCfg(cfg) {
+    const msg = document.getElementById("syncNhan");
+    msg.textContent = cfg.conflict ? "Có hai kho cũ. Nhập URL đích và mã, sau đó bấm Gộp dữ liệu. Chưa ghi lên kho nào." :
+      "Một Apps Script chung cho tiếng Nhật, Anh và Trung.";
+    document.getElementById("gopCloud").hidden = !cfg.old.some(x=>x.url!==cfg.url);
+  }
   goc.Ngu = {
-    DS, NGAN, TEN, KHOA_SYNC, KHOA_CHUNG,
+    cauHinh, docCfg, hopHoc, goiChung, nhanCfg,
+    DS, NGAN, TEN, tiep, tts, traTrung, KHOA_CHUNG,
     hopLe, tienTo, thuoc, nguCuaKhoa, locSo, boPhanKhac, tachHoc, donHuyHieuLac,
     nguCuaSo, locSoCon, ganNguChoSo,
     nganChinh: (ngu) => NGAN_CHINH[hopLe(ngu)],
-    ten: (ngu) => TEN[hopLe(ngu)],
-    khoaSync: (ngu) => KHOA_SYNC[hopLe(ngu)]
+    ten: (ngu) => TEN[hopLe(ngu)]
   };
 })(typeof self !== "undefined" ? self : this);

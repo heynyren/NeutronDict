@@ -113,6 +113,7 @@
   <!-- Chuyển ngôn ngữ: đổi cả sổ tay, chỗ lưu lẫn cloud đang dùng. -->
   <div class="pagenav" id="nguNav">
     <button id="nguEn" type="button" data-chu>Anh – Việt</button>
+    <button id="nguZh" type="button">Trung – Việt</button>
     <button id="nguJa" type="button" data-chu>Nhật – Việt</button>
   </div>
 
@@ -178,20 +179,12 @@
   <details class="box" id="syncBox">
     <summary data-chu><span id="icSync"></span> Đồng bộ Google Drive <span class="caret" id="cr2"></span></summary>
     <div class="boxbody">
-      <div id="syncNhan" class="t-tiny faint" style="margin-bottom:6px"></div>
-      <label class="check" style="margin-bottom:6px">
-        <input type="checkbox" id="syncChungBat">
-        <span data-chu>Dùng MỘT kho chung cho mọi ngôn ngữ (khuyên dùng — thêm tiếng mới sau này khỏi dựng thêm cloud)</span>
-      </label>
-      <div id="syncChungO" style="display:none">
-        <input id="syncUrlChung" type="text" placeholder="URL Web App dùng chung (…/exec)" autocomplete="off" data-chu-ph>
-        <input id="syncTokenChung" type="text" placeholder="Mã bí mật dùng chung" autocomplete="off" data-chu-ph>
-        <button id="gopCloud" class="btn sm block" type="button" data-chu>Gộp dữ liệu từ hai cloud cũ về kho chung</button>
+        <div id="syncNhan" class="t-tiny faint"></div>
+        <input id="syncUrl" type="url" placeholder="URL Apps Script chung (…/exec)" autocomplete="off">
+        <input id="syncToken" type="password" placeholder="Mã bí mật dùng chung" autocomplete="off">
+        <button id="gopCloud" class="btn sm" type="button" hidden>Gộp dữ liệu từ kho cũ vào kho chung</button>
         <span id="gopStatus" class="t-tiny faint"></span>
-      </div>
-    <input id="syncUrl" type="text" placeholder="URL Web App Apps Script (…/exec)" autocomplete="off" data-chu-ph>
-      <input id="syncToken" type="text" placeholder="Mã bí mật (token bạn tự đặt)" autocomplete="off" data-chu-ph>
-      <div class="rowx" style="gap:8px">
+        <div class="rowx" style="gap:8px">
         <button id="saveCfg" class="btn sm grow" type="button" data-chu>Lưu cấu hình</button>
         <button id="syncNow" class="btn sm primary grow" type="button" data-chu>Đồng bộ ngay</button>
       </div>

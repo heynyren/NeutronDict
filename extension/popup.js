@@ -17,12 +17,13 @@ let NGU = "en";
 /** Các hướng tra có nghĩa với từng ngôn ngữ. */
 const HUONG = {
   en: [["auto", T("Tự động")], ["envi", T("Anh→Việt")], ["vien", T("Việt→Anh")]],
+  zh: [["zhvi", T("Trung→Việt")], ["vizh", T("Việt→Trung")]],
   ja: [["javi", T("Nhật→Việt")], ["vija", T("Việt→Nhật")]]
 };
 
 function veNgu() {
-  nguBtn.textContent = NGU === "ja" ? "日→V" : "EN→V";
-  nguBtn.title = T2("Đang tra {huong} — bấm để đổi", { huong: NGU === "ja" ? T("Nhật–Việt") : T("Anh–Việt") });
+  nguBtn.textContent = NGU === "zh" ? "中→V" : NGU === "ja" ? "日→V" : "EN→V";
+  nguBtn.title = T2("Đang tra {huong} — bấm để đổi", { huong: NGU === "zh" ? T("Trung–Việt") : NGU === "ja" ? T("Nhật–Việt") : T("Anh–Việt") });
   const cu = dirEl.value;
   dirEl.innerHTML = "";
   HUONG[NGU].forEach(([v, t]) => {
@@ -36,15 +37,15 @@ function veNgu() {
   // Những thứ chỉ có nghĩa với tiếng Anh thì sang tiếng Nhật phải biến mất:
   // tab "Chi tiết" là IPA/định nghĩa Anh, và "Hướng dẫn IPA" cũng vậy.
   const an = (el, i) => { if (el) el.style.display = i ? "none" : ""; };
-  an(tabDetailEl, NGU === "ja");     // "Chi tiết" là IPA/định nghĩa Anh
+  an(tabDetailEl, NGU !== "en");     // "Chi tiết" là IPA/định nghĩa Anh
   an(tabKanjiEl, NGU !== "ja");      // "Hán tự" chỉ có nghĩa với tiếng Nhật
-  an(document.getElementById("ipaGuide"), NGU === "ja");
-  if (NGU === "ja" && tabDetailEl.classList.contains("active")) switchTab("word");
+  an(document.getElementById("ipaGuide"), NGU !== "en");
+  if (NGU !== "en" && tabDetailEl.classList.contains("active")) switchTab("word");
   if (NGU !== "ja" && tabKanjiEl.classList.contains("active")) switchTab("word");
 }
 
 async function doiNgu() {
-  NGU = NGU === "ja" ? "en" : "ja";
+  NGU = window.Ngu.tiep(NGU);
   const { settings } = await chrome.storage.local.get("settings");
   await chrome.storage.local.set({ settings: Object.assign({}, settings || {}, { ngu: NGU }) });
   veNgu();
@@ -204,9 +205,9 @@ function ttsSpeak(text) {
   try {
     speechSynthesis.cancel();
     const ja = NGU === "ja";
-    const ma = ja ? "ja" : "en";
+    const ma = NGU;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = ja ? "ja-JP" : "en-US";
+    u.lang = window.Ngu.tts(NGU);
     u.rate = 0.9;
     const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith(ma));
     if (v) u.voice = v;
@@ -504,7 +505,7 @@ function renderDetail() {
 
 // ---- Chuyển tab ----
 function switchTab(name) {
-  if (name === "detail" && (tabDetailEl.disabled || NGU === "ja")) name = "word";
+  if (name === "detail" && (tabDetailEl.disabled || NGU !== "en")) name = "word";
   if (name === "kanji" && NGU !== "ja") name = "word";
   tabWordEl.classList.toggle("active", name === "word");
   tabDetailEl.classList.toggle("active", name === "detail");
@@ -605,7 +606,8 @@ function doTranslate(raw, transEl) {
   // là "tra ở tab Dịch mà ra nguyên mẫu".
   const HUONG_DICH = {
     auto: { from: "auto", to: "" },
-    envi: { from: "en", to: "vi" },
+    zhvi: { from: "zh-CN", to: "vi" }, vizh: { from: "vi", to: "zh-CN" },
+  envi: { from: "en", to: "vi" },
     vien: { from: "vi", to: "en" },
     javi: { from: "ja", to: "vi" },
     vija: { from: "vi", to: "ja" },
@@ -639,7 +641,7 @@ function doTranslate(raw, transEl) {
       // Bản dịch chính LÀ phần sửa được, nên phần đầu thẻ chỉ có nút nghe.
       dau: (el) => {
         const spk = nutLoa(engText, null);
-        spk.title = NGU === "ja" ? T("Nghe câu tiếng Nhật") : T("Nghe câu tiếng Anh");
+        spk.title = NGU === "zh" ? "Nghe câu tiếng Trung" : NGU === "ja" ? T("Nghe câu tiếng Nhật") : T("Nghe câu tiếng Anh");
         el.appendChild(spk);
         el.appendChild(nutGemini(muc, daCo));
       },

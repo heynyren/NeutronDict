@@ -3,6 +3,7 @@ name: Test RaKuLanG
 on:
   push:
     branches:
+      - codex/rakulang-three-languages
       - codex/jlpt-answer-review
       - codex/n2-exam-goal
       - codex/neutrondict-work
