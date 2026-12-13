@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "RaKuLanG — Nhật, Anh, Trung – Việt",
-  "version": "4.50.2",
+  "version": "4.51.0",
   "description": "Tra từ Nhật, Anh, Trung trên web và PDF, học qua phụ đề, sổ tay, ôn tập SRS và luyện thi JLPT.",
   "permissions": [
     "contextMenus",
     "tabs",
     "storage",
+    "alarms",
     "scripting",
     "activeTab",
     "clipboardRead",
@@ -39,6 +40,7 @@
         "web-context.js",
         "cau-nghe.js",
         "chu-bang.js",
+        "chu-extra.js",
         "chu.js",
         "icons.js",
         "ngu.js",

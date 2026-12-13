@@ -208,6 +208,7 @@
   <section id="viewSettings" class="view">
     <div class="topbar"><h2 data-chu>Cài đặt</h2></div>
     <p class="t-small muted" data-chu>Đồng bộ, âm thanh và tuỳ chỉnh ứng dụng.</p>
+    <button id="editLanguages" type="button"><span data-chu>Hồ sơ ngôn ngữ</span><span id="profilePair"></span></button>
     <section class="box" id="pastelSettings" aria-labelledby="pastelTitle">
     <div class="boxbody">
       <h3 id="pastelTitle" data-chu>Màu giao diện</h3>
@@ -220,8 +221,8 @@
       <summary data-chu>Giọng đọc và bài nghe</summary><div class="boxbody">
       <label data-chu>Giọng Nhật dự phòng <select id="voiceJa"></select></label>
       <button id="voiceTestJa" class="btn sm" type="button" data-chu>Nghe thử tiếng Nhật</button>
-      <label>Giọng Trung dự phòng <select id="voiceZh"></select></label>
-      <button id="voiceTestZh" class="btn sm" type="button">Nghe thử tiếng Trung</button>
+      <label data-chu>Giọng Trung dự phòng <select id="voiceZh"></select></label>
+      <button id="voiceTestZh" class="btn sm" type="button" data-chu>Nghe thử tiếng Trung</button>
       <label data-chu>Giọng Anh dự phòng <select id="voiceEn"></select></label>
       <button id="voiceTestEn" class="btn sm" type="button" data-chu>Nghe thử tiếng Anh</button>
       <button id="voiceInstall" class="btn sm" type="button" data-chu>Cài thêm giọng trên máy</button>
@@ -240,7 +241,9 @@
         <select id="chuNgu" style="width:100%">
           <option value="vi">Tiếng Việt</option>
           <option value="en">English</option>
-          <option value="ja">Tiếng Nhật · 日本語</option>
+          <option value="ja">日本語</option>
+          <option value="zh">简体中文</option>
+          <option value="ko">한국어</option>
         </select>
         <span class="t-tiny faint" style="display:block;margin-top:6px" data-chu>Chỉ đổi chữ trên màn hình. Ngôn ngữ tra từ đổi ở nút EN→V / 日→V phía trên.</span>
       </div>
@@ -250,15 +253,16 @@
       <summary data-chu><span id="icSync"></span> Đồng bộ Google Drive <span class="caret" id="cr1"></span></summary>
       <div class="boxbody">
         <div id="syncNhan" class="t-tiny faint"></div>
-        <input id="syncUrl" type="url" placeholder="URL Apps Script chung (…/exec)" autocomplete="off">
-        <input id="syncToken" type="password" placeholder="Mã bí mật dùng chung" autocomplete="off">
-        <button id="gopCloud" class="btn sm" type="button" hidden>Gộp dữ liệu từ kho cũ vào kho chung</button>
+        <input id="syncUrl" data-chu-ph type="url" placeholder="URL Apps Script chung (…/exec)" autocomplete="off">
+        <input id="syncToken" data-chu-ph type="password" placeholder="Mã bí mật dùng chung" autocomplete="off">
+        <button id="gopCloud" class="btn sm" type="button" hidden data-chu>Gộp dữ liệu từ kho cũ vào kho chung</button>
         <span id="gopStatus" class="t-tiny faint"></span>
         <div class="rowx" style="gap:8px">
           <button id="saveCfg" class="btn sm grow" type="button" data-chu>Lưu cấu hình</button>
           <button id="syncNow" class="btn sm primary grow" type="button" data-chu>Đồng bộ ngay</button>
         </div>
-        <span id="syncStatus" class="t-tiny faint"></span>
+        <span id="syncQueue" class="t-tiny faint" role="status"></span>
+      <span id="syncStatus" class="t-tiny faint"></span>
       </div>
     </details>
 
@@ -586,6 +590,7 @@
 <script src="ipa-guide.js"></script>
 <script src="icons.js"></script>
 <script src="chu-bang.js"></script>
+<script src="chu-extra.js"></script>
 <script src="chu.js"></script>
 <script src="anh.js"></script>
 <script src="kanji-data.js"></script>
@@ -605,6 +610,7 @@
   <script src="kana.js"></script>
   <script src="co-vu.js"></script>
   <script src="nhip-doc.js"></script>
+  <script src="offline-sync.js"></script>
   <script src="ngu.js"></script>
   <script src="thuat-ngu.js"></script>
   <script src="muc.js"></script>
@@ -617,12 +623,15 @@
   <script src="jlpt-theme.js"></script>
   <script src="jlpt-canh-gioi.js"></script>
   <script src="jlpt-nhac.js"></script>
-  <script src="jlpt-giao-dien.js"></script>
+  <script src="jlpt-language.js"></script>
+<script src="jlpt-giao-dien.js"></script>
 <script src="jlpt-study.js"></script>
   <script src="hang-vuot.js"></script>
 <script src="media-import.js"></script>
 <script src="voice.js"></script>
 <script src="study-listening.js"></script>
+<dialog id="chooseLanguages" aria-labelledby="languagePrompt"></dialog>
+<script src="languages.js"></script>
 <script src="mobile.js"></script>
 <script src="app.js"></script>
 <dialog id="newsDialog" class="news-dialog" aria-labelledby="newsBrand">

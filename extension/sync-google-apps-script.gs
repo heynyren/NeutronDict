@@ -30,11 +30,11 @@ function doPost(e) {
     if (!TOKEN || TOKEN === "DAT_MOT_MA_BI_MAT_O_DAY" || req.token !== TOKEN) return json_({ ok: false, error: "unauthorized" });
 
     if (req.action === "save") {
-      return json_(saveWithN2Receipt_(req.data || {}));
+      return json_(saveWithN2Receipt_(req.data || {}, req.baseRevision));
     }
     if (req.action === "load") {
       var txt = load_();
-      return json_({ ok: true, data: txt ? JSON.parse(txt) : {} });
+      return json_({ ok: true, revision: revision_(txt), data: txt ? JSON.parse(txt) : {} });
     }
     if (req.action === "translate") {
       var text = String(req.text || "");
@@ -156,7 +156,12 @@ function mergeJlptProgress_(old, incoming) {
   return merged;
 }
 
-function saveWithN2Receipt_(data) {
+// Bind a save to the exact snapshot the client merged, even across deployments.
+function revision_(text) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256, text || "", Utilities.Charset.UTF_8));
+}
+function saveWithN2Receipt_(data, baseRevision) {
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -164,6 +169,9 @@ function saveWithN2Receipt_(data) {
     var state = n2State_(props);
     // Two devices can both load before either saves. Merge their progress while holding the lock.
     var previous = load_();
+    if (baseRevision !== undefined && baseRevision !== revision_(previous)) {
+      return {ok:false, conflict:true, error:"sync conflict"};
+    }
     var old = previous ? JSON.parse(previous).jlpt : null;
     if (old) data.jlpt = mergeJlptProgress_(old, data.jlpt);
     var jlpt = data.jlpt;

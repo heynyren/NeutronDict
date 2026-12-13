@@ -192,25 +192,30 @@ internal class NeutronReaderLookup(context: Context) {
     }
     suspend fun lookup(word: String, language: String): JSONObject = withContext(Dispatchers.IO) {
         val lang = language.substringBefore('-').substringBefore('_').lowercase(Locale.ROOT)
-        engine.lookup(word.trim(), lang).json()
+        val target = NeutronInterface.mother(app)
+        when {
+            target == "vi" -> engine.lookup(word.trim(), lang).json()
+            target == lang -> ReaderMeaning(word.trim()).json()
+            else -> ReaderMeaning(translate(word.trim(), lang, target)).json()
+        }
     }
-    private suspend fun installedTranslation(word: String, lang: String): String? = withTimeoutOrNull(4000L) {
+    private suspend fun installedTranslation(word: String, lang: String, target: String): String? = withTimeoutOrNull(4000L) {
         val installed = device.downloadedLanguages() + "en"
-        if (lang !in installed || "vi" !in installed) null else device.translateSingle(lang, "vi", word)
+        if (lang !in installed || target !in installed) null else device.translateSingle(lang, target, word)
     }
-    private suspend fun translate(word: String, lang: String): String {
+    private suspend fun translate(word: String, lang: String, target: String = "vi"): String {
         val chosen = storedTranslationEngine(preferences.getString(TRANSLATION_ENGINE_PREFERENCE, null))
         if (chosen == TranslationEngine.ON_DEVICE) {
-            return installedTranslation(word, lang)?.takeIf { it.isNotBlank() }
+            return installedTranslation(word, lang, target)?.takeIf { it.isNotBlank() }
                 ?: throw IllegalStateException(app.getString(com.kienhoang.dualsubreplay.R.string.rakulang_lookup_error))
         }
         val wait = googleWaitMs(storedGoogleWait(preferences.getString(GOOGLE_WAIT_PREFERENCE, null)), app.onWifi())
         val online = withTimeoutOrNull(wait) {
-            try { google.translate(lang, "vi", word) }
+            try { google.translate(lang, target, word) }
             catch (cancel: CancellationException) { throw cancel }
             catch (_: Exception) { null }
         }
-        return online?.takeIf { it.isNotBlank() } ?: installedTranslation(word, lang)?.takeIf { it.isNotBlank() }
+        return online?.takeIf { it.isNotBlank() } ?: installedTranslation(word, lang, target)?.takeIf { it.isNotBlank() }
             ?: throw IllegalStateException(app.getString(com.kienhoang.dualsubreplay.R.string.rakulang_lookup_error))
     }
 }

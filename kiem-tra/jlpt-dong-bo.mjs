@@ -103,7 +103,7 @@ function make(kind, cloud) {
   ctx.capNhat=fn=>lock(async()=>{const nb=copy(state.notebook);const r=await fn(nb);state.notebook=nb;return r;});
   const path=kind==="extension"?"extension/background.js":"android/www/app.js";
   const src=read(path),start=src.indexOf("async function doSync(");
-  const end=src.indexOf(kind==="extension"?"// Save PDF context":"\nlet syncTimer",start);
+  const end=src.indexOf(kind==="extension"?"// Save PDF context":"\n// One shared outbox",start);
   assert.ok(start>=0 && end>start);vm.runInContext(src.slice(start,end),ctx);
   const adapter=read(kind==="extension"?"extension/notebook.js":"android/www/app.js");
   const a0=adapter.indexOf("async function ghiTienDoJlpt("),a1=adapter.indexOf("\nlet jlptSan",a0);

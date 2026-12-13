@@ -45,13 +45,13 @@ async function httpPostJson(url, bodyObj, contentType) {
   const ct = contentType || "application/json";
   const native = getNativeHttp();
   if (native && native.post) {
-    const r = await native.post({ url, headers: { "Content-Type": ct }, data: JSON.stringify(bodyObj) });
+    const r = await native.post({ url, connectTimeout:15000, readTimeout:45000, headers: { "Content-Type": ct }, data: JSON.stringify(bodyObj) });
     if (r && typeof r.status === "number" && (r.status < 200 || r.status >= 300)) throw new Error("HTTP " + r.status);
     const d = r && r.data;
     if (typeof d === "string") { try { return JSON.parse(d); } catch (e) { throw new Error(T("Máy chủ trả về dữ liệu không đọc được")); } }
     return d;
   }
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": ct }, body: JSON.stringify(bodyObj) });
+  const r = await fetch(url, { method: "POST", signal:AbortSignal.timeout?.(60000), headers: { "Content-Type": ct }, body: JSON.stringify(bodyObj) });
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
 }
@@ -514,7 +514,7 @@ async function doiChu(c) {
   const moi = window.Chu.hopLe(c);
   await Store.set("chu", moi);
   window.Chu.dat(moi);
-  await Plugins.NeutronMedia?.interfaceLanguage?.({language:moi});
+  await Plugins.NeutronMedia?.interfaceLanguage?.({language:Learner.code(moi)});
   // Chữ do JS dựng ra không nằm trong lượt quét data-chu — vẽ lại các màn.
   veNgu();
   drawNotebook();
@@ -1418,23 +1418,39 @@ async function lookupGoc(word, dict) {
 /* Đồng bộ Drive (Apps Script — cùng payload với extension)              */
 /* ==================================================================== */
 
-const syncing = {};
+
 async function layCfg() {
   const c = await Store.get("syncChung");
   const old = (await Store.get("syncCfg")) || {};
   return window.Ngu.cauHinh(c?.url || c?.unified ? c : null, old.url ? {en:old} : old);
 }
-// Cả ba ngôn ngữ dùng cùng một lượt đọc–gộp–ghi. Không bỏ qua yêu cầu nhập kho cũ.
-function syncNow(rawNgu, nhap = false) {
-  if (syncing.shared) return nhap ? syncing.shared.catch(()=>{}).then(()=>syncNow(rawNgu,true)) : syncing.shared;
-  syncing.shared = doSync(rawNgu, nhap).finally(()=>{ syncing.shared = null; });
-  return syncing.shared;
+function showPending(state){
+  $("syncQueue").textContent=state?.pending ? T("Đã lưu trên máy · Chờ đồng bộ") : "";
 }
+const outbox=window.OfflineSync.create({
+  read:()=>Store.get("syncQueue"),
+  write:async s=>{await Store.set("syncQueue",s);showPending(s);},
+  wake:()=>{},sync:doSync,configured:async()=>!!(await layCfg()).url,
+  online:()=>navigator.onLine!==false
+});
+const syncNow=outbox.run;
+function resumeSync(){
+  outbox.resume(true).then(n=>{
+    if(n!==undefined){ drawNotebook(); veChuoiNgay(); refreshNotifications(); Mobile.refresh(); }
+  }).catch(()=>{});
+}
+window.addEventListener("online",resumeSync);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumeSync();});
 async function doSync(rawNgu, nhap) {
   const ngu = window.Ngu.hopLe(rawNgu || NGU);
   const cfg = await layCfg();
   if (!cfg.url) throw new Error("Chưa cấu hình Apps Script chung.");
-  const data = await window.Ngu.goiChung(cfg, o => httpPostJson(o.url, {token:o.token, action:"load"}, "text/plain;charset=utf-8"), nhap);
+  let baseRevision;
+  const data = await window.Ngu.goiChung(cfg, async o=>{
+    const snapshot=await httpPostJson(o.url, {token:o.token, action:"load"}, "text/plain;charset=utf-8");
+    if(o.url===cfg.url)baseRevision=snapshot?.revision;
+    return snapshot;
+  }, nhap);
   let remoteNb, remoteDecks, remoteHoc, remoteNoi, remoteDo, remoteSua;
   if (data && typeof data === "object" && data.notebook !== undefined) {
     remoteNb = data.notebook || {}; remoteDecks = data.decks || {}; remoteHoc = data.hoc || null;
@@ -1484,12 +1500,13 @@ async function doSync(rawNgu, nhap) {
   const jlptGui = syncJlpt ? window.JlptTienDo.gui(mergedJlpt) : data.jlpt;
 
   const save = await httpPostJson(cfg.url, {
-    token: cfg.token || "", action: "save",
+    token: cfg.token || "", action: "save", baseRevision,
     data: { ...data, notebook: guiDi, decks: mergedDecks, hoc: mergedHoc,
             luyenNoi: mergedNoi, soDoSrs: mergedDo, phuDeSua: mergedSua, nguPhapSrs: mergedGrammar,
             ...(jlptGui !== undefined ? { jlpt: jlptGui } : {}) }
   }, "text/plain;charset=utf-8");
-  if (!save || save.ok === false) throw new Error((save && save.error) || T("Lỗi khi lưu"));
+  if(save?.conflict)throw Object.assign(Error(save.error),{conflict:true});
+  if (save?.ok!==true) throw new Error((save && save.error) || T("Lỗi khi lưu"));
   if (syncJlpt && jlptGui?.n2Goal) await Store.set("n2GoalReceipt", save.n2Receipt || null);
 
   // Đọc lại NGAY TRƯỚC KHI GHI để không xoá mất thay đổi vừa làm trong lúc chờ
@@ -1538,18 +1555,8 @@ async function doSync(rawNgu, nhap) {
   return n;
 }
 
-let syncTimer = null;
-const syncPending = new Set();
-function syncSoon(ngu) {
-  syncPending.add(window.Ngu.hopLe(ngu || NGU));
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(async () => {
-    const ds = [...syncPending]; syncPending.clear();
-    for (const n of ds) {
-      try { await syncNow(n); await refreshNotifications(); } catch (e) {}
-    }
-  }, 2500);
-}
+// One shared outbox for all languages.
+function syncSoon() { outbox.mark().catch(console.error); }
 
 /* ==================================================================== */
 /* Thông báo nhắc học                                                   */
@@ -2050,11 +2057,11 @@ function moJlpt() {
       readN2Receipt: () => Store.get("n2GoalReceipt"),
       ghi: ghiTienDoJlpt,
       onWeak: luuTheYeuJlpt,
-      taiMon: async (id) => {
+      taiMon: course => window.JlptLanguage.read(course, async id => {
         const r = await fetch("jlpt/" + id + ".json");
         if (!r.ok) throw new Error("jlpt " + id);
         return r.json();
-      },
+      }),
       nghe: (t) => speak(t, null, "ja", { rate: 0.85 }),
       T: (s) => T(s),
       icon: (ten, co) => window.Icon(ten, { size: co }),
@@ -2213,9 +2220,9 @@ async function runLookup(word, src) {
     showTranslate(w);
     return;
   }
-  trangThai($("result"), "spinner-gap", "Đang tra “" + w + "”…");
+  trangThai($("result"), "spinner-gap", T("Đang tra “") + w + "”…");
   const direction = $("dir").value;
-  const entries = await lookup(w, direction);
+  const entries = Learner.custom() ? await Learner.lookupLocal(w,direction) : await lookup(w, direction);
   if ($("q").value.trim() !== w || $("dir").value !== direction || $("lookupResults").hidden) return;
   lastEntries = entries;
   $("tabDetail").disabled = !(entries[0] && ((entries[0].pos && entries[0].pos.length) || entries[0].reading));
@@ -2322,7 +2329,7 @@ async function renderWord(entries) {
 
   if (!entries.length) {
     trangThai(box, "warning-circle", T("Không lấy được nghĩa."),
-      (lastLookupError ? T2("Chi tiết: {loi}. ", { loi: lastLookupError }) : "")
+      (lastLookupError ? T2("Chi tiết: {loi}.", { loi: lastLookupError }) : "")
       + (getNativeHttp() ? "" : T("(Đang chạy chế độ trình duyệt — bản APK gọi mạng kiểu native.)")));
     return;
   }
@@ -2374,6 +2381,7 @@ async function renderWord(entries) {
       const laMoi = await capNhat((nb) => {
         const old2 = nb[key];
         const ne2 = { word: en.word, reading: en.reading || "", means: en.means || [], dict: huong, ts: Date.now() };
+        if (en.meaningLanguage) ne2.meaningLanguage=en.meaningLanguage;
         if (en.docSuy) ne2.docSuy = 1;               // cách đọc suy ra, không phải từ điển cho
         if (en.audio) ne2.audio = en.audio;
         if (en.pos && en.pos.length) ne2.pos = en.pos;
@@ -2513,7 +2521,8 @@ async function translateText(text, dir) {
     if (ks.length > 300) { ks.sort((a, b) => cache[a].ts - cache[b].ts); for (let i = 0; i < ks.length - 300; i++) delete cache[ks[i]]; }
   };
   let from, to;
-  if (dir === "auto") {
+  if (Learner.custom()) [from,to]=Learner.direction(dir);
+  else if (dir === "auto") {
     if (looksVietnamese(t)) { from = "vi"; to = "en"; }
     else if (/^[A-Za-z][A-Za-z'’-]*$/.test(t)) { from = "en"; to = "vi"; }   // một chữ Latin trơ: đi thẳng, chung lượt gọi với đường tra từ
     else {
@@ -2569,8 +2578,8 @@ async function showTranslate(text) {
   try {
     const res = await translateText(text, $("dir").value);
     const out = res.text;
-    const sangTrung = res.target === "zh-CN";
-    const engText = res.target === "en" || sangTrung ? out : text;   // phần tiếng Anh để đọc
+    const sangTrung = Learner.custom() ? res.target===Learner.code(NGU) : res.target === "zh-CN";
+    const engText = Learner.custom() ? (sangTrung ? out : text) : (res.target === "en" || sangTrung ? out : text);   // phần tiếng Anh để đọc
     box.className = "trbox";
     box.innerHTML = "";
 
@@ -3981,13 +3990,14 @@ async function saveShared() {
   await Store.set("syncChung", {url:$("syncUrl").value.trim(),token:$("syncToken").value.trim(),unified:true});
   window.Ngu.nhanCfg(await layCfg());
   $("syncStatus").textContent = T("Đã lưu cấu hình.");
+  resumeSync();
 }
 $("saveCfg").addEventListener("click", saveShared);
 $("gopCloud").addEventListener("click", async () => {
   try {
     await saveShared();
     await syncNow(NGU,true);
-    $("gopStatus").textContent = "Đã gộp dữ liệu.";
+    $("gopStatus").textContent = T("Đã gộp dữ liệu.");
     await drawNotebook();
   } catch (err) { $("gopStatus").textContent = err.message; }
 });
@@ -4638,7 +4648,7 @@ async function boiThem(key) {
       const c = window.CauNghe.tuNguon(e.src, e.word);
       if (c) {
         let dich = "";
-        try { dich = await gtxTranslate(c.cau, e.dict === "zhvi" ? "zh-CN" : laJa ? "ja" : "en", "vi"); } catch (er) { dich = ""; }
+        try { dich = await gtxTranslate(c.cau, e.dict === "zhvi" ? "zh-CN" : laJa ? "ja" : "en", Learner.code(Learner.mother())); } catch (er) { dich = ""; }
         if (dich && dich.trim() === c.cau.trim()) dich = "";
         await capNhat((n2) => {
           const x = n2[key];
@@ -4652,7 +4662,7 @@ async function boiThem(key) {
     else if (!e.cauNghe.dich && e.cauNghe.cau) {
       // Câu đã có mà lượt dịch trước hụt: thử lại. Bài điền khuyết cần bản dịch làm lời hỏi.
       let dich = "";
-      try { dich = await gtxTranslate(e.cauNghe.cau, e.dict === "zhvi" ? "zh-CN" : laJa ? "ja" : "en", "vi"); } catch (er) { dich = ""; }
+      try { dich = await gtxTranslate(e.cauNghe.cau, e.dict === "zhvi" ? "zh-CN" : laJa ? "ja" : "en", Learner.code(Learner.mother())); } catch (er) { dich = ""; }
       if (dich && dich.trim() !== e.cauNghe.cau.trim()) {
         await capNhat((n2) => {
           const x = n2[key];
@@ -4828,7 +4838,7 @@ async function dichNguCanh(key) {
   if (h.dich) return h.dich;
   const laJa = String(it.dict || "").indexOf("ja") === 0;
   let dich = "";
-  try { dich = await gtxTranslate(h.cau, it.dict === "zhvi" ? "zh-CN" : laJa ? "ja" : "en", "vi"); } catch (e) { dich = ""; }
+  try { dich = await gtxTranslate(h.cau, it.dict === "zhvi" ? "zh-CN" : laJa ? "ja" : "en", Learner.code(Learner.mother())); } catch (e) { dich = ""; }
   if (!dich || dich.trim() === h.cau.trim()) return "";
   await capNhat((n2) => {
     const x = n2[key];
@@ -5421,7 +5431,7 @@ function veNgu() {
   $("ipaGuideBtn") && ($("ipaGuideBtn").style.display = NGU !== "en" ? "none" : "");
   const b = $("nguBtn");
   b.textContent = NGU === "zh" ? "中→V" : laNhat() ? "日→V" : "EN→V";
-  b.title = T2("Đang tra {huong} — chạm để đổi", { huong: NGU === "zh" ? T("Trung–Việt") : laNhat() ? T("Nhật–Việt") : T("Anh–Việt") });
+  b.title = T2("Đang tra {huong} — chạm để đổi", { huong: Learner.custom() ? Learner.pair() : NGU === "zh" ? T("Trung–Việt") : laNhat() ? T("Nhật–Việt") : T("Anh–Việt") });
   const sel = $("dir"), cu = sel.value;
   sel.innerHTML = "";
   HUONG_NGU[NGU].forEach(([v, t]) => {
@@ -5431,11 +5441,12 @@ function veNgu() {
   });
   if ([...sel.options].some((o) => o.value === cu)) sel.value = cu;
   sel.style.display = HUONG_NGU[NGU].length > 1 ? "" : "none";
+  Learner.directions(sel);
   Mobile.language();
 }
 
 $("nguBtn").addEventListener("click", async () => {
-  await doiNgu(window.Ngu.tiep(NGU));
+  await doiNgu(Learner.next());
   Mobile.clear();
   veNgu();
   // Đổi ngôn ngữ là đổi cả sổ tay, tiến độ lẫn cloud — nạp lại hết.
@@ -5447,7 +5458,7 @@ $("nguBtn").addEventListener("click", async () => {
   await drawNotebook();
   await veChuoiNgay();
   updateDueButton();
-  toast(T2("Đã chuyển sang {huong}", { huong: NGU === "zh" ? T("Trung–Việt") : laNhat() ? T("Nhật–Việt") : T("Anh–Việt") }));
+  toast(T2("Đã chuyển sang {huong}", { huong: Learner.custom() ? Learner.pair() : NGU === "zh" ? T("Trung–Việt") : laNhat() ? T("Nhật–Việt") : T("Anh–Việt") }));
 });
 
 /** Xoá huy hiệu của ngôn ngữ chưa hề có hoạt động nào — xem Ngu.donHuyHieuLac. */
@@ -5459,6 +5470,7 @@ async function donHuyHieu() {
 
 (async () => {
   gaiIcon();
+  await Learner.init();
   await napChu();      // sau gaiIcon: nhãn do nó dựng ra mới có mặt để dịch
   await RaKuPastel.start({
     read: async () => Plugins.NeutronMedia?.pastelTheme ? (await Plugins.NeutronMedia.pastelTheme({})).key : Store.get("pastelTheme"),
@@ -5469,6 +5481,7 @@ async function donHuyHieu() {
   });
   await napNgu();
   veNgu();
+  showPending(await Store.get("syncQueue"));
   await donHuyHieu();
   await theoDoi.nap();
   await veChuoiNgay();
@@ -5500,6 +5513,7 @@ async function donHuyHieu() {
   window.NeutronReady = true;
   openN2Reminder().catch(() => {});
   window.dispatchEvent(new Event("neutrondict-ready"));
+  Learner.ready();
 
   // Xét lại huy hiệu lúc mở app: có mốc chỉ phụ thuộc số mục trong sổ (lưu từ
   // máy tính, hoặc lưu qua menu Chia sẻ) nên không đi qua đường chấm bài.

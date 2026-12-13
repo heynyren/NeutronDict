@@ -1,4 +1,5 @@
-importScripts("chu-bang.js", "chu.js");
+importScripts("chu-bang.js", "chu-extra.js", "chu.js");
+importScripts("offline-sync.js");
 importScripts("kho-ghi.js");   // khóa ghi chung với các trang sổ tay
 importScripts("kanji-data.js");  // self.KANJI — bảng Hán tự, để tính âm Hán Việt ở nền
 importScripts("kana.js");      // self.Kana — suy furigana khi từ điển không cho
@@ -328,7 +329,7 @@ async function tronGoi(entries, word, dict) {
 }
 
 // ==== Tin nhắn ====
-let syncTimer = null;
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
   if(msg.type==="POS_IDLE") {
@@ -885,13 +886,7 @@ async function nguHienTai() {
   return self.Ngu.hopLe((settings || {}).ngu);
 }
 
-let nguHen = "";
-function scheduleSync(ngu) {
-  // Gộp các lượt lưu liên tiếp trước khi đồng bộ kho chung.
-  nguHen = (nguHen && nguHen !== ngu) ? "" : (ngu || "");
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => { (nguHen ? syncNow(nguHen) : syncTatCa()).catch(() => {}); nguHen = ""; }, 2500);
-}
+function scheduleSync() { outbox.mark().catch(console.error); }
 
 // ==== Google Dịch (endpoint công khai gtx) ====
 // dt=t (bản dịch) + dt=bd (từ điển nhiều nghĩa theo loại từ).
@@ -2187,12 +2182,13 @@ async function driveRequest(body, ngu, cfg) {
   const syncUrl = cfg.url, syncToken = cfg.token;
   if (!syncUrl) throw new Error("Chưa cấu hình Apps Script chung.");
   const r = await fetch(syncUrl, {
-    method: "POST",
+    method: "POST",signal:AbortSignal.timeout?.(60000),
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(Object.assign({ token: syncToken || "" }, body))
   });
   const data = await r.json();
-  if (!data || data.ok === false) throw new Error((data && data.error) || "Lỗi máy chủ đồng bộ");
+  if(data?.conflict)throw Object.assign(Error(data.error),{conflict:true});
+  if(data?.ok!==true)throw Error(data?.error || T("Lỗi máy chủ đồng bộ"));
   return data;
 }
 
@@ -2233,19 +2229,34 @@ function mergeByTs(a, b) {
 }
 function countActive(nb) { let n = 0; for (const k in nb) if (!nb[k].del) n++; return n; }
 
-const syncing = {};
-// Cả ba ngôn ngữ dùng cùng một lượt đọc–gộp–ghi. Không bỏ qua yêu cầu nhập kho cũ.
-function syncNow(rawNgu, nhap = false) {
-  if (syncing.shared) return nhap ? syncing.shared.catch(()=>{}).then(()=>syncNow(rawNgu,true)) : syncing.shared;
-  syncing.shared = doSync(rawNgu, nhap).finally(()=>{ syncing.shared = null; });
-  return syncing.shared;
-}
+const retryAlarm="rakulang-sync";
+const outbox=self.OfflineSync.create({
+  read:async()=>(await chrome.storage.local.get("syncQueue")).syncQueue,
+  write:s=>chrome.storage.local.set({syncQueue:s}),
+  wake:next=>next ? chrome.alarms.create(retryAlarm,{when:Math.max(next,Date.now()+30000)}) : chrome.alarms.clear(retryAlarm),
+  sync:doSync,configured:async()=>!!(await cauHinhSync()).url,
+  online:()=>navigator.onLine!==false
+});
+const syncNow=outbox.run;
+function resumeSync(){outbox.resume(true).catch(()=>{});}
+chrome.alarms.onAlarm.addListener(a=>{if(a.name===retryAlarm)resumeSync();});
+chrome.runtime.onStartup.addListener(resumeSync);
+chrome.runtime.onInstalled.addListener(resumeSync);
+self.addEventListener("online",resumeSync);
+chrome.storage.onChanged.addListener((ch,area)=>{
+  if(area==="local" && (ch.syncUrlChung || ch.syncTokenChung))resumeSync();
+});
 function syncTatCa() { return syncNow("ja"); }
 function gopCloudCu() { return syncNow("ja",true); }
 async function doSync(rawNgu, nhap) {
   const ngu = self.Ngu.hopLe(rawNgu);
   const cfg = await cauHinhSync();
-  const data = await self.Ngu.goiChung(cfg, o => driveRequest({action:"load"}, ngu, o), nhap);
+  let baseRevision;
+  const data = await self.Ngu.goiChung(cfg, async o=>{
+    const snapshot=await driveRequest({action:"load"}, ngu, o);
+    if(o.url===cfg.url)baseRevision=snapshot?.revision;
+    return snapshot;
+  }, nhap);
   let remoteNb, remoteDecks, remoteHoc;
   let remoteNoi, remoteDo, remoteSua;
   if (data && typeof data === "object" && data.notebook !== undefined) {
@@ -2307,7 +2318,7 @@ async function doSync(rawNgu, nhap) {
 
   const guiDi = boAnh(mergedNgu);
   const saved = await driveRequest({
-    action: "save",
+    action: "save", baseRevision,
     data: { ...data, notebook: guiDi, decks: mergedDecks, hoc: mergedHoc,
             luyenNoi: mergedNoi, soDoSrs: mergedDo, phuDeSua: mergedSua, nguPhapSrs: mergedGrammar,
             ...(jlptGui !== undefined ? { jlpt: jlptGui } : {}) }

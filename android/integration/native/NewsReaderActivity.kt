@@ -49,6 +49,7 @@ class NewsReaderActivity : ComponentActivity() {
     private var pageTitle by mutableStateOf("")
     private var currentUrl = ""
     private var language = "ja"
+    private val targetLanguage by lazy { NeutronInterface.mother(this) }
     private var lookupJob: Job? = null
     private val meaningLookup by lazy { NeutronReaderLookup.get(this) }
     private var voice: TextToSpeech? = null
@@ -234,12 +235,12 @@ class NewsReaderActivity : ComponentActivity() {
             val token = parts.singleOrNull()?.takeIf { it.text == word }
                 ?: AnalyzedToken(word, 0, word.length, PartOfSpeech.OTHER, result?.optString("reading")?.ifBlank { null })
             val selected = remember(state, token, parts) {
-                LearningWordSelection(token, lang, "vi", null,
+                LearningWordSelection(token, lang, targetLanguage, null,
                     SubtitleSegment(0, 0, 0, sentence), false, parts)
             }
             val saveSelection: suspend (String) -> Unit = { meaning ->
                 val found = readerSelectionResult(state, checkNotNull(pending))
-                val item = JSONObject(state.toString()).put("meaning", meaning).put("meaningLanguage", "vi")
+                val item = JSONObject(state.toString()).put("meaning", meaning).put("meaningLanguage", targetLanguage)
                     .put("reading", found.optString("reading").ifBlank { selected.token.reading.orEmpty() }).put("kind", "article")
                 neutronRequest(JSONObject().put("op", "save").put("item", item))
                 if (selection === state) {

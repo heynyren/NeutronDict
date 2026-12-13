@@ -1,5 +1,5 @@
 /**
- * Ngôn ngữ giao diện: tiếng Việt, tiếng Anh, tiếng Nhật.
+ * Ngôn ngữ giao diện: tiếng Việt, tiếng Anh, tiếng Nhật, tiếng Trung giản thể và tiếng Hàn.
  *
  * Bảng tra lấy CHÍNH CHUỖI TIẾNG VIỆT làm khoá, chứ không đặt tên khoá kiểu
  * "nb.title". Hai lý do:
@@ -20,8 +20,8 @@
 (function (goc) {
   "use strict";
 
-  const DS = ["vi", "en", "ja"];
-  const TEN = { vi: "Tiếng Việt", en: "English", ja: "日本語" };
+  const DS = ["vi", "en", "ja", "zh", "ko"];
+  const TEN = { vi: "Tiếng Việt", en: "English", ja: "日本語", zh: "简体中文", ko: "한국어" };
 
   /*
    * Bảng dịch nằm ở tệp riêng để tệp này chỉ còn phần máy móc.
@@ -36,7 +36,7 @@
   const normalizedTables = new WeakMap();
   const extraText = new WeakMap();
 
-  function hopLe(x) { return DS.indexOf(x) >= 0 ? x : "vi"; }
+  function hopLe(x) { const id = x === "zh-CN" ? "zh" : x; return DS.includes(id) ? id : "vi"; }
 
   /** Dịch một chuỗi. Không có bản dịch thì trả về nguyên bản tiếng Việt. */
   function T(vi) {
@@ -109,6 +109,10 @@
         const before=n.nodeValue.match(/^\s*/)[0],after=n.nodeValue.match(/\s*$/)[0];
         n.nodeValue=before+T(extraText.get(n))+after;
       });
+    });
+    if(typeof document!=="undefined" && (r!==document || document.getElementById("viewLookup") || location.protocol==="chrome-extension:")) r.querySelectorAll("[aria-label]").forEach(el => {
+      const key=el.dataset.chuAria || el.getAttribute("aria-label");
+      if(key && bang().en[key]) { el.dataset.chuAria=key; el.setAttribute("aria-label",T(key)); }
     });
     r.querySelectorAll("[data-chu-ph]").forEach(function (el) {
       if (el.dataset.chuPhGoc === undefined) el.dataset.chuPhGoc = el.placeholder || "";

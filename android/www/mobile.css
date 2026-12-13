@@ -88,3 +88,22 @@ body>nav button.active .i {animation:tap-in .27s ease-out}
   body>nav button.active .i,.just-saved .word-photo svg { animation:none }
   .word-post button,body>header button {transition:none}
 }
+
+#chooseLanguages {width:min(100vw,510px);height:100dvh;max-width:100%;max-height:100dvh;box-sizing:border-box;background:var(--surface);color:var(--ink);padding:0;border:0;margin:auto}
+#chooseLanguages::backdrop {background:#07162677}
+.profile-inner {min-height:100%;padding:calc(20px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.profile-top,.profile-choice,.profile-footer,#editLanguages {display:flex;align-items:center;gap:12px}
+.profile-top strong {font-size:21px;letter-spacing:-.8px;margin-right:auto}
+.profile-top span {font-size:14px;font-weight:600;color:var(--quiet)}
+.profile-inner h1 {font-size:clamp(26px,7.6vw,35px);font-weight:750;line-height:1.14;letter-spacing:-.04em;margin:clamp(24px,5vh,52px) 0 12px;text-wrap:balance}
+.profile-inner p {margin:0 0 22px;color:var(--quiet);font-size:16px;line-height:1.48}
+.profile-list {display:grid;gap:9px;margin-bottom:24px}
+.profile-choice {background:none;border:1px solid var(--hair);border-radius:18px;min-height:60px;font-size:17px;color:inherit;font-weight:650;text-align:left;padding:9px 16px}
+.profile-choice[aria-pressed=true] {border:2px solid var(--ink);padding:8px 15px;background:var(--accent-soft)}
+.profile-lang {display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--surface-2);font-size:13px;color:var(--quiet)}
+.profile-check {margin-left:auto;border:1px solid var(--hair);border-radius:50%;width:23px;height:23px;font-size:15px;display:grid;place-items:center}
+.profile-choice[aria-pressed=true] .profile-check,#profileNext {background:var(--ink);color:var(--surface)}
+.profile-footer {margin-top:auto}
+.profile-footer button {min-height:52px;font-size:16px}
+#editLanguages {width:100%;justify-content:space-between;border:1px solid var(--hair);border-radius:15px;padding:15px 13px;color:var(--ink);font-weight:650;font-size:15px;background:var(--surface-2);margin-bottom:14px}
+#profilePair {font-size:13px;color:var(--quiet)}

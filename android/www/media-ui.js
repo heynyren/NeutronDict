@@ -8,6 +8,7 @@
 
   async function importItem(raw) {
     const item = window.NeutronMediaImport.normalize(raw);
+    const target=Learner.mother();
     let status;
     await capNhat(nb => {
       const key = item.dict + ":" + item.word;
@@ -16,8 +17,10 @@
     });
     if (status === "deleted") throw new Error(T("Từ này đã được xóa. Khôi phục trong sổ tay trước khi lưu lại."));
     // Optional enrichment happens only after the source is safely persisted.
-    if (!item.meaning || !item.meaningLanguage.startsWith("vi")) {
-      lookup(item.word,item.dict).then(entries => capNhat(nb => {
+    if (!item.meaning || !item.meaningLanguage.startsWith(target)) {
+      const found=target==="vi"?lookup(item.word,item.dict):
+        dichTu(item.word,Learner.code(item.language),Learner.code(target)).then(g=>g?.main?[{means:[g.main]}]:[]);
+      found.then(entries => capNhat(nb => {
         const key = item.dict + ":" + item.word, current = nb[key], en = entries[0];
         if (!current || current.del || current.mEdit || current.means?.length || !en) return;
         nb[key] = {...current,means:en.means || [],reading:current.reading || en.reading || "",ts:Date.now()};
@@ -26,7 +29,7 @@
     // A full sentence can span several display rows; translate that exact sentence,
     // never attach a single row's translation to the full listening example.
     if (item.src.cau && !item.src.cauDich) {
-      gtxTranslate(item.src.cau,item.language,"vi").then(translation => {
+      gtxTranslate(item.src.cau,Learner.code(item.language),Learner.code(target)).then(translation => {
         if (!translation) return;
         return capNhat(nb => {
           const key=item.dict+":"+item.word, current=nb[key];
@@ -68,7 +71,7 @@
   const fastReader=window.NeutronReaderLookup.create({
     getNotebook:getNB,
     translate:async(word,lang)=>{
-      const g=await dichTu(word,lang,"vi");
+      const g=await dichTu(word,Learner.code(lang),Learner.code(Learner.mother()));
       const meaning=meansFromSenses(g.main,g.senses).map(meanToStr).join("\n");
       const reading=lang==="zh" ? gtxRomaji(g.data,3) : lang==="ja" ? (window.Kana.docSan(word) ||
         (g.data ? window.Kana.tuRomajiCum(gtxRomaji(g.data,3)) : "")) : "";
@@ -87,7 +90,7 @@
           if(!["ja","en"].includes(lang) || !window.ThuatNgu.tra(raw.word,lang))throw e;
           result={meaning:"",reading:"",source:"local"};
         }
-        if(result.source!=="notebook" && ["ja","en"].includes(lang)) {
+        if(Learner.mother()==="vi" && result.source!=="notebook" && ["ja","en"].includes(lang)) {
           const first=window.ThuatNgu.tron([{word:raw.word,reading:result.reading,docSuy:result.docSuy,
             means:result.meaning ? result.meaning.split("\n") : []}],raw.word,lang)[0];
           result={...result,reading:first.reading || "",meaning:first.means.map(meanToStr).join("\n")};

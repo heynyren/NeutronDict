@@ -66,7 +66,7 @@ public class MediaPlugin extends Plugin {
     }
     @PluginMethod public void interfaceLanguage(PluginCall call) {
         String language=call.getString("language");
-        if(language!=null && !java.util.Arrays.asList("vi","en","ja").contains(language)){
+        if(language!=null && !java.util.Arrays.asList("vi","en","ja","ko","zh-CN").contains(language)){
             call.reject("Unsupported UI language"); return;
         }
         getActivity().runOnUiThread(() -> {

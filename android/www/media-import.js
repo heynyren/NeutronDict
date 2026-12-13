@@ -2,6 +2,7 @@
 (function (root) {
   "use strict";
   const text = (v, n) => typeof v === "string" ? v.trim().slice(0,n) : "";
+  function mother() { return root.Learner?.mother() || "vi"; }
   function normalize(raw) {
     if (!raw || typeof raw !== "object") throw new Error("Dữ liệu từ không hợp lệ.");
     const language = text(raw.language || raw.wordLanguage, 20).toLowerCase().split(/[-_]/)[0];
@@ -17,7 +18,7 @@
     if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) url = "https://www.youtube.com/watch?v=" + videoId + "&t=" + Math.floor(startMs / 1000);
     try { if (url && new URL(url).protocol !== "https:") url = ""; } catch (_) { url = ""; }
     const src = {url, title:text(raw.title,500) || (videoId ? "YouTube" : "Bài báo"), sel:word,
-      cau:sentence, cauDich:!translated && (raw.meaningLanguage || "vi").startsWith("vi") ? text(raw.translatedSentence,4000) : "",
+      cau:sentence, cauDich:!translated && (raw.meaningLanguage || "vi").startsWith(mother()) ? text(raw.translatedSentence,4000) : "",
       media:videoId ? "youtube" : "article", language,
       prefix:typeof raw.prefix==="string"?raw.prefix.slice(-80):"", suffix:text(raw.suffix,80)};
     if (videoId && !translated) src.yt = {v:videoId,t:startMs / 1000,dur:(endMs-startMs)/1000,
@@ -31,7 +32,10 @@
     if (item.id && old?.mediaImports?.includes(item.id)) return {item:old,status:"duplicate"};
     const next = old ? {...old} : {word:item.word,dict:item.dict,reading:item.reading,means:[]};
     if (!next.reading && item.reading) next.reading = item.reading;
-    if (!next.means?.length && item.meaning && item.meaningLanguage.startsWith("vi")) next.means = [item.meaning];
+    if (!next.means?.length && item.meaning && item.meaningLanguage.startsWith(mother())) {
+      next.means = [item.meaning];
+      if (mother() !== "vi") next.meaningLanguage = mother();
+    }
     if ((!next.src || !next.src.url) && item.src.url) next.src = item.src;
     if (!next.cauNghe && item.src.cau && item.src.cau.includes(item.word))
       next.cauNghe = {cau:item.src.cau,dich:item.src.cauDich,ts:now,nguon:"media"};

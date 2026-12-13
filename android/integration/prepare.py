@@ -478,7 +478,12 @@ RAKU_STRINGS.update({
     "rakulang_article_share":{"vi":"Chia sẻ bài viết","en":"Share article","ja":"記事を共有"},
     "rakulang_original":{"vi":"Bản gốc","en":"Original","ja":"元の記事"}
 })
-for suffix, language in (("", "en"), ("-vi", "vi"), ("-ja", "ja")):
+RAKU_STRINGS["rakulang_explain"]={"en":"Explain what I am reading","vi":"Giải thích nội dung đang đọc","ja":"読んでいる内容を説明して"}
+for tag, values in json.loads((HERE / "locales.json").read_text()).items():
+    assert values.keys() == RAKU_STRINGS.keys(), "Incomplete native locale: " + tag
+    for key,value in values.items():
+        RAKU_STRINGS[key][tag] = value
+for suffix, language in (("", "en"), ("-vi", "vi"), ("-ja", "ja"), ("-ko", "ko"), ("-zh-rCN", "zh")):
     resources = ET.Element("resources")
     for key, translations in RAKU_STRINGS.items():
         item = ET.SubElement(resources, "string", {"name":key, "formatted":"false"})

@@ -181,14 +181,15 @@
     <summary data-chu><span id="icSync"></span> Đồng bộ Google Drive <span class="caret" id="cr2"></span></summary>
     <div class="boxbody">
         <div id="syncNhan" class="t-tiny faint"></div>
-        <input id="syncUrl" type="url" placeholder="URL Apps Script chung (…/exec)" autocomplete="off">
-        <input id="syncToken" type="password" placeholder="Mã bí mật dùng chung" autocomplete="off">
-        <button id="gopCloud" class="btn sm" type="button" hidden>Gộp dữ liệu từ kho cũ vào kho chung</button>
+        <input id="syncUrl" data-chu-ph type="url" placeholder="URL Apps Script chung (…/exec)" autocomplete="off">
+        <input id="syncToken" data-chu-ph type="password" placeholder="Mã bí mật dùng chung" autocomplete="off">
+        <button id="gopCloud" class="btn sm" type="button" hidden data-chu>Gộp dữ liệu từ kho cũ vào kho chung</button>
         <span id="gopStatus" class="t-tiny faint"></span>
         <div class="rowx" style="gap:8px">
         <button id="saveCfg" class="btn sm grow" type="button" data-chu>Lưu cấu hình</button>
         <button id="syncNow" class="btn sm primary grow" type="button" data-chu>Đồng bộ ngay</button>
       </div>
+      <span id="syncQueue" class="t-tiny faint" role="status"></span>
       <span id="syncStatus" class="t-tiny faint"></span>
     </div>
   </details>
@@ -207,7 +208,9 @@
         <option value="vi">Tiếng Việt</option>
         <option value="en">English</option>
         <option value="ja">日本語</option>
-      </select>
+        <option value="zh">简体中文</option>
+          <option value="ko">한국어</option>
+        </select>
       <span class="t-tiny faint" style="display:block;margin:4px 0 10px" data-chu>Chỉ đổi chữ trên màn hình. Chọn ngôn ngữ học ở phía trên.</span>
 
       <label class="check">
@@ -599,6 +602,7 @@
 <div id="toast" class="toast"></div>
 
 <script src="chu-bang.js"></script>
+<script src="chu-extra.js"></script>
 <script src="chu.js"></script>
 <script src="anh.js"></script>
 <script src="ipa-guide.js"></script>
@@ -631,6 +635,7 @@
 <script src="jlpt-theme.js"></script>
 <script src="jlpt-canh-gioi.js"></script>
 <script src="jlpt-nhac.js"></script>
+<script src="jlpt-language.js"></script>
 <script src="jlpt-giao-dien.js"></script>
 <script src="jlpt-study.js"></script>
 <script src="kho-ghi.js"></script>

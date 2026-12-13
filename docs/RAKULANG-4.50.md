@@ -1,4 +1,10 @@
-# RaKuLanG 4.50.2
+# RaKuLanG 4.51.0
+
+## Thiết lập và học ngoại tuyến
+
+APK mới hỏi tiếng mẹ đẻ và tiếng đang học khi mở lần đầu. Nếu đang dùng bản cũ, mở Cài đặt để đổi lựa chọn. Xem [ngôn ngữ, lưu ngoại tuyến và cách cập nhật Apps Script tại URL cũ](LOCALIZATION.md) trước khi dùng nhiều thiết bị.
+
+<img src="4.50/profile.png" width="280" alt="Chọn tiếng mẹ đẻ"> <img src="4.50/n5-en.png" width="280" alt="Bài luyện Kanji N5 bằng tiếng Anh">
 
 ## Trang chủ trên Android
 

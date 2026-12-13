@@ -187,6 +187,7 @@
     veNutNhac();
     // Chỉ gộp dữ liệu khi đang làm bài/đọc thoại; giữ nguyên câu và popup đang xem.
     if (luuDang || chay || root.querySelector(".jl-thoai, .jl-lop")) return;
+    if (monId && mon && mon.uiLanguage !== goc.Chu?.dang()) return moMon(monId);
     if (monId && mon) { veBanDo(false); capNhatNhac(); } else veChonMan();
   }
 
@@ -292,6 +293,7 @@
     root.appendChild(el("div", "jl-tai", T("Đang mở màn…")));
     try {
       mon = await A.taiMon(id);
+      mon.uiLanguage = goc.Chu?.dang();
     } catch (e) {
       lamTrang();
       const l = el("div", "jl-tai", T("Không nạp được dữ liệu màn này."));
@@ -1061,7 +1063,8 @@
     o.appendChild(el("div", "jl-chay-tieu", chay.laLai ? T("Ôn lại câu sai") : (Math.min(chay.iQ + 1, n)) + " / " + n));
 
     const de = el("div", "jl-de");
-    de.appendChild(el("div", "jl-lenh", T(q.de.lenh)));
+    de.appendChild(el("div", "jl-lenh", T(goc.Chu?.dang() && goc.Chu.dang() !== "vi" ?
+      ({"Âm Hán Việt của chữ này":"Chọn nghĩa đúng của chữ Hán","Chọn chữ Hán có âm Hán Việt này":"Chọn chữ Hán có nghĩa này"}[q.de.lenh] || q.de.lenh) : q.de.lenh)));
     if (q.kieu === "nghe") {
       de.appendChild(nut("jl-loa to", icon("speaker-high", 40), () => A.nghe(q.de.nghe)));
     } else if (q.de.truoc != null) {
@@ -1171,7 +1174,7 @@
     const d = q.dapAn;
     parent.appendChild(el("div", "jl-fb-dap", T("Đáp án") + ": " + q.chon[q.dung]));
     if (d.c) {
-      parent.appendChild(el("div", "jl-doc", [d.c, d.hv && T("Hán Việt") + ": " + d.hv,
+      parent.appendChild(el("div", "jl-doc", [d.c, d.hv && T(goc.Chu?.dang() && goc.Chu.dang() !== "vi" ? "Nghĩa" : "Hán Việt") + ": " + d.hv,
         d.on && "On: " + d.on, d.kun && "Kun: " + d.kun].filter(Boolean).join(" · ")));
     } else {
       const term = d.p || d.w;

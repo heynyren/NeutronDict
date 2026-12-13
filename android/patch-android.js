@@ -133,6 +133,8 @@ console.log("\nXong. Tiếp theo: npx @capacitor/assets generate --android   (đ
 const shellLabels = {
   "": ["Tra bằng RaKuLanG", "Lưu vào RaKuLanG"],
   "-en": ["Look up with RaKuLanG", "Save to RaKuLanG"],
+  "-ko": ["RaKuLanG에서 검색", "RaKuLanG에 저장"],
+  "-zh-rCN": ["在 RaKuLanG 中查词", "保存到 RaKuLanG"],
   "-ja": ["RaKuLanGで検索", "RaKuLanGに保存"]
 };
 for(const [suffix,labels] of Object.entries(shellLabels)){

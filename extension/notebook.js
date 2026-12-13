@@ -4166,7 +4166,17 @@ async function clearAll() {
 
 function setStatus(t) { $("syncStatus").textContent = t; }
 
+function showPending(s) {
+  $("syncQueue").textContent=s?.pending?T("Đã lưu trên máy · Chờ đồng bộ"):"";
+}
+chrome.storage.onChanged.addListener((ch,area)=>{
+  if(area==="local" && ch.syncQueue)showPending(ch.syncQueue.newValue);
+});
+window.addEventListener("online",async()=>{
+  if((await chrome.storage.local.get("syncQueue")).syncQueue?.pending && (await window.Ngu.docCfg()).url)syncNow();
+});
 async function loadConfig() {
+  showPending((await chrome.storage.local.get("syncQueue")).syncQueue);
   const cfg = await window.Ngu.docCfg();
   $("syncUrl").value = cfg.url;
   $("syncToken").value = cfg.token;
@@ -4176,7 +4186,7 @@ async function loadConfig() {
 async function saveConfig() {
   const syncUrlChung = $("syncUrl").value.trim();
   await chrome.storage.local.set({syncUnified:true, syncUrlChung, syncTokenChung:$("syncToken").value.trim()});
-  setStatus(syncUrlChung ? "Đã lưu kho chung." : "Đã ngắt đồng bộ.");
+  setStatus(T(syncUrlChung ? "Đã lưu kho chung." : "Đã ngắt đồng bộ."));
   await loadConfig();
 }
 
@@ -4605,11 +4615,11 @@ function moJlpt() {
       readN2Receipt: async () => (await chrome.storage.local.get("n2GoalReceipt")).n2GoalReceipt,
       ghi: ghiTienDoJlpt,
       onWeak: luuTheYeuJlpt,
-      taiMon: async (id) => {
+      taiMon: course => window.JlptLanguage.read(course, async id => {
         const r = await fetch(chrome.runtime.getURL("jlpt/" + id + ".json"));
         if (!r.ok) throw new Error("jlpt " + id);
         return r.json();
-      },
+      }),
       nghe: (t) => ttsSpeak(t, "ja", { rate: 0.85 }),
       T: (s) => T(s),
       icon: (ten, co) => window.Icon(ten, { size: co }),

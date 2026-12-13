@@ -172,7 +172,7 @@ window.Mobile = (() => {
         const added=await capNhat(nb=>{
           const old=nb[key];
           if(old && !old.del) return false;
-          const entry={word,reading,dict,means:[meaning],ts:Date.now(),
+          const entry={word,reading,dict,means:[meaning],meaningLanguage:Chu.dang(),ts:Date.now(),
             cauNghe:{cau:example,dich:translation,ts:Date.now()}};
           window.Muc.nhatLaiBanSua(entry,old);
           nb[key]=entry;
@@ -241,7 +241,7 @@ window.Mobile = (() => {
       const dict=window.Ngu.nganChinh(NGU);
       lessons[NGU].forEach(([word,reading,meaning,example,translation],picture)=>{
         const key=dict+":"+word;
-        nodes.append(post({key,dict,word,reading,meaning,example,translation,picture},!!nb[key]&&!nb[key].del));
+        nodes.append(post({key,dict,word,reading,meaning:T(meaning),example,translation:T(translation),picture},!!nb[key]&&!nb[key].del));
       });
     }
     feed.replaceChildren(nodes);
