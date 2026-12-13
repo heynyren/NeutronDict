@@ -15,6 +15,12 @@ Bản sao mã nguồn không chứa tiến độ. Trình duyệt lưu dữ liệ
 - Nếu có hai kho cũ khác nhau, đồng bộ tự động tạm dừng. Trong cài đặt, nhập URL và mã của kho đích rồi bấm **Gộp dữ liệu từ kho cũ vào kho chung**. Chờ báo thành công, sau đó cấu hình cùng kho đích trên các thiết bị còn lại. Nguồn cũ khác đích chỉ được đọc. Hãy giữ bản sao các tệp Drive cũ cho đến khi kiểm tra xong.
 - Với máy có cấu hình riêng cũ, ứng dụng lưu một bản dữ liệu học trước lần ghi chung đầu tiên tại khóa `beforeUnified449` trong bộ nhớ cục bộ. Bản này không chứa tệp ảnh đính kèm. Không gỡ ứng dụng để cài lại nếu Android báo khác chữ ký APK debug.
 
+## Nếu dùng MCP để sửa sổ tay
+
+Hãy cập nhật cả tệp [mcp/neutrondict-mcp.mjs](../mcp/neutrondict-mcp.mjs) trong kho Git và khởi động lại máy chủ MCP trước khi ghi. Tập lệnh Mac chỉ cập nhật extension. MCP cũ có thể ghi thiếu các phần khác của kho chung. Đọc và tra cứu không ghi dữ liệu.
+
+Từ bản này, **Sao lưu .json** trên extension giữ cả tiến độ JLPT. Khi nạp lại, các chặng đã hoàn thành được gộp với tiến độ hiện có. Để hạn chế xung đột khi nhiều thiết bị cùng ghi, chờ đồng bộ xong rồi mới sửa sổ ở máy khác.
+
 ## Học và xem video
 
 Nút ngôn ngữ chuyển giữa Anh, Nhật và Trung. Tiếng Trung dùng chữ giản thể, có phiên âm khi dịch vụ trả về. Tranh mới dùng trên các màn chọn cấp, bản đồ và bài học JLPT. N1 vẫn là phần giới thiệu.

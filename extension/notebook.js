@@ -191,7 +191,7 @@ function dirLabel(d) {
   if (d === "envi") return T("Anh→Việt");
   // Mục cũ không ghi hướng thì đoán theo ngăn đang mở — đằng nào danh sách cũng
   // đã lọc theo đúng một ngôn ngữ rồi.
-  return NGU === "ja" ? T("Nhật→Việt") : T("Anh→Việt");
+  return NGU === "zh" ? T("Trung→Việt") : NGU === "ja" ? T("Nhật→Việt") : T("Anh→Việt");
 }
 
 /* ==================================================================== */
@@ -4093,9 +4093,10 @@ async function napChiaSeFile(file) {
 
 async function backupJson() {
   const s = await getStore();
-  const { hoc, nguPhapSrs } = await chrome.storage.local.get(["hoc", "nguPhapSrs"]);
+  const { hoc, nguPhapSrs, jlpt } = await chrome.storage.local.get(["hoc", "nguPhapSrs", "jlpt"]);
   download("neutrondict-sotay-backup.json",
-    JSON.stringify({ notebook: s.nb, decks: s.decks, hoc: hoc || null, nguPhapSrs: nguPhapSrs || {} }),
+    JSON.stringify({ notebook: s.nb, decks: s.decks, hoc: hoc || null, nguPhapSrs: nguPhapSrs || {},
+      jlpt: jlpt ? window.JlptTienDo.gui(jlpt) : undefined }),
     "application/json;charset=utf-8");
 }
 /**
@@ -4119,6 +4120,10 @@ async function restoreJson(file) {
       const cu = (await chrome.storage.local.get("nguPhapSrs")).nguPhapSrs || {};
       await chrome.storage.local.set({ nguPhapSrs: window.Muc.tron(cu, imp.nguPhapSrs) });
     });
+    if (imp?.jlpt) await suaSoTay(async () => {
+      const { jlpt } = await chrome.storage.local.get("jlpt");
+      await chrome.storage.local.set({jlpt:window.JlptTienDo.tron(jlpt,imp.jlpt)});
+    });
     if (imp && imp.hoc) {
       // Trộn TỪNG NGÔN NGỮ một. TienDo.tron() chỉ hiểu một bản tiến độ phẳng;
       // ném cả cục {ja, en} vào là nó trả về bản trắng, vừa mất tiến độ đang có
@@ -4126,11 +4131,7 @@ async function restoreJson(file) {
       // cũ (một bản phẳng, hồi còn là app tiếng Anh) và xếp đúng ngăn.
       const cur = window.Ngu.tachHoc((await chrome.storage.local.get("hoc")).hoc);
       const vao = window.Ngu.tachHoc(imp.hoc);
-      const gop = {
-        ja: window.TienDo.tron(cur.ja, vao.ja),
-        en: window.TienDo.tron(cur.en, vao.en),
-        zh: window.TienDo.tron(cur.zh, vao.zh)
-      };
+      const gop = window.Ngu.hopHoc(cur,vao);
       await chrome.storage.local.set({ hoc: gop });
       nguDaNap = NGU;
       theoDoi.dat(gop[NGU]);

@@ -16,3 +16,6 @@ Thumbs.db
 # nap extension co file nay ("The filename is illegal"). update.bat co buoc don.
 Thumbs.db
 desktop.ini
+
+# Bản sao sổ tay và tiến độ cá nhân do MCP tạo
+*.bak-*.json

@@ -166,4 +166,26 @@ for(const kind of ["extension","android"]) {
   old.state.jlpt=copy(a);await old.sync("ja");
   check(kind+": Apps Script cũ không có jlpt vẫn nâng gói và giữ dữ liệu",()=>assert.ok(TD.daXong(empty.value.jlpt,"n3","a")));
 }
+
+
+// File JSON cũ vẫn đọc được. Khôi phục bản mới phải giữ cả chặng vừa học trên máy.
+{
+  const {state,ctx}=make("extension",{value:{}});
+  const src=read("extension/notebook.js");
+  let json;
+  Object.assign(ctx,{
+    getStore:async()=>({nb:state.notebook,decks:state.decks}),
+    download:(_,txt)=>{json=txt;},capNhat:fn=>fn(state.notebook,state.decks),
+    load:async()=>{},toast:()=>{},setStatus:()=>{},nguDaNap:"",syncSoon:()=>{}
+  });
+  vm.runInContext(src.slice(src.indexOf("async function backupJson("),src.indexOf("async function clearAll(")),ctx);
+  state.jlpt=copy(a);
+  await ctx.backupJson();
+  state.jlpt=copy(c);state.jlpt.nhac=false;
+  await ctx.restoreJson({text:async()=>json});
+  check("Sao lưu JSON và nạp lại giữ chặng cũ, chặng mới và thiết lập máy",()=>{
+    assert.ok(TD.daXong(state.jlpt,"n3","a")&&TD.daXong(state.jlpt,"n2","c"));
+    assert.equal(state.jlpt.nhac,false);
+  });
+}
 console.log("JLPT sync: "+checks+" kiểm tra đạt.");

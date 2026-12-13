@@ -2355,7 +2355,7 @@ async function doSync(rawNgu, nhap) {
        (syncJlpt && JSON.stringify(self.JlptTienDo.gui(finalJlpt)) !== JSON.stringify(jlptGui))) {
     scheduleSync(ngu);
   }
-  return countActive(self.Ngu.locSo(finalNb, ngu));
+  return countActive(nhap ? finalNb : self.Ngu.locSo(finalNb, ngu));
 }
 
 // Save PDF context atomically before dictionary lookup, furigana or translation.

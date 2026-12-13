@@ -8,6 +8,9 @@ on:
     branches: [ main, codex/rakulang-three-languages, codex/kaiwa-caption-sync, codex/jlpt-n4-n5 ]
     paths:
       - 'android/**'
+      - 'extension/**'
+      - 'mcp/neutrondict-mcp.mjs'
+      - 'cong-cu/Cap-nhat-RaKuLanG.command'
       - '.github/workflows/build-android.yml'
   workflow_dispatch:
 
@@ -110,6 +113,8 @@ jobs:
           for key in ("app_name", "title_activity_main"):
               assert values.get(key) == "RaKuLanG", (key, values.get(key))
           PY
+      - uses: gradle/actions/setup-gradle@v4
+
       - name: Build debug APK
         run: |
           cd android
@@ -129,8 +134,8 @@ jobs:
           name="RaKuLanG-$version"
           out="$RUNNER_TEMP/$name"
           mkdir -p "$out"
-          git archive HEAD extension | tar -x -C "$out"
-          cp cong-cu/Cap-nhat-RaKuLanG.command docs/RAKULANG-4.49.md "$out/"
+          git archive HEAD extension mcp docs/RAKULANG-4.49.md | tar -x -C "$out"
+          cp cong-cu/Cap-nhat-RaKuLanG.command "$out/"
           cp android/RaKuLanG-debug.apk "$out/$name.apk"
           unzip -p "$out/$name.apk" assets/public/jlpt/hanh-trinh.webp | cmp - "$out/extension/jlpt/hanh-trinh.webp"
           test -x "$out/Cap-nhat-RaKuLanG.command"

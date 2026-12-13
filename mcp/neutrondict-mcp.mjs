@@ -31,6 +31,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -55,41 +56,53 @@ if (!SYNC_URL && !FILE) {
     "  hoặc ND_FILE=<đường dẫn tệp sổ tay đã Xuất>.\n");
 }
 
-async function docSo() {
+function goiSo(data) {
+  const object = o => o && typeof o === "object" && !Array.isArray(o);
+  if (!object(data)) throw new Error("Gói dữ liệu không hợp lệ.");
+  const goi = Object.hasOwn(data,"notebook") ? data : {notebook:data};
+  if (!object(goi.notebook)) throw new Error("Sổ tay không hợp lệ.");
+  return goi;
+}
+
+async function docGoi() {
+  if (SYNC_URL && FILE) throw new Error("Chọn một nguồn, ND_SYNC_URL hoặc ND_FILE.");
   if (SYNC_URL) {
     const r = await fetch(SYNC_URL, {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ token: SYNC_TOKEN, action: "load" })
     });
     const d = await r.json();
-    if (!d || d.ok === false) throw new Error((d && d.error) || "máy chủ từ chối");
-    const data = d.data || {};
-    return data.notebook || data;      // nới cả hai kiểu bọc
+    if (!r.ok || !d || d.ok === false) throw new Error(d?.error || "Máy chủ từ chối");
+    return goiSo(d.data);
   }
-  if (!fs.existsSync(FILE)) return {};
-  const j = JSON.parse(fs.readFileSync(FILE, "utf8"));
-  return j.notebook || j;
+  if (!FILE) throw new Error("Chưa đặt ND_SYNC_URL hoặc ND_FILE.");
+  if (!fs.existsSync(FILE)) return {notebook:{}};
+  return goiSo(JSON.parse(fs.readFileSync(FILE, "utf8")));
 }
 
-/** Sao lưu rồi mới ghi. Không bao giờ ghi đè mà không để lại đường lui. */
-async function ghiSo(nb) {
+async function docSo() { return (await docGoi()).notebook; }
+
+// Apps Script thay toàn bộ tệp. Đọc lại gói mới nhất và chỉ sửa đúng một khoá.
+async function ghiMuc(key, cu, moi) {
+  const goi = await docGoi();
+  if (JSON.stringify(goi.notebook[key]) !== JSON.stringify(cu))
+    throw new Error("Mục đã thay đổi trên thiết bị khác. Hãy đọc lại trước khi sửa.");
+  const data = {...goi, notebook:{...goi.notebook, [key]:moi}};
+  const suffix = ".bak-" + Date.now() + "-" + randomUUID() + ".json";
   if (FILE) {
-    if (fs.existsSync(FILE)) {
-      const bak = FILE.replace(/\.json$/i, "") + ".bak-" + Date.now() + ".json";
-      fs.copyFileSync(FILE, bak);
-    }
-    fs.writeFileSync(FILE, JSON.stringify({ notebook: nb }, null, 1));
+    if (fs.existsSync(FILE)) fs.copyFileSync(FILE, FILE.replace(/\.json$/i, "") + suffix, fs.constants.COPYFILE_EXCL);
+    const tmp = FILE + "." + randomUUID() + ".tmp";
+    fs.writeFileSync(tmp, JSON.stringify(data,null,1), {mode:0o600,flag:"wx"});
+    fs.renameSync(tmp, FILE);
     return;
   }
-  const cu = await docSo();
-  const bak = path.join(HERE, "sotay.bak-" + Date.now() + ".json");
-  try { fs.writeFileSync(bak, JSON.stringify({ notebook: cu }, null, 1)); } catch (e) {}
+  fs.writeFileSync(path.join(HERE, "sotay" + suffix), JSON.stringify(goi,null,1), {mode:0o600,flag:"wx"});
   const r = await fetch(SYNC_URL, {
     method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ token: SYNC_TOKEN, action: "save", data: { notebook: nb } })
+    body: JSON.stringify({ token: SYNC_TOKEN, action: "save", data })
   });
   const d = await r.json();
-  if (!d || d.ok === false) throw new Error((d && d.error) || "máy chủ từ chối lượt ghi");
+  if (!r.ok || !d || d.ok === false) throw new Error(d?.error || "Máy chủ từ chối lượt ghi");
 }
 
 const gonMuc = (k, e) => ({
@@ -133,7 +146,7 @@ const CONG_CU = [
   { name: "them_muc", description:
       "Thêm một từ mới vào sổ tay. Nếu khoá đã có thì báo lỗi chứ không đè.",
     inputSchema: { type: "object", properties: {
-      tu: { type: "string" }, tu_dien: { type: "string", description: "javi | envi | vija | kanji" },
+      tu: { type: "string" }, tu_dien: { type: "string", description: "javi | envi | zhvi | vija | vizh | vien | kanji" },
       nghia: { type: "array", items: { type: "string" } },
       cach_doc: { type: "string" }, ghi_chu: { type: "string" } },
       required: ["tu", "tu_dien", "nghia"] } },
@@ -219,8 +232,7 @@ async function chay(ten, dl) {
     } else {
       moi.note = String(dl.ghi_chu || "");
     }
-    nb[dl.khoa] = moi;
-    await ghiSo(nb);
+    await ghiMuc(dl.khoa, e, moi);
     return { da_sua: dl.khoa, truoc, sau: ten === "sua_nghia" ? moi.means : moi.note,
       luu_y: "Tiến độ ôn (srs) giữ nguyên. Mở NeutronDict bấm 'Đồng bộ ngay' để kéo về máy." };
   }
@@ -230,17 +242,17 @@ async function chay(ten, dl) {
     if (nb[k] && !nb[k].del) throw new Error("Sổ đã có mục này rồi: " + k);
     const ds = (dl.nghia || []).map((x) => String(x).trim()).filter(Boolean);
     if (!ds.length) throw new Error("Phải có ít nhất một nghĩa");
-    nb[k] = { word: String(dl.tu).trim(), dict: dl.tu_dien || "envi", reading: dl.cach_doc || "",
+    const moi = { word: String(dl.tu).trim(), dict: dl.tu_dien || "envi", reading: dl.cach_doc || "",
       means: ds, note: dl.ghi_chu || "", ts: Date.now() };
-    await ghiSo(nb);
+    await ghiMuc(k, nb[k], moi);
     return { da_them: k, luu_y: "Mở NeutronDict bấm 'Đồng bộ ngay' để kéo về máy." };
   }
   if (ten === "xoa_muc") {
     const nb = await docSo();
     const e = nb[dl.khoa];
     if (!e || e.del) throw new Error("Không có mục nào mang khoá " + dl.khoa);
-    nb[dl.khoa] = Muc && Muc.biaMo ? Muc.biaMo(e) : { del: 1, ts: Date.now() };
-    await ghiSo(nb);
+    const moi = Muc && Muc.biaMo ? Muc.biaMo(e) : { del: 1, ts: Date.now() };
+    await ghiMuc(dl.khoa, e, moi);
     return { da_xoa: dl.khoa, luu_y: "Đã dựng bia mộ nên lượt đồng bộ sau không hồi sinh mục này." };
   }
   if (ten === "furigana") {
@@ -319,9 +331,11 @@ async function xuLy(msg) {
   throw new Error("method lạ: " + method);
 }
 
+// Hai yêu cầu trong hai gói stdin khác nhau cũng phải chạy theo thứ tự.
+let queue = Promise.resolve();
 let dem = "";
 process.stdin.setEncoding("utf8");
-process.stdin.on("data", async (mieng) => {
+process.stdin.on("data", (mieng) => {
   dem += mieng;
   let i;
   while ((i = dem.indexOf("\n")) >= 0) {
@@ -332,11 +346,10 @@ process.stdin.on("data", async (mieng) => {
     try { msg = JSON.parse(dong); } catch (e) { continue; }
     // Thông báo (không có id) thì không được trả lời — đúng luật JSON-RPC.
     if (msg.id === undefined) continue;
-    try {
-      guiDi({ jsonrpc: "2.0", id: msg.id, result: await xuLy(msg) });
-    } catch (e) {
-      guiDi({ jsonrpc: "2.0", id: msg.id, error: { code: -32000, message: (e && e.message) || String(e) } });
-    }
+    queue = queue.then(() => xuLy(msg)).then(
+      result => guiDi({ jsonrpc: "2.0", id: msg.id, result }),
+      e => guiDi({ jsonrpc: "2.0", id: msg.id, error: { code: -32000, message: e?.message || String(e) } })
+    );
   }
 });
 
