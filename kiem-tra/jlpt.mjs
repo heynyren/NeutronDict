@@ -88,6 +88,8 @@ await pg.click('.jl-the[data-mon="n3"]');
 await pg.waitForSelector(".jl-thoai", { timeout: 10000 });
 let loiThoai = await pg.textContent(".jl-bong-chu");
 soat("lời thoại mở đầu của nhân vật Shiro", /Shiro/.test(loiThoai), loiThoai.slice(0, 40));
+soat("Shiro mặc áo leo núi trên Phú Sĩ",await pg.evaluate(()=>
+  getComputedStyle(document.querySelector(".jl-thoai .jl-shiro")).backgroundImage.includes("/shiro-n3.webp")));
 const sanKhau = await pg.evaluate(() => { const t = document.querySelector(".jl-thoai"); const r = t.getBoundingClientRect(); return { bear: !!t.querySelector(".jl-nv-canh .jl-shiro"), vitri: getComputedStyle(t).position, duoi: Math.round(innerHeight - r.bottom), lop: !!document.querySelector(".jl-lop"), phuKin: r.height > innerHeight * 0.8 }; });
 soat("lời thoại: nhân vật đứng ở chân cảnh nền (cố định, sát đáy), không phải hộp nổi che màn hình", sanKhau.bear && sanKhau.vitri === "fixed" && sanKhau.duoi < 80 && !sanKhau.lop && !sanKhau.phuKin, JSON.stringify(sanKhau));
 soat("nhân vật Shiro có hoạt ảnh 3D (chớp mắt/vẫy tay)", sanKhau.bear && await pg.evaluate(() => { const e = document.querySelector(".jl-thoai .jl-shiro"); return getComputedStyle(e).animationName !== "none"; }));

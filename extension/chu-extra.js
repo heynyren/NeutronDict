@@ -2,6 +2,7 @@
 (function(g){
   const more={
   "en": {
+    "Xem lại Shiro ăn mừng": "Replay Shiro’s celebration",
     " (tự động)": "(auto)",
     " Chuỗi {n} ngày đang chờ bạn.": "A {n}-day streak is waiting for you.",
     " · cần mạng": "· requires Internet",
@@ -291,6 +292,7 @@
     "🔥×": "🔥×"
   },
   "zh": {
+    "Xem lại Shiro ăn mừng": "重看 Shiro 的庆祝动作",
     " (tự động)": "（自动）",
     " Chuỗi {n} ngày đang chờ bạn.": "一连串的 {n} 天等待着您。",
     " · cần mạng": "· 需要网络",
@@ -1777,6 +1779,7 @@
     "🔥×": "🔥×"
   },
   "ko": {
+    "Xem lại Shiro ăn mừng": "시로의 축하 동작 다시 보기",
     " (tự động)": "(자동)",
     " Chuỗi {n} ngày đang chờ bạn.": "일련의 {n}일이 여러분을 기다립니다.",
     " · cần mạng": "· 네트워크가 필요하다",
@@ -3263,6 +3266,7 @@
     "🔥×": "🔥×"
   },
   "ja": {
+    "Xem lại Shiro ăn mừng": "シロのお祝いをもう一度見る",
     " Chuỗi {n} ngày đang chờ bạn.": "{n} 日連続の記録が待っています。",
     " · cần mạng": "· インターネット接続が必要",
     "(tự động)": "(自動)",

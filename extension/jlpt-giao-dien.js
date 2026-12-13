@@ -54,6 +54,44 @@
   const am = (nho) => { try { if (A && A.am) A.am(nho); } catch (e) { /* âm thanh chỉ là phần thêm */ } };
   const rung = (ms) => { try { if (goc.navigator && goc.navigator.vibrate) goc.navigator.vibrate(ms); } catch (e) { /* máy không có */ } };
 
+  // The 8×8 action atlas holds one 24-frame cheer and a 40-frame finish.
+  // Keep the choreography in its own lane so it cannot intercept any answer.
+  function shiroMung(quaChang) {
+    const lane = el("span", "jl-act " + (quaChang ? "jl-finish" : "jl-cheer"));
+    lane.dataset.look = monId;
+    const motion = el("span", "jl-motion");
+    motion.setAttribute("aria-hidden", "true");
+    const bear = el("span", "jl-shiro-result");
+    bear.innerHTML = TH.nhanVat(monId);
+    for (let i = 0; i < (quaChang ? 14 : 7); i++) {
+      const spark = el("i", "jl-spark");
+      const a = (i * 137.5) * Math.PI / 180;
+      const r = 48 + i % 4 * 13;
+      spark.style.setProperty("--dx", Math.round(Math.cos(a) * r) + "%");
+      spark.style.setProperty("--dy", Math.round(Math.sin(a) * r * .68 - 15) + "%");
+      spark.style.setProperty("--delay", (.15 + i * (quaChang ? .092 : .067)) + "s");
+      bear.appendChild(spark);
+    }
+    motion.appendChild(bear);
+    if (quaChang) {
+      const art = el("span", "jl-win-art");
+      art.innerHTML = phongCanh(monId);
+      lane.appendChild(art);
+      const again = nut("jl-act-again", icon("arrows-clockwise", 18), () => {
+        // Restart only this animation. No score change, sound or game input.
+        lane.classList.remove("jl-playing");
+        void lane.offsetWidth;
+        lane.classList.add("jl-playing");
+      });
+      again.title = T("Xem lại Shiro ăn mừng");
+      again.setAttribute("aria-label", again.title);
+      lane.appendChild(again);
+    }
+    lane.appendChild(motion);
+    lane.classList.add("jl-playing");
+    return lane;
+  }
+
   /** Pháo giấy: một canvas phủ lên `host`, tự gỡ khi hết hạt. Tắt khi người dùng chọn giảm chuyển động. */
   function phaoGiay(host, nang) {
     if (giamChuyen() || !host || !host.appendChild) return;
@@ -696,7 +734,7 @@
         chuongCuoi = ci;
         ds.appendChild(el("div", "jl-nk-chuong", T(ci < 0 ? th.trum.ten : th.chuong[ci].ten)));
       }
-      lines.forEach((l) => { const r = el("div", "jl-nk-dong"); const face = el("span", "jl-nk-nv"); face.innerHTML = TH.nhanVat(); r.appendChild(face); r.appendChild(el("span", null, T(l))); ds.appendChild(r); n++; });
+      lines.forEach((l) => { const r = el("div", "jl-nk-dong"); const face = el("span", "jl-nk-nv"); face.innerHTML = TH.nhanVat(monId); r.appendChild(face); r.appendChild(el("span", null, T(l))); ds.appendChild(r); n++; });
     };
     if (truyen && TD.monCua(td, monId).thoai.batDau) them(truyen.batDau || [], 0);
     chang.forEach((c) => { if (daKe(c)) them(doanTruyen(c), c.ci); });
@@ -1144,9 +1182,13 @@
     const KHEN = ["Chính xác!", "Tuyệt vời!", "Quá đỉnh!", "Giỏi lắm!", "Chuẩn rồi!"];
     const tieu = dung ? T(KHEN[Math.floor(Math.random() * KHEN.length)]) : T("Chưa đúng");
     const heading = el("div", "jl-fb-tieude", tieu + (dung && chay.combo >= 3 ? "  🔥×" + chay.combo : ""));
-    const face = el("span", "jl-shiro-result");
-    face.innerHTML = TH.nhanVat();
-    heading.prepend(face);
+    if (dung) {
+      heading.appendChild(shiroMung(false));
+    } else {
+      const face = el("span", "jl-shiro-result");
+      face.innerHTML = TH.nhanVat(monId);
+      heading.prepend(face);
+    }
     fb.appendChild(heading);
     hienDapAn(fb, q);
     const hang = el("div", "jl-fb-nut");
@@ -1155,7 +1197,9 @@
     }));
     hang.appendChild(nut("jl-btn chinh", T("Tiếp tục"), tiep));
     fb.appendChild(hang);
-    if (A.nghe && (q.kieu === "tu-doc" || q.kieu === "tu-nghia") && dung) { /* không đọc lại: đã đọc ở đề */ }
+    // A short viewport may put the entire reaction below the fold.
+    if (dung && heading.getBoundingClientRect().bottom > goc.innerHeight)
+      heading.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
 
   function hienViDu(parent, cau, dich) {
@@ -1212,7 +1256,14 @@
     vong.style.setProperty("--p", kq.phanTram);
     const so = el("b", null, kq.phanTram + "%");
     vong.appendChild(so);
-    hop.appendChild(vong);
+    const info = kq.qua ? el("div", "jl-win-info") : hop;
+    const label = kq.qua ? el("div", "jl-win-label") : hop;
+    if (kq.qua) {
+      hop.classList.add("jl-win");
+      hop.append(shiroMung(true), info);
+    }
+    info.appendChild(vong);
+    if (kq.qua) info.appendChild(label);
     dem(so, kq.phanTram, 1100, (n) => n + "%");
     const sk = el("div", "jl-kq-sao");
     if (kq.qua) for (let k = 0; k < 3; k++) {
@@ -1220,8 +1271,8 @@
       st.style.animationDelay = (0.9 + k * 0.28) + "s";
       sk.appendChild(st);
     }
-    hop.appendChild(sk);
-    hop.appendChild(el("div", "jl-kq-tieu", kq.qua ? (c.loai === "boss" ? T("Hoàn thành màn!") : T("Vượt chặng!")) : T("Chưa hoàn thành")));
+    label.appendChild(sk);
+    label.appendChild(el("div", "jl-kq-tieu", kq.qua ? (c.loai === "boss" ? T("Hoàn thành màn!") : T("Vượt chặng!")) : T("Chưa hoàn thành")));
     const phu = el("div", "jl-kq-phu");
     const ng = el("span", "jl-kq-ngoc", "+0 💎");
     phu.appendChild(document.createTextNode(chay.dung + " / " + chay.tong + " " + T("câu đúng") + " · "));
@@ -1250,6 +1301,7 @@
     }));
     hop.appendChild(hang);
     o.appendChild(hop);
+    o.scrollTop = 0;
   }
 
   /** Câu chuyện sau chặng: nhặt đồ khi qua trùm chương, kết thúc khi qua trùm cuối. */

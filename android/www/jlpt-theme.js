@@ -373,9 +373,10 @@
     return th.canh(ci < 0 ? tong - 1 : ci, tong, !!rong);
   }
 
-  // 64 rendered poses share a single transparent texture across all stages.
-  function nhanVat() {
-    return '<span class="jl-shiro" aria-hidden="true"></span>';
+  // Use only known course IDs in the markup. The base bear remains the fallback.
+  function nhanVat(mon) {
+    const outfit = Object.hasOwn(MON, mon) ? ' data-outfit="' + mon + '"' : '';
+    return '<span class="jl-shiro"' + outfit + ' aria-hidden="true"></span>';
   }
 
   // Một đàn bơi liên tục qua các chương. Tốc độ vẫy đuôi lệch nhau giữa từng cá thể.

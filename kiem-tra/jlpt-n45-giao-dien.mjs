@@ -107,6 +107,7 @@ async function exercise(p,name,open,read,write){
   await p.waitForSelector(".jl-lua");assert.equal(await p.locator(".jl-lua").count(),4);
   const answer=await p.evaluate(()=>JlptUI.dapAnDung());
   await p.locator('.jl-lua[data-k="'+((answer+1)%4)+'"]').click();await p.waitForSelector(".jl-fb.sai");
+  assert.equal(await p.locator(".jl-shiro-result .jl-shiro").getAttribute("data-outfit"),level);
   assert.ok((await p.locator(".jl-fb .jl-vd[lang=ja]").innerText()).trim());
   assert.ok((await p.locator(".jl-fb .jl-vd-v[lang="+lang+"]").innerText()).trim());
   assert.ok((await p.locator(".jl-fb .jl-gt").innerText()).trim());

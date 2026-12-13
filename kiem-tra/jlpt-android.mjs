@@ -45,14 +45,26 @@ try {
   soat("hiện 5 màn mở và N1 sắp có", await p.evaluate(() => { const t = [...document.querySelectorAll(".jl-the")]; return t.length === 6 && t[4].dataset.mon === "kaiwa" && t.slice(0,5).every(x=>!x.classList.contains("sap")) && t[5].classList.contains("sap") && !t[0].classList.contains("khoa") && !t[1].classList.contains("khoa") && !t[1].classList.contains("sap"); }));
   await cho(600);                                   // chờ hết hoạt ảnh trượt của tab (lúc đang trượt, fixed tính theo khung đang dịch)
   soat("màn chọn cấp không có nhạc nền của một khóa cụ thể", await p.evaluate(() => document.querySelector(".jl-nhac")?.hidden === true));
-  soat("Cả 5 màn dùng chung gấu Shiro 3D",await p.evaluate(()=>
-    document.querySelectorAll(".jl-the-nv .jl-shiro").length===5));
+  soat("Shiro có 5 trang phục theo môn, hình thu nhỏ đủ 64 khung",await p.evaluate(async()=>{
+    const bears=[...document.querySelectorAll(".jl-the-nv .jl-shiro")];
+    if(new Set(bears.map(el=>el.dataset.outfit)).size!==5)return false;
+    for(const el of bears){
+      const id=el.closest(".jl-the").dataset.mon;
+      const url=getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+      if(el.dataset.outfit!==id || !url?.endsWith("/shiro-"+id+"-small.webp"))return false;
+      const img=new Image();img.src=url;await img.decode();
+      if(img.naturalWidth!==896 || img.naturalHeight!==896)return false;
+    }
+    return true;
+  }));
   const shiro = () => p.evaluate(()=>getComputedStyle(document.querySelector(".jl-shiro")).backgroundPosition);
   const pose = await shiro(); await cho(230);
   soat("Gấu đổi tư thế",pose!==await shiro());
   await p.tap('.jl-the[data-mon="n2"]');
   await p.waitForSelector(".jl-dai-duong .ok-rua");
   await p.waitForSelector(".jl-thoai");
+  soat("Lời chào ở Okinawa dùng đúng hình Shiro mặc đồ lặn",await p.evaluate(()=>
+    getComputedStyle(document.querySelector(".jl-nv-canh .jl-shiro")).backgroundImage.includes("/shiro-n2.webp")));
   await xongThoai(p);
   soat("Okinawa chỉ có một đàn cá, rùa, sứa phía sau các nút", await p.evaluate(() => {
     const scene=document.querySelector(".jl-dai-duong");
@@ -68,7 +80,7 @@ try {
   await p.emulateMedia({reducedMotion:"no-preference"});
   await bamChang(p,".jl-nut.hien");
   await p.waitForSelector(".jl-thoai",{state:"detached"});
-  soat("Shiro chào trên bảng chặng",!!await p.$(".jl-chao .jl-shiro"));
+  soat("Shiro chào trên bảng chặng",!!await p.$(".jl-chao .jl-shiro[data-outfit=n2]"));
   await p.evaluate(()=>window.JlptUI.quayLai());
   await p.evaluate(()=>window.JlptUI.quayLai());
   await p.waitForSelector(".jl-the");
@@ -112,11 +124,29 @@ try {
     const k = await p.evaluate(() => window.JlptUI.dapAnDung());
     await p.tap(`.jl-lua[data-k="${k}"]`);
     await p.waitForSelector(".jl-fb.dung");
+    if (i===0) soat("Trả lời đúng có động tác riêng của Shiro leo núi", await p.evaluate(()=>{
+      const e=document.querySelector(".jl-fb .jl-cheer .jl-shiro[data-outfit=n3]");
+      return e && getComputedStyle(e).animationName.includes("shiro-cheer-y") &&
+        getComputedStyle(e).backgroundImage.includes("shiro-n3-actions.webp");
+    }));
     await p.tap(".jl-fb .jl-btn.chinh");
   }
   await p.waitForSelector(".jl-kq");
   await p.waitForFunction(() => document.querySelector(".jl-vong b").textContent === "100%", null, { timeout: 5000 });
   soat("làm đúng hết: 100%, vượt chặng", await p.evaluate(() => document.querySelector(".jl-vong b").textContent === "100%" && /Vượt/.test(document.querySelector(".jl-kq-tieu").textContent)));
+  const earned=await p.evaluate(()=>JSON.stringify(JlptUI.trangThai().td));
+  await p.tap(".jl-act-again");
+  soat("Xem lại màn ăn mừng không đổi điểm hay tiến độ", await p.evaluate(saved=>{
+    const win=document.querySelector(".jl-kq .jl-finish");
+    return win && getComputedStyle(win.querySelector(".jl-shiro")).animationName.includes("shiro-win-y") &&
+      JSON.stringify(JlptUI.trangThai().td)===saved;
+  },earned));
+  await p.emulateMedia({reducedMotion:"reduce"});
+  await p.waitForFunction(()=>getComputedStyle(document.querySelector(".jl-act-again")).display==="none");
+  soat("Giảm chuyển động giữ tạo hình, tắt hiệu ứng và nút xem lại",await p.evaluate(()=>
+    document.querySelector(".jl-finish").getAnimations({subtree:true}).length===0 &&
+    getComputedStyle(document.querySelector(".jl-act-again")).display==="none"));
+  await p.emulateMedia({reducedMotion:"no-preference"});
   await p.tap(".jl-kq .jl-btn.chinh");
   await p.waitForSelector(".jl-bd");
   soat("chặng 2 đã mở", await p.evaluate(() => !document.querySelectorAll(".jl-nut")[1].classList.contains("khoa")));

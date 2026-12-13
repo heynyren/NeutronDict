@@ -1,4 +1,4 @@
-# RaKuLanG 4.51.1
+# RaKuLanG 4.52.0
 
 ## Thiết lập và học ngoại tuyến
 
@@ -26,11 +26,21 @@ Trong **YouTube**, tiêu đề tab đang mở nằm dưới tên Rakubidio. Ch�
 
 <img src="4.50/news.png" width="340" alt="Giao diện tin nổi bật và bài đọc trên điện thoại">
 
-## Gấu Shiro trong JLPT
+## Shiro trên hành trình học tiếng Nhật
 
-<img src="4.50/shiro.webp" width="230" alt="Shiro vẫy tay, chớp mắt và cúi chào">
+![Shiro ở Kyoto, Ginzan, Phú Sĩ, Okinawa và Osaka](4.50/shiro-outfits.webp)
 
-Shiro đồng hành trong N5, N4, N3, N2 và Kaiwa. Gấu được dựng bằng Blender và kết xuất sẵn thành 64 khung hình. Khi bật giảm chuyển động trên thiết bị, gấu đứng yên. Mã chặng và dữ liệu học giữ nguyên.
+Mỗi lần trả lời đúng, Shiro có một cử chỉ cổ vũ dài 1,2 giây. Khi vượt chặng, Shiro biểu diễn trong 2 giây trên nền phong cảnh của màn đó. Nhấn nút mũi tên vòng tròn ở góc dưới bên phải bức tranh để xem lại. Bạn có thể nhấn **Tiếp tục** bất cứ lúc nào. Xem lại không thay đổi điểm hoặc số ngọc.
+
+| Màn | Trang phục và phụ kiện | Khi qua chặng |
+| --- | --- | --- |
+| N5 · Kyoto | Kimono hồng, đai obi và trâm hoa anh đào | Xoay một vòng giữa những cánh hoa |
+| N4 · Ginzan | Mũ len quả bông, khăn đỏ và áo len xanh | Bật nhảy hai nhịp giữa bông tuyết |
+| N3 · Phú Sĩ | Áo khoác cam, ba lô và mũ có huy hiệu núi | Giơ cao nắm tay mừng lên đỉnh |
+| N2 · Okinawa | Đồ lặn, kính vàng, ống thở và chân vịt | Lộn nhào giữa bọt khí |
+| Kaiwa · Osaka | Áo happi, băng đô hachimaki và quạt uchiwa | Múa quạt theo nhịp lễ hội |
+
+Mỗi bộ có 64 khung hình chào và 64 khung hình hành động dựng sẵn trong Blender. Hình ảnh nằm trong APK và extension, dùng được khi ngoại tuyến. Bật **Giảm chuyển động** của hệ điều hành để giữ tư thế tĩnh và ẩn nút xem lại.
 
 ## Cập nhật trên Mac
 
