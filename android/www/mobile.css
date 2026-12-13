@@ -65,7 +65,7 @@ body>nav button.active .i {animation:tap-in .27s ease-out}
 .word-photo {margin-top:14px;aspect-ratio:1.65;background:var(--surface-2) url(jlpt/hanh-trinh.webp) no-repeat;background-size:200% 300%;border-radius:17px;display:grid;place-items:center;touch-action:manipulation;user-select:none}
 .word-photo svg {opacity:0;width:74px;height:74px;color:white;filter:drop-shadow(0 1px 9px #13234666)}
 .just-saved .word-photo svg {animation:save-flash .75s both}
-.word-actions {margin:3px -10px 0;gap:6px}
+.word-actions {margin:3px -10px 0;gap:14px}
 .word-post .feed-action {gap:6px;font-size:15px;font-weight:650;min-width:45px;flex:none}
 .word-head .feed-action {margin-right:-10px}
 .word-actions .feed-action:last-child {margin-left:auto}

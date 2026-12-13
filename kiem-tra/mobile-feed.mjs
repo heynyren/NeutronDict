@@ -21,7 +21,7 @@ try{
  p.on("pageerror",e=>errors.push(e.message));
  await p.addInitScript(()=>{
    window.Capacitor={Plugins:{NeutronMedia:{
-     openAssistant:async args=>window.assistant=args,
+     openAssistant:async args=>window.assistant=args,configureNews:async()=>({}),
      news:async()=>({articles:[],bookmarks:[],feeds:[]}),inbox:async()=>({items:[]}),pastelTheme:async()=>({key:"blue"}),
      interfaceLanguage:async()=>({language:"vi",explicit:true}),
      voiceSettings:async()=>({enabled:false,region:"japaneast",hasKey:false})
