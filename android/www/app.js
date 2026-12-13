@@ -1444,6 +1444,12 @@ async function doSync(rawNgu, nhap) {
     remoteNb = data || {}; remoteDecks = {}; remoteHoc = null;
     remoteNoi = {}; remoteDo = {}; remoteSua = {};
   }
+  if (cfg.old?.length && !(await Store.get("beforeUnified449"))) {
+    const backup = {notebook:await getNB(), decks:await getDecks()};
+    for (const key of ["hoc","luyenNoi","soDoSrs","phuDeSua","nguPhapSrs","jlpt"])
+      backup[key] = await Store.get(key);
+    await Store.set("beforeUnified449",{ts:Date.now(), data:backup});
+  }
   const mergedNb = mergeByTs(await getNB(),remoteNb);
   // Ảnh đính kèm KHÔNG đi lên Drive: byte nằm trong IndexedDB của từng máy, nên
   // bản mô tả gửi lên chỉ là con trỏ trỏ vào ổ đĩa máy này — sang máy khác nó
@@ -2552,7 +2558,8 @@ async function showTranslate(text) {
   try {
     const res = await translateText(text, $("dir").value);
     const out = res.text;
-    const engText = res.target === "en" ? out : text;   // phần tiếng Anh để đọc
+    const sangTrung = res.target === "zh-CN";
+    const engText = res.target === "en" || sangTrung ? out : text;   // phần tiếng Anh để đọc
     box.className = "trbox";
     box.innerHTML = "";
 
@@ -2561,10 +2568,11 @@ async function showTranslate(text) {
     // Anh–Việt: lượt vá furigana lọc theo hướng nên không bao giờ với tới nó, và
     // câu ấy vĩnh viễn không có cách đọc.
     const huongCau = window.Ngu.nganChinh(NGU);
-    const key = huongCau + ":" + text;
+    const cauLuu = sangTrung ? out : text;
+    const key = huongCau + ":" + cauLuu;
     const nb0 = await getNB();
     const daCo = window.Muc.banCuaBan(nb0[key]);
-    const banDich = ((daCo && daCo.mEdit) ? (daCo.means || []) : [out]).map(meanToStr);
+    const banDich = ((!sangTrung && daCo && daCo.mEdit) ? (daCo.means || []) : [out]).map(meanToStr);
 
     const hd = el("div", "rowx between");
     hd.style.alignItems = "flex-start";
@@ -2582,7 +2590,7 @@ async function showTranslate(text) {
     const luuCau = async () => {
       const laMoi = await capNhat((nb) => {
         const oldS = nb[key];
-        const neS = { word: text, reading: "", means: [out], dict: huongCau, kind: "sent", ts: Date.now() };
+        const neS = { word: cauLuu, reading: "", means: [sangTrung ? text : out], dict: huongCau, kind: "sent", ts: Date.now() };
         if (srcSnap) neS.src = srcSnap;
         if (oldS && !oldS.del) {
           if (oldS.deck) neS.deck = oldS.deck;

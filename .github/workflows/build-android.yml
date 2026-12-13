@@ -119,6 +119,25 @@ jobs:
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk RaKuLanG-debug.apk
 
+      - name: Đóng gói extension và bộ cập nhật Mac
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          node kiem-tra/pdf-package.mjs
+          bash -n cong-cu/Cap-nhat-RaKuLanG.command
+          version=$(node -p "require('./extension/manifest.json').version")
+          name="RaKuLanG-$version"
+          out="$RUNNER_TEMP/$name"
+          mkdir -p "$out"
+          git archive HEAD extension | tar -x -C "$out"
+          cp cong-cu/Cap-nhat-RaKuLanG.command docs/RAKULANG-4.49.md "$out/"
+          cp android/RaKuLanG-debug.apk "$out/$name.apk"
+          unzip -p "$out/$name.apk" assets/public/jlpt/hanh-trinh.webp | cmp - "$out/extension/jlpt/hanh-trinh.webp"
+          test -x "$out/Cap-nhat-RaKuLanG.command"
+          (cd "$out/extension" && zip -qr "$GITHUB_WORKSPACE/android/RaKuLanG-extension-$version.zip" .)
+          (cd "$RUNNER_TEMP" && zip -qr "$GITHUB_WORKSPACE/android/RaKuLanG-Mac-$version.zip" "$name")
+          for package in android/RaKuLanG-*.zip; do unzip -tq "$package"; done
+
       # `continue-on-error` cố ý: kho bản build đầy là chuyện của CÁI KHO, không
       # phải lỗi của mã nguồn. Không có nó thì hết chỗ là bước này đỏ, kéo cả
       # luồng đỏ theo — nhìn vào chỉ thấy "build hỏng" trong khi APK đã đóng gói
@@ -164,13 +183,15 @@ jobs:
           tag_name: latest-debug
           name: RaKuLanG — debug build
           body: |
-            Bản APK debug tự build từ `${{ github.ref_name }}`
-            (commit `${{ github.sha }}`).
+            Bản dựng từ `${{ github.ref_name }}` (commit `${{ github.sha }}`).
 
-            Tải file `RaKuLanG-debug.apk` bên dưới, mở trên điện thoại và cho phép
-            "Cài đặt từ nguồn không xác định" để cài.
+            - Gói Mac gồm extension, công cụ cập nhật tại chỗ, hướng dẫn và APK debug.
+            - File extension ZIP dùng riêng cho Chrome và Edge.
+            - APK debug cho Android. Nếu chữ ký khác, hãy giữ lại app cũ để bảo toàn dữ liệu.
 
-            Bản phát hành này bị ghi đè mỗi lần build, nên nó luôn là bản mới nhất —
-            và vì Releases nằm ở kho riêng, nó vẫn có kể cả lúc kho bản build đầy.
+            [Hướng dẫn cập nhật và giữ tiến độ](https://github.com/${{ github.repository }}/blob/${{ github.sha }}/docs/RAKULANG-4.49.md)
           prerelease: true
-          files: android/RaKuLanG-debug.apk
+          files: |
+            android/RaKuLanG-debug.apk
+            android/RaKuLanG-Mac-*.zip
+            android/RaKuLanG-extension-*.zip

@@ -4945,11 +4945,11 @@ function veNgu() {
   $("jlpt").style.display = NGU === "ja" ? "" : "none";
   if (NGU !== "ja" && ($("viewGrammar").classList.contains("show") || $("viewJlpt").classList.contains("show"))) moMan("list");
   const sb = $("brandSub");
-  if (sb) sb.textContent = T2("{ngu} · sóng học tập", { ngu: NGU === "zh" ? "Trung – Việt" : NGU === "ja" ? T("Nhật – Việt") : T("Anh – Việt") });
+  if (sb) sb.textContent = T2("{ngu} · sóng học tập", { ngu: NGU === "zh" ? T("Trung – Việt") : NGU === "ja" ? T("Nhật – Việt") : T("Anh – Việt") });
   // Hướng dẫn đọc IPA chỉ có nghĩa với tiếng Anh.
   const ipa = $("ipaGuide");
   if (ipa) ipa.style.display = NGU !== "en" ? "none" : "";
-  document.title = (NGU === "zh" ? "Sổ tay Trung – Việt" : NGU === "ja" ? T("Sổ tay Nhật – Việt") : T("Sổ tay Anh – Việt")) + " · RaKuLanG";
+  document.title = (NGU === "zh" ? T("Sổ tay Trung – Việt") : NGU === "ja" ? T("Sổ tay Nhật – Việt") : T("Sổ tay Anh – Việt")) + " · RaKuLanG";
 }
 
 async function doiNgu(ngu) {

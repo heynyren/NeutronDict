@@ -2162,7 +2162,7 @@ async function handleTranslate(rawText, from, to) {
 
   const key = f + ">" + t + ":" + text;
   const hit = fresh(key);
-  if (hit) return { ok: true, text: hit.v, target: t, cached: true, saved: await daLuuCau(text) };
+  if (hit) return { ok: true, text: hit.v, target: t, cached: true, saved: await daLuuCau(t === "zh-CN" ? hit.v : text) };
 
   // Hai đường chạy đua (xem dichTu), lấy cái ĐẦU TIÊN ra kết quả:
   //   1) gtx của Google (xoay vòng cổng)   2) máy chủ Apps Script của người dùng
@@ -2177,7 +2177,7 @@ async function handleTranslate(rawText, from, to) {
 
   store(key, out, t);
   demDich.ghi();
-  return { ok: true, text: out, target: t, saved: await daLuuCau(text) };
+  return { ok: true, text: out, target: t, saved: await daLuuCau(t === "zh-CN" ? out : text) };
 }
 
 // ==== Đồng bộ Google Drive qua Apps Script ====
@@ -2260,6 +2260,10 @@ async function doSync(rawNgu, nhap) {
     remoteNoi = {}; remoteDo = {}; remoteSua = {};
   }
   const store = await chrome.storage.local.get(["notebook","decks","hoc","luyenNoi","soDoSrs","phuDeSua","nguPhapSrs","jlpt"]);
+  // Giữ một bản dữ liệu học tại máy trước lần đầu ghi kho chung. Không sao chép URL hay mã.
+  if (cfg.old?.length && !(await chrome.storage.local.get("beforeUnified449")).beforeUnified449) {
+    await chrome.storage.local.set({beforeUnified449:{ts:Date.now(), data:store}});
+  }
   const mergedNgu = mergeByTs(store.notebook || {},remoteNb);
   const mergedDecks = mergeByTs(store.decks || {},remoteDecks);
   const mergedHoc = self.Ngu.hopHoc(self.Ngu.tachHoc(store.hoc),remoteHoc);

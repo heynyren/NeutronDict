@@ -654,7 +654,7 @@
     }
     if (en.reading) {
       const ipa = document.createElement("div"); ipa.className = "ipa";
-      const lb = document.createElement("span"); lb.textContent = "IPA:"; ipa.appendChild(lb);
+      const lb = document.createElement("span"); lb.textContent = en.dict === "zhvi" ? "Pinyin:" : "IPA:"; ipa.appendChild(lb);
       const b = document.createElement("b"); b.textContent = en.reading; ipa.appendChild(b);
       ipa.appendChild(nutLoa(en.word, en.audio));
       pane.appendChild(ipa);
@@ -793,6 +793,7 @@
          *
          * Từ nào từ điển không có IPA thì để trần, không bịa ra.
          */
+        if (S.ngu === "zh") return;
         self.Song.gui({ type: "IPA_CAU", text: text }, (res) => {
           if (!res || !res.ok || !res.ipa || !res.ipa.length) return;
           if (!s.isConnected) return;

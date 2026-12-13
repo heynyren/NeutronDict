@@ -87,7 +87,7 @@ function make(kind, cloud) {
     chrome:{storage:{local:{get,set:async o=>Object.assign(state,copy(o))}},
       runtime:{sendMessage:m=>pending.push(m.ngu)}},
     Store:{get:async k=>copy(state[k]),set:async(k,v)=>{state[k]=copy(v);}},
-    cauHinhSync:async()=>({chung:true}), layCfg:async()=>({url:"https://test.invalid",chung:true}),
+    cauHinhSync:async()=>({chung:true,old:[{url:"legacy"}]}), layCfg:async()=>({url:"https://test.invalid",chung:true,old:[{url:"legacy"}]}),
     driveRequest:request, httpPostJson:async(_url,b)=>request(b),
     getNB:async()=>copy(state.notebook),getDecks:async()=>copy(state.decks),
     setDecks:async v=>{state.decks=copy(v);},setNB:async v=>{state.notebook=copy(v);},
@@ -123,6 +123,12 @@ for(const lang of ["ja","en","zh"]) {
       assert.ok(TD.daXong(v,"n3","a") && TD.daXong(v,"n3","b") && TD.daXong(v,"n2","c"));
     }
     assert.ok(app.state.notebook["javi:猫"] && app.state.notebook["zhvi:猫"]);
+  });
+  check("Bản lưu trước khi chuyển kho giữ nguyên tiến độ riêng của từng máy",()=>{
+    assert.deepEqual(copy(ext.state.beforeUnified449.data.jlpt),copy(a));
+    assert.deepEqual(copy(app.state.beforeUnified449.data.jlpt),copy(TD.tron(b,c)));
+    assert.ok(!app.state.beforeUnified449.data.notebook["javi:猫"]);
+    assert.equal(ext.state.beforeUnified449.data.notebook["zhvi:猫"].word,"猫");
   });
   const stable=copy(cloud.value.jlpt);
   await ext.sync(lang); await app.sync(lang);

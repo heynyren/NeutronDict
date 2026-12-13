@@ -1410,7 +1410,7 @@
     const veNutNgu = () => {
       nutNgu.textContent = "";
       const t = document.createElement("span");
-      t.textContent = NGU === "zh" ? "Trung – Việt" : NGU === "ja" ? T("Nhật – Việt") : T("Anh – Việt");
+      t.textContent = NGU === "zh" ? T("Trung – Việt") : NGU === "ja" ? T("Nhật – Việt") : T("Anh – Việt");
       nutNgu.appendChild(t);
       nutNgu.title = T2("Đang lưu vào sổ tiếng {ngu} — bấm để đổi",
         { ngu: T(self.Ngu.ten(NGU)) });

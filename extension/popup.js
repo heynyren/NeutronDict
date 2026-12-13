@@ -627,9 +627,9 @@ function doTranslate(raw, transEl) {
     // Phần tiếng Anh để phát âm: nếu bản dịch là tiếng Anh thì đọc bản dịch, ngược lại đọc câu gốc.
     const engText = res.target === "en" || dir === "vizh" ? res.text : text;
 
-    const goc = [res.text];
+    const goc = [dir === "vizh" ? text : res.text];
     const daCo = res.saved || null;
-    const muc = { word: text, reading: "", means: goc, kind: "sent" };
+    const muc = { word: dir === "vizh" ? res.text : text, reading: "", means: goc, kind: "sent" };
     theSuaDuoc(transEl, {
       dl: {
         means: (daCo && daCo.mEdit ? (daCo.means || goc) : goc),
@@ -640,13 +640,13 @@ function doTranslate(raw, transEl) {
       // Bản dịch chính LÀ phần sửa được, nên phần đầu thẻ chỉ có nút nghe.
       dau: (el) => {
         const spk = nutLoa(engText, null);
-        spk.title = NGU === "zh" ? "Nghe câu tiếng Trung" : NGU === "ja" ? T("Nghe câu tiếng Nhật") : T("Nghe câu tiếng Anh");
+        spk.title = NGU === "zh" ? T("Nghe câu tiếng Trung") : NGU === "ja" ? T("Nghe câu tiếng Nhật") : T("Nghe câu tiếng Anh");
         el.appendChild(spk);
         el.appendChild(nutGemini(muc, daCo));
       },
       veNghia: (el, dl) => {
         const tr = document.createElement("div"); tr.className = "tr grow";
-        tr.textContent = dl.means.join(" / ");
+        tr.textContent = dir === "vizh" ? res.text : dl.means.join(" / ");
         el.appendChild(tr);
       },
       phu: (el) => {

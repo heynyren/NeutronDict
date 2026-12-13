@@ -46,6 +46,7 @@
       padding: 9px 8px; font-size: 13.5px; font-weight: 650; color: var(--ink-2); cursor: pointer;
       transition: background .16s, color .16s, box-shadow .16s;
     }
+    #nguNav button { padding:8px 2px; line-height:1.35; font-size:12px; text-wrap:balance; }
     .pagenav button.active { background: var(--surface); color: var(--accent); box-shadow: var(--sh-1); }
 
     .sec { display: flex; flex-direction: column; gap: 9px; }
@@ -113,7 +114,7 @@
   <!-- Chuyển ngôn ngữ: đổi cả sổ tay, chỗ lưu lẫn cloud đang dùng. -->
   <div class="pagenav" id="nguNav">
     <button id="nguEn" type="button" data-chu>Anh – Việt</button>
-    <button id="nguZh" type="button">Trung – Việt</button>
+    <button id="nguZh" type="button" data-chu>Trung – Việt</button>
     <button id="nguJa" type="button" data-chu>Nhật – Việt</button>
   </div>
 
@@ -207,7 +208,7 @@
         <option value="en">English</option>
         <option value="ja">日本語</option>
       </select>
-      <span class="t-tiny faint" style="display:block;margin:4px 0 10px" data-chu>Chỉ đổi chữ trên màn hình. Ngôn ngữ tra từ đổi ở nút Anh – Việt / Nhật – Việt phía trên.</span>
+      <span class="t-tiny faint" style="display:block;margin:4px 0 10px" data-chu>Chỉ đổi chữ trên màn hình. Chọn ngôn ngữ học ở phía trên.</span>
 
       <label class="check">
         <input type="checkbox" id="setInline">

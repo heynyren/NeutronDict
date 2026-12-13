@@ -17,7 +17,6 @@
   /** Nhãn hiện ra trên nút chuyển. */
   const TEN = { ja: "Nhật", en: "Anh", zh: "Trung" };
 
-  const KHOA_CHUNG = { url: "syncUrlChung", token: "syncTokenChung" };
   const cacNgu = ["en", "ja", "zh"];
   function tiep(n) { return cacNgu[(cacNgu.indexOf(n) + 1) % cacNgu.length]; }
   function tts(n) { return ({ en:"en-US", ja:"ja-JP", zh:"zh-CN" })[n] || "en-US"; }
@@ -215,12 +214,12 @@
   function nhanCfg(cfg) {
     const msg = document.getElementById("syncNhan");
     msg.textContent = cfg.conflict ? "Có hai kho cũ. Nhập URL đích và mã, sau đó bấm Gộp dữ liệu. Chưa ghi lên kho nào." :
-      "Một Apps Script chung cho tiếng Nhật, Anh và Trung.";
+      goc.T("Một Apps Script chung cho tiếng Nhật, Anh và Trung.");
     document.getElementById("gopCloud").hidden = !cfg.old.some(x=>x.url!==cfg.url);
   }
   goc.Ngu = {
     cauHinh, docCfg, hopHoc, goiChung, nhanCfg,
-    DS, NGAN, TEN, tiep, tts, traTrung, KHOA_CHUNG,
+    DS, NGAN, TEN, tiep, tts, traTrung,
     hopLe, tienTo, thuoc, nguCuaKhoa, locSo, boPhanKhac, tachHoc, donHuyHieuLac,
     nguCuaSo, locSoCon, ganNguChoSo,
     nganChinh: (ngu) => NGAN_CHINH[hopLe(ngu)],
