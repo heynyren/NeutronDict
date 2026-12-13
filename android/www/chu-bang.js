@@ -3216,6 +3216,30 @@
     "Ngôn ngữ tin": "記事の言語",
     "Xóa nguồn này?": "この配信元を削除しますか？"
 });
+  Object.assign(en, {
+    "Đọc báo": "News",
+    "Trợ lý AI": "AI assistant",
+    "Khám phá": "Explore",
+    "Hướng dịch": "Translation direction",
+    "Xóa tìm kiếm": "Clear search",
+    "Chia sẻ": "Share",
+    "Đã sao chép": "Copied",
+    "Không thể chia sẻ": "Could not share",
+    "Chưa lưu được từ": "Could not save this word",
+    "Chạm vào dấu trang để lưu từ vào sổ tay.": "Tap a bookmark to save a word to your notebook."
+});
+  Object.assign(ja, {
+    "Đọc báo": "ニュース",
+    "Trợ lý AI": "AIアシスト",
+    "Khám phá": "発見",
+    "Hướng dịch": "翻訳の方向",
+    "Xóa tìm kiếm": "検索をクリア",
+    "Chia sẻ": "共有",
+    "Đã sao chép": "コピーしました",
+    "Không thể chia sẻ": "共有できませんでした",
+    "Chưa lưu được từ": "単語を保存できませんでした",
+    "Chạm vào dấu trang để lưu từ vào sổ tay.": "ブックマークをタップして単語帳に追加できます。"
+});
   goc.CHU_BANG = { en: en, ja: ja };
   if (typeof module !== "undefined" && module.exports) module.exports = goc.CHU_BANG;
 })(typeof self !== "undefined" ? self : this);

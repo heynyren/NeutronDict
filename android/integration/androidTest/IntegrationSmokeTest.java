@@ -82,13 +82,27 @@ public class IntegrationSmokeTest {
             java.util.function.Consumer<java.util.function.Consumer<com.kienhoang.dualsubreplay.ui.NewsReaderActivity>> onReader=
                 action -> androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().runOnMainSync(()->action.accept(opened.get()));
             try {
-                onReader.accept(activity -> {
-                    android.webkit.WebView web=readerPage(activity);
-                    web.stopLoading();
-                    web.loadDataWithBaseURL("https://example.org/integration-fixture",
-                        "<html lang='ja'><p>古いケアです。クリームを塗って肌の<span id='target'>ケア</span>をする。</p></html>",
-                        "text/html","UTF-8",null);
-                });
+                // A late error page from the initial remote URL can replace the local fixture.
+                // Wait for the article itself before starting the independent highlight check.
+                java.util.concurrent.atomic.AtomicReference<String> articleReady=new java.util.concurrent.atomic.AtomicReference<>();
+                for(int attempt=0;attempt<2 && !"true".equals(articleReady.get());attempt++){
+                    onReader.accept(activity -> {
+                        android.webkit.WebView web=readerPage(activity);
+                        web.stopLoading();
+                        web.loadDataWithBaseURL("https://example.org/integration-fixture",
+                            "<!doctype html><html lang='ja'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"+
+                            "<p>古いケアです。クリームを塗って肌の<span id='target'>ケア</span>をする。</p></html>",
+                            "text/html","UTF-8",null);
+                    });
+                    long loadDeadline=System.currentTimeMillis()+5000;
+                    while(!"true".equals(articleReady.get()) && System.currentTimeMillis()<loadDeadline){
+                        onReader.accept(activity -> readerPage(activity).evaluateJavascript(
+                            "document.readyState==='complete' && document.getElementById('target')?.textContent==='ケア'",
+                            articleReady::set));
+                        Thread.sleep(100);
+                    }
+                }
+                assertEquals("The Japanese article fixture must load", "true",articleReady.get());
                 java.util.concurrent.atomic.AtomicReference<String> highlighted=new java.util.concurrent.atomic.AtomicReference<>();
                 long highlightDeadline=System.currentTimeMillis()+12000;
                 while(!"true".equals(highlighted.get()) && System.currentTimeMillis()<highlightDeadline){

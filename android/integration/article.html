@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="@@lang@@" data-theme="@@theme@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>@@title@@</title>
+<style>
+:root {color-scheme:light; --paper:#fff;--ink:#16252e;--sub:#506571;--accent:#15728a;--line:#e1e6e9}
+:root[data-theme=dark] {color-scheme:dark;--paper:#10191e;--ink:#edf3f6;--sub:#b4c5ce;--accent:#8bd4e6;--line:#30414a}
+body {margin:0 auto;max-width:40rem;padding:28px clamp(20px,5vw,38px) 64px;color:var(--ink);background:var(--paper);overflow-wrap:anywhere;font:19px/1.76 system-ui,sans-serif}
+.byline {font-size:14px;line-height:1.5;font-weight:650;color:var(--sub);display:flex;align-items:center;gap:9px}
+.byline::before {content:"";width:20px;height:3px;background:var(--accent)}
+h1 {font:750 1.52em/1.32 system-ui,sans-serif;letter-spacing:-.035em;text-wrap:balance;margin:13px 0 23px}
+article {padding-top:21px;border-top:1px solid var(--line);white-space:pre-wrap}
+p {margin:0 0 1.1em}
+:lang(ja) article,:lang(zh) article {line-height:1.92;line-break:strict;letter-spacing:.025em}
+::selection {color:#152b34;background:#a9def4}
+</style></head>
+<body><div class="byline">@@host@@</div><h1>@@title@@</h1><article>@@paragraphs@@</article></body>
+</html>

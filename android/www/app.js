@@ -1928,6 +1928,7 @@ function show(view, huong) {
   const den = tab.indexOf(view);
   const chieu = huong != null ? huong : (den > tu ? 1 : -1);
 
+  Mobile.remember(manHienTai);
   MAN.forEach((v) => {
     const sec = $("view" + v);
     sec.classList.toggle("show", v === view);
@@ -1958,9 +1959,13 @@ function show(view, huong) {
   if (view === "Grammar") window.NguPhapUI.lamMoi();
   if (view === "Jlpt") moJlpt();
   if (view === "Progress") { veTienDo(); pullAndRefresh(); }
+  Mobile.restore(view);
 }
 
-MAN.forEach((v) => { $("nav" + v).addEventListener("click", () => show(v)); });
+MAN.forEach((v) => { $("nav" + v).addEventListener("click", () => {
+  if (v === manHienTai && (v === "Lookup" || v === "Notebook")) Mobile.top(v);
+  else show(v);
+}); });
 $("spAdd").addEventListener("click", themDoanNoi);
 
 /** Vẽ lại icon thanh tab: tab đang mở dùng icon đặc. */
@@ -1970,7 +1975,8 @@ function veNav() {
   MAN.forEach((v) => {
     const b = $("nav" + v);
     const on = b.classList.contains("active");
-    b.querySelector(".i").innerHTML = window.Icon(bo[v], { size: 22, weight: on ? "solid" : "line" });
+    b.setAttribute("aria-current", on ? "page" : "false");
+    b.querySelector(".i").innerHTML = Mobile.icon(v,on) || window.Icon(bo[v], { size: 22, weight: on ? "solid" : "line" });
   });
 }
 
@@ -2001,6 +2007,7 @@ window.ChamVuot.nutQuayLai(() => {
   const phu = document.querySelector(".sheet.show");
   if (phu) { phu.classList.remove("show"); return true; }
   if (manHienTai === "Study" && session.queue.length) { ketThucSom(); return true; }
+  if (manHienTai === "Lookup" && Mobile.back()) return true;
   if (lichSu.length > 1) {
     lichSu.pop();
     show(lichSu[lichSu.length - 1], -1);
@@ -2183,6 +2190,7 @@ async function runLookup(word, src) {
   const w = (word || "").trim();
   if (!w) return;
   $("q").value = w;
+  Mobile.results();
   // Mở sẵn tab hợp lý nhất, nhưng cả ba tab đều có dữ liệu — xem ghi chú ở
   // trongNhuCau() về việc thôi đoán ý người dùng.
   // Hán tự luôn có mặt ở chế độ Nhật–Việt, kể cả khi đang xem tab Dịch.
@@ -2206,7 +2214,9 @@ async function runLookup(word, src) {
     return;
   }
   trangThai($("result"), "spinner-gap", "Đang tra “" + w + "”…");
-  const entries = await lookup(w, $("dir").value);
+  const direction = $("dir").value;
+  const entries = await lookup(w, direction);
+  if ($("q").value.trim() !== w || $("dir").value !== direction || $("lookupResults").hidden) return;
   lastEntries = entries;
   $("tabDetail").disabled = !(entries[0] && ((entries[0].pos && entries[0].pos.length) || entries[0].reading));
   await renderWord(entries);
@@ -5365,9 +5375,9 @@ function gaiIcon() {
 
 /** Các hướng tra có nghĩa với từng ngôn ngữ. */
 const HUONG_NGU = {
-  en: [["auto", T("Tự động")], ["envi", T("Anh→Việt")], ["vien", T("Việt→Anh")]],
-  zh: [["zhvi", T("Trung→Việt")], ["vizh", T("Việt→Trung")]],
-  ja: [["javi", T("Nhật→Việt")], ["vija", T("Việt→Nhật")]]
+  en: [["auto", "Tự động"], ["envi", "Anh→Việt"], ["vien", "Việt→Anh"]],
+  zh: [["zhvi", "Trung→Việt"], ["vizh", "Việt→Trung"]],
+  ja: [["javi", "Nhật→Việt"], ["vija", "Việt→Nhật"]]
 };
 
 function veNgu() {
@@ -5390,10 +5400,12 @@ function veNgu() {
   });
   if ([...sel.options].some((o) => o.value === cu)) sel.value = cu;
   sel.style.display = HUONG_NGU[NGU].length > 1 ? "" : "none";
+  Mobile.language();
 }
 
 $("nguBtn").addEventListener("click", async () => {
   await doiNgu(window.Ngu.tiep(NGU));
+  Mobile.clear();
   veNgu();
   // Đổi ngôn ngữ là đổi cả sổ tay, tiến độ lẫn cloud — nạp lại hết.
   await theoDoi.nap(true);
@@ -5439,7 +5451,7 @@ async function donHuyHieu() {
     $("syncToken").value = cfg.token || "";
     syncNow(NGU).then((n) => {
       $("syncStatus").textContent = T2("Đã đồng bộ · {n} mục", { n: n });
-      drawNotebook(); veChuoiNgay(); refreshNotifications();
+      drawNotebook(); veChuoiNgay(); refreshNotifications(); Mobile.refresh();
     }).catch(() => {});
   }
   await napNhip();      // đồng hồ nhắc tập trung đếm từ đây — lúc mở app

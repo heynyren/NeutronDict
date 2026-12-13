@@ -101,7 +101,7 @@ jobs:
           images = Path("android/integration/build/app/build")
           target = Path("android/integration/ui-evidence")
           target.mkdir(exist_ok=True)
-          for name in ("reader-selection-word.png", "reader-selection-phrase.png", "reader-save-light.png", "reader-save-dark.png", "caption-quick-save.png", "reader-quick-dark.png", "reader-quick-light.png", "reader-details-dark.png", "reader-details-light.png", "caption-chunk-dark.png", "caption-chunk-light.png"):
+          for name in ("article-light.png", "article-dark.png", "reader-selection-word.png", "reader-selection-phrase.png", "reader-save-light.png", "reader-save-dark.png", "caption-quick-save.png", "reader-quick-dark.png", "reader-quick-light.png", "reader-details-dark.png", "reader-details-light.png", "caption-chunk-dark.png", "caption-chunk-light.png"):
               # AGP versions place collected images under additional-output or test-result artifacts.
               matches = list(images.rglob(name))
               assert matches, "Missing native UI screenshot: " + name

@@ -53,7 +53,10 @@ class NewsReaderActivity : ComponentActivity() {
     private val meaningLookup by lazy { NeutronReaderLookup.get(this) }
     private var voice: TextToSpeech? = null
     private var voiceReady = false
-    private var offline = false
+    private var offline by mutableStateOf(false)
+    private var zoom by mutableIntStateOf(100)
+    private val displayPrefs by lazy { getSharedPreferences("rakulang_reader", MODE_PRIVATE) }
+    private var navigation = 0
     private var lookupGeneration = 0
     private var pageProgress by mutableFloatStateOf(0f)
     private var sourceTarget: JSONObject? = null
@@ -85,7 +88,9 @@ class NewsReaderActivity : ComponentActivity() {
             // Opening details deliberately ends native selection after snapshotting the phrase.
             if (!details) { lookupGeneration++; dismissLookup() }
         })
+        zoom = displayPrefs.getInt("zoom", 100).coerceIn(80, 170)
         page.settings.apply {
+            textZoom = zoom
             javaScriptEnabled = true
             domStorageEnabled = true
             allowFileAccess = false
@@ -107,6 +112,7 @@ class NewsReaderActivity : ComponentActivity() {
                 return !allowed
             }
             override fun onPageStarted(view: WebView, url: String, icon: android.graphics.Bitmap?) {
+                navigation++
                 cancelSourceRestore()
                 sourceRestoreFinished = false
                 (page as? SelectionWebView)?.finishSelectionMenu()
@@ -115,8 +121,8 @@ class NewsReaderActivity : ComponentActivity() {
                 status = NeutronUiStrings.text(this@NewsReaderActivity,"Đang mở bài…")
             }
             override fun onPageFinished(view: WebView, url: String) {
-                pageTitle = view.title ?: pageTitle
-                status = if (offline) NeutronUiStrings.text(this@NewsReaderActivity,"Bản đã lưu trên máy") else ""
+                if (!offline) pageTitle = view.title?.takeIf { it.isNotBlank() } ?: pageTitle
+                status = ""
                 sourceRestoreFinished = false
                 scheduleSourceRestore()
             }
@@ -126,7 +132,10 @@ class NewsReaderActivity : ComponentActivity() {
                 if (!offline && cached.isFile) {
                     offline = true
                     val data = runCatching { JSONObject(cached.readText()) }.getOrNull()
-                    if (data != null) showText(data.optString("text"))
+                    if (data != null) {
+                        pageTitle = data.optString("title", pageTitle)
+                        showText(data.optString("text"))
+                    }
                 } else status = NeutronUiStrings.text(this@NewsReaderActivity,"Chưa mở được bài. Kiểm tra mạng hoặc bấm tải lại.")
             }
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
@@ -189,24 +198,17 @@ class NewsReaderActivity : ComponentActivity() {
                 (page as? SelectionWebView)?.finishSelectionMenu()
                 dismissLookup()
             }
+            else if (offline) reloadArticle()
             else if (page.canGoBack() && !offline) { cancelSourceRestore(user = true); page.goBack() } else finish()
         }
         Box(Modifier.fillMaxSize().onGloballyPositioned { rootOffset = it.positionInWindow() }) {
         Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = { finish() }) { Text(getString(com.kienhoang.dualsubreplay.R.string.rakulang_return)) }
-                    TextButton(onClick = { askAi() }) { Text("✦ AI") }
-                }
-                }
-                Text(pageTitle, style = MaterialTheme.typography.titleMedium, maxLines = 2, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
-                Text(Uri.parse(currentUrl).host.orEmpty(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 20.dp))
-                Row(Modifier.padding(horizontal = 8.dp)) {
-                    TextButton(onClick = { offline = false; readableText = null; restartSourceRestore(); page.loadUrl(currentUrl) }) { Text(NeutronUiStrings.text(this@NewsReaderActivity,"Tải lại")) }
-                    TextButton(onClick = { readerText(false) }) { Text(NeutronUiStrings.text(this@NewsReaderActivity,"Dễ đọc")) }
-                    TextButton(onClick = { readerText(true) }) { Text(NeutronUiStrings.text(this@NewsReaderActivity,"Lưu bài")) }
-                }
+                ArticleHeader(pageTitle, Uri.parse(currentUrl).host.orEmpty(), { finish() }, {
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                        .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, currentUrl)
+                    startActivity(android.content.Intent.createChooser(send, null))
+                }, { askAi() })
                 if (status.isNotBlank()) Text(NeutronUiStrings.text(this@NewsReaderActivity,status), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(8.dp))
                 if (pageProgress < 1f) LinearProgressIndicator(progress = { pageProgress }, modifier = Modifier.fillMaxWidth())
                 AndroidView(factory = { page }, modifier = Modifier.weight(1f).fillMaxWidth()
@@ -214,6 +216,13 @@ class NewsReaderActivity : ComponentActivity() {
                         pageOffset = it.positionInWindow()
                         pageWidth = it.size.width
                     })
+                ArticleActions(offline, zoom, { value ->
+                    zoom = value.coerceIn(80, 170)
+                    page.settings.textZoom = zoom
+                    displayPrefs.edit().putInt("zoom", zoom).apply()
+                }, { reloadArticle() }, {
+                    if (offline) reloadArticle() else readerText(false)
+                }, { readerText(true) })
             }
         }
         if (state != null) {
@@ -363,22 +372,41 @@ class NewsReaderActivity : ComponentActivity() {
         val key = MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
         return File(dir, key + ".json")
     }
+    private fun reloadArticle() {
+        offline = false
+        readableText = null
+        restartSourceRestore()
+        page.loadUrl(currentUrl)
+    }
     private fun readerText(save: Boolean) {
-        page.evaluateJavascript("(function(){const e=document.querySelector('article,main')||document.body;return (e.innerText||'').slice(0,250000)})()") { raw ->
-            val text = runCatching { JSONTokener(raw).nextValue() as? String }.getOrNull().orEmpty()
+        val generation = navigation
+        val url = currentUrl
+        val title = pageTitle
+        page.evaluateJavascript("""(function(){
+            const e=document.querySelector('[itemprop="articleBody"]') || document.querySelector('article') ||
+                document.querySelector('main') || document.body;
+            if(!e)return '';
+            const paragraphs=[...e.querySelectorAll('p,h2,h3,blockquote,li')].filter(p=>
+              !p.closest('nav,footer,aside,form,dialog,[aria-hidden="true"]') &&
+              !p.querySelector('p,li') && p.getClientRects().length
+            ).map(p=>p.innerText.trim()).filter(Boolean).join('\n');
+            return (paragraphs.length>=180 ? paragraphs : e.innerText||'').slice(0,250000)
+        })()""") { raw ->
+            if (generation != navigation || isFinishing || isDestroyed) return@evaluateJavascript
+            val text = readableText ?: runCatching { JSONTokener(raw).nextValue() as? String }.getOrNull().orEmpty()
             if (text.isBlank()) { status = NeutronUiStrings.text(this@NewsReaderActivity,"Chưa lấy được nội dung bài."); return@evaluateJavascript }
             if (!save) { offline = true; showText(text); return@evaluateJavascript }
             lifecycleScope.launch {
                 try {
                     withContext(Dispatchers.IO) {
-                        val file = cacheFile(currentUrl)
+                        val file = cacheFile(url)
                         val temp = File(file.parentFile, file.name + ".tmp")
-                        temp.writeText(JSONObject().put("text", text).put("title", pageTitle).put("url", currentUrl).toString())
+                        temp.writeText(JSONObject().put("text", text).put("title", title).put("url", url).toString())
                         check(temp.renameTo(file)) { NeutronUiStrings.text(this@NewsReaderActivity,"Không lưu được bài.") }
                         file.parentFile?.listFiles()?.filter { it.extension == "json" }?.sortedByDescending { it.lastModified() }
                             ?.drop(50)?.forEach { it.delete() }
-                        NewsRepository(this@NewsReaderActivity).bookmark(JSONObject().put("url", currentUrl)
-                            .put("title", pageTitle).put("language", language).put("offline", true), true)
+                        NewsRepository(this@NewsReaderActivity).bookmark(JSONObject().put("url", url)
+                            .put("title", title).put("language", language).put("offline", true), true)
                     }
                     status = NeutronUiStrings.text(this@NewsReaderActivity,"Đã lưu bài để đọc ngoại tuyến")
                 } catch (e: Exception) { status = NeutronUiStrings.text(this@NewsReaderActivity,e.message) .takeIf { it.isNotBlank() } ?: NeutronUiStrings.text(this@NewsReaderActivity,"Không lưu được bài.") }
@@ -389,11 +417,9 @@ class NewsReaderActivity : ComponentActivity() {
         if (resetSource) restartSourceRestore() else cancelSourceRestore()
         offline = true
         readableText = text.take(250000)
-        val escaped = android.text.TextUtils.htmlEncode(readableText.orEmpty())
-        val html = "<!doctype html><html lang='" + language.replace(Regex("[^a-zA-Z-]"), "") +
-            "'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
-            "<style>body{font:19px/1.9 sans-serif;margin:24px;white-space:pre-wrap;overflow-wrap:anywhere;color:#172a31;background:#fafaf7}p{margin:1em 0}</style><article>" +
-            escaped.split("\n").joinToString("") { "<p>" + it + "</p>" } + "</article></html>"
+        val light = storedAppColorTheme(getSharedPreferences("dual_sub_preferences", 0)
+            .getString(APP_COLOR_THEME_PREFERENCE, null)).isLight
+        val html = articleHtml(this, currentUrl, pageTitle, language, readableText.orEmpty(), light)
         page.loadDataWithBaseURL(currentUrl, html, "text/html", "UTF-8", null)
     }
     override fun onSaveInstanceState(outState: Bundle) {
@@ -543,4 +569,20 @@ internal class SelectionWebView(context: Context, private val lookup: () -> Unit
                 }
             }
         }, type)
+}
+
+
+internal fun articleHtml(context: Context, currentUrl: String, pageTitle: String, language: String,
+    content: String, light: Boolean): String {
+    val host = Uri.parse(currentUrl).host.orEmpty().removePrefix("www.")
+    val title = pageTitle.ifBlank { host }
+    val paragraphs = content.lineSequence().map { it.trim() }
+        .filter { it.isNotEmpty() }.dropWhile { it == title }
+        .joinToString("") { "<p>" + android.text.TextUtils.htmlEncode(it) + "</p>" }
+    val fields = mapOf("lang" to language.replace(Regex("[^a-zA-Z-]"), ""),
+        "theme" to if (light) "light" else "dark",
+        "host" to android.text.TextUtils.htmlEncode(host),
+        "title" to android.text.TextUtils.htmlEncode(title), "paragraphs" to paragraphs)
+    val template = context.assets.open("neutron/article.html").bufferedReader().use { it.readText() }
+    return Regex("@@([a-z]+)@@").replace(template) { fields.getValue(it.groupValues[1]) }
 }

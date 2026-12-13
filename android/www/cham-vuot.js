@@ -47,7 +47,7 @@
 
   /** Đang có hộp thoại/lớp phủ nào mở không — lúc đó không đổi tab. */
   function dangCoLopPhu() {
-    return !!document.querySelector(".sheet.show, .celebrate.show");
+    return !!document.querySelector(".sheet.show, .celebrate.show, dialog[open]");
   }
 
   /**

@@ -52,6 +52,7 @@ for source in HERE.joinpath("native").iterdir():
 shutil.copytree(HERE / "tests", OUT / "app/src/test/java/com/neutrondict/app/media", dirs_exist_ok=True)
 shutil.copytree(HERE / "androidTest", OUT / "app/src/androidTest/java/com/neutrondict/app/media", dirs_exist_ok=True)
 put(main / "assets/neutron/reader-context.js", (HERE / "reader-context.js").read_text())
+put(main / "assets/neutron/article.html", (HERE / "article.html").read_text())
 put(main / "assets/neutron/reader-source.js", (HERE / "reader-source.js").read_text())
 for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
     if UPSTREAM.joinpath(name).exists():
@@ -473,6 +474,10 @@ patch(host, 'public class MainActivity extends BridgeActivity {', '''public clas
 # Localized integration chrome and error messages. Keep source-data errors stable.
 RAKU_STRINGS = {"rakulang_theme_error":{"vi":"Chưa lưu được màu. Hãy chọn lại.","en":"Could not save the color. Please select it again.","ja":"色を保存できませんでした。もう一度選んでください。"},"rakulang_color_peach":{"vi":"Đào","en":"Peach","ja":"ピーチ"},"rakulang_notebook":{"vi":"RaKuLanG · Sổ tay và đọc báo","en":"RaKuLanG · Notebook and news","ja":"RaKuLanG · 単語帳とニュース"},"rakulang_return":{"vi":"‹ RaKuLanG","en":"‹ RaKuLanG","ja":"‹ RaKuLanG"},"rakulang_lookup":{"vi":"Tra RaKuLanG","en":"Look up with RaKuLanG","ja":"RaKuLanGで検索"},"rakulang_opening":{"vi":"Đang mở bài…","en":"Opening article…","ja":"記事を開いています…"},"rakulang_offline":{"vi":"Bản đã lưu trên máy","en":"Saved on this device","ja":"この端末に保存した記事"},"rakulang_open_error":{"vi":"Chưa mở được bài. Kiểm tra mạng hoặc bấm tải lại.","en":"Could not open the article. Check your connection or tap Reload.","ja":"記事を開けませんでした。接続を確認するか、再読み込みしてください。"},"rakulang_page_closed":{"vi":"Trang đã đóng để giải phóng bộ nhớ. Hãy mở lại bài.","en":"The page was closed to free memory. Reopen the article.","ja":"メモリ確保のためページを閉じました。記事を開き直してください。"},"rakulang_reload":{"vi":"Tải lại","en":"Reload","ja":"再読み込み"},"rakulang_readable":{"vi":"Dễ đọc","en":"Reader view","ja":"読みやすく表示"},"rakulang_save_article":{"vi":"Lưu bài","en":"Save article","ja":"記事を保存"},"rakulang_saved_word":{"vi":"Đã lưu vào sổ tay RaKuLanG","en":"Saved to your RaKuLanG notebook","ja":"RaKuLanGの単語帳に保存しました"},"rakulang_select_word":{"vi":"Bôi đen từ để tra và lưu vào sổ tay.","en":"Select a word to look it up and save it to your notebook.","ja":"単語を選択すると検索して単語帳に保存できます。"},"rakulang_lookup_error":{"vi":"Chưa tra được từ.","en":"Could not look up this word.","ja":"単語を検索できませんでした。"},"rakulang_article_empty":{"vi":"Chưa lấy được nội dung bài.","en":"Could not extract the article text.","ja":"記事の本文を取得できませんでした。"},"rakulang_save_error":{"vi":"Không lưu được bài.","en":"Could not save the article.","ja":"記事を保存できませんでした。"},"rakulang_article_saved":{"vi":"Đã lưu bài để đọc ngoại tuyến","en":"Article saved for offline reading","ja":"オフライン閲覧用に記事を保存しました"},"rakulang_reopen":{"vi":"Mở lại RaKuLanG rồi thử tra lại.","en":"Reopen RaKuLanG and try the lookup again.","ja":"RaKuLanGを開き直して、もう一度検索してください。"},"rakulang_lookup_timeout":{"vi":"Tra từ chưa phản hồi. Kiểm tra mạng và thử lại.","en":"The lookup did not respond. Check your connection and try again.","ja":"検索の応答がありません。接続を確認して、もう一度お試しください。"},"rakulang_voice_error":{"vi":"Không lưu được cấu hình giọng đọc.","en":"Could not save voice settings.","ja":"音声設定を保存できませんでした。"},"rakulang_youtube_url":{"vi":"Đường dẫn YouTube không hợp lệ.","en":"Invalid YouTube URL.","ja":"YouTubeのURLが無効です。"},"rakulang_https_only":{"vi":"Chỉ mở địa chỉ HTTPS.","en":"Only HTTPS addresses can be opened.","ja":"HTTPSのアドレスのみ開けます。"},"rakulang_public_feed":{"vi":"Nguồn tin phải là địa chỉ Internet công khai.","en":"News feeds must use a public Internet address.","ja":"ニュース配信元には公開インターネットアドレスを使用してください。"},"rakulang_feed_url":{"vi":"Đường dẫn nguồn không hợp lệ.","en":"Invalid feed URL.","ja":"配信元のURLが無効です。"},"rakulang_feed_limit":{"vi":"Tối đa 12 nguồn tin.","en":"You can add up to 12 news feeds.","ja":"配信元は12件まで追加できます。"},"rakulang_feed_interval":{"vi":"Chu kỳ không hợp lệ.","en":"Invalid update interval.","ja":"更新間隔が無効です。"},"rakulang_feed_https":{"vi":"Nguồn RSS phải dùng HTTPS.","en":"RSS feeds must use HTTPS.","ja":"RSSの配信元にはHTTPSを使用してください。"},"rakulang_language_code":{"vi":"Mã ngôn ngữ không hợp lệ.","en":"Invalid language code.","ja":"言語コードが無効です。"},"rakulang_save_feed":{"vi":"Không lưu được nguồn.","en":"Could not save the feed.","ja":"配信元を保存できませんでした。"},"rakulang_load_feed":{"vi":"Chưa tải được nguồn.","en":"Could not load the feed.","ja":"配信元を読み込めませんでした。"},"rakulang_save_news":{"vi":"Không lưu được tin.","en":"Could not save the news.","ja":"ニュースを保存できませんでした。"},"rakulang_feed_size":{"vi":"Nguồn vượt giới hạn 4 MB.","en":"The feed exceeds the 4 MB limit.","ja":"配信データが上限の4 MBを超えています。"},"rakulang_xml_unsafe":{"vi":"XML không an toàn hoặc quá lớn.","en":"The XML is unsafe or too large.","ja":"XMLが安全でないか、サイズが大きすぎます。"},"rakulang_xml_dtd":{"vi":"XML chứa DTD.","en":"XML contains a DTD.","ja":"XMLにDTDが含まれています。"},"rakulang_article_invalid":{"vi":"Bài báo không hợp lệ.","en":"Invalid article.","ja":"記事が無効です。"},"rakulang_bookmark_limit":{"vi":"Đã có 200 bài đánh dấu. Hãy bỏ bớt bài cũ.","en":"You have 200 bookmarks. Remove some old ones first.","ja":"保存済みの記事が200件あります。古い記事をいくつか削除してください。"},"rakulang_azure_region":{"vi":"Mã vùng Azure không hợp lệ.","en":"Invalid Azure region code.","ja":"Azureのリージョンコードが無効です。"},"rakulang_azure_key":{"vi":"Khóa Azure không hợp lệ.","en":"Invalid Azure key.","ja":"Azureのキーが無効です。"},"rakulang_device_voice":{"vi":"Đang dùng giọng trên máy.","en":"Using the device voice.","ja":"端末の音声を使用しています。"},"rakulang_azure_retry":{"vi":"Azure tạm hết lượt hoặc chưa khả dụng · dùng giọng trên máy.","en":"Azure is temporarily unavailable or out of quota · using the device voice.","ja":"Azureが利用できないか上限に達しています · 端末の音声を使用します。"},"rakulang_azure_limit":{"vi":"Đã chạm giới hạn Azure của app tháng này · dùng giọng trên máy.","en":"This app's monthly Azure limit has been reached · using the device voice.","ja":"アプリ内のAzure月間上限に達しました · 端末の音声を使用します。"},"rakulang_azure_missing":{"vi":"Chưa có khóa Azure hợp lệ · dùng giọng trên máy.","en":"No valid Azure key · using the device voice.","ja":"有効なAzureキーがありません · 端末の音声を使用します。"},"rakulang_azure_bad_region":{"vi":"Vùng Azure không hợp lệ.","en":"Invalid Azure region.","ja":"Azureのリージョンが無効です。"},"rakulang_azure_unavailable":{"vi":"Azure chưa khả dụng · dùng giọng trên máy.","en":"Azure is unavailable · using the device voice.","ja":"Azureを利用できません · 端末の音声を使用します。"},"rakulang_audio_invalid":{"vi":"Audio không hợp lệ.","en":"Invalid audio.","ja":"音声データが無効です。"},"rakulang_azure_network":{"vi":"Azure lỗi hoặc mất mạng · dùng giọng trên máy.","en":"Azure failed or the connection was lost · using the device voice.","ja":"Azureのエラーまたは接続切れです · 端末の音声を使用します。"}}
 RAKU_STRINGS.update({"rakulang_quick_save":{"vi":"Lưu vào sổ tay","en":"Save to notebook","ja":"単語帳に保存"},"rakulang_quick_saved":{"vi":"Đã lưu","en":"Saved","ja":"保存済み"},"rakulang_quick_saving":{"vi":"Đang lưu…","en":"Saving…","ja":"保存中…"},"rakulang_quick_save_error":{"vi":"Chưa lưu được từ. Hãy bấm lưu để thử lại.","en":"Could not save this word. Tap Save to retry.","ja":"保存できませんでした。保存ボタンで再試行してください。"},"rakulang_retry_lookup":{"vi":"Tra lại","en":"Retry lookup","ja":"再検索"}})
+RAKU_STRINGS.update({
+    "rakulang_share":{"vi":"Chia sẻ bài viết","en":"Share article","ja":"記事を共有"},
+    "rakulang_original":{"vi":"Bản gốc","en":"Original","ja":"元の記事"}
+})
 for suffix, language in (("", "en"), ("-vi", "vi"), ("-ja", "ja")):
     resources = ET.Element("resources")
     for key, translations in RAKU_STRINGS.items():
@@ -597,3 +602,51 @@ patch(dual / "data/SubtitleMerger.kt",
 patch(OUT / "app/src/test/java/com/kienhoang/dualsubreplay/data/SubtitleMergerTest.kt",
 "    @Test fun rowSplitInsideAnUntimedCueSeeksNearTheSpokenWord() {\n        val cues =\n            listOf(\n                RawCaptionCue(10_000, 13_500, \"how do we give it a realistic\"),\n                RawCaptionCue(12_000, 15_500, \"enough scenario so it doesn't\"),\n                RawCaptionCue(14_000, 17_000, \"think it's being tested?\"),\n            )\n        val rows = SubtitleMerger.splitLongSegments(SubtitleMerger.merge(cues))\n        val second = rows.first { it.originalText.startsWith(\"it doesn't\") }\n\n        // \"it\" is spoken inside the second cue (12–14 s); the display-time estimate put it after 14 s.\n        assertTrue(\"row starts at ${second.startMs}\", second.startMs in 12_000L until 14_000L)\n    }\n",
 "    @Test fun untimedCueLayoutNeverInventsSpeechAnchors() {\n        val cues = listOf(\n            RawCaptionCue(10_000, 13_500, \"how do we give it a realistic\"),\n            RawCaptionCue(12_000, 15_500, \"enough scenario so it doesn't\"),\n            RawCaptionCue(14_000, 17_000, \"think it's being tested?\"),\n        )\n        val rows = SubtitleMerger.splitLongSegments(SubtitleMerger.merge(cues))\n        assertTrue(rows.isNotEmpty())\n        assertEquals(cues.joinToString(\" \") { it.text }, rows.joinToString(\" \") { it.originalText })\n        assertTrue(rows.all { row -> cues.any { it.startMs == row.startMs } })\n        assertTrue(rows.none { it.originalText.startsWith(\"it doesn't\") })\n    }\n")
+
+# Native media surfaces. Keep the single persistent YouTube WebView and all controls.
+patch(appui, """                    menuButton()
+                    Spacer(Modifier.weight(1f))""", """                    menuButton()
+                    MediaTitle("Rakubidio", state.browserTabs.active?.let { browserTabName(it) } ?: "YouTube",
+                        Modifier.weight(1f))""")
+patch(navigation, 'modifier = Modifier.size(width = 72.dp, height = 48.dp)',
+                  'modifier = Modifier.size(width = 52.dp, height = 48.dp)')
+patch(navigation, 'label = { Text(androidx.compose.ui.res.stringResource(com.kienhoang.dualsubreplay.R.string.rakulang_notebook)) },',
+      '''icon = { Icon(androidx.compose.material.icons.Icons.Outlined.BookmarkBorder, contentDescription = null) },
+                                label = { Text(androidx.compose.ui.res.stringResource(com.kienhoang.dualsubreplay.R.string.rakulang_notebook)) },''')
+patch(navigation, 'import androidx.compose.material.icons.Icons\n',
+      'import androidx.compose.material.icons.Icons\nimport androidx.compose.material.icons.outlined.BookmarkBorder\n')
+patch(navigation, 'Text("Rakubidio", style = MaterialTheme.typography.titleLarge)',
+      'Text("Rakubidio", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)')
+patch(appui, '.shadow(18.dp, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)),',
+      '.shadow(6.dp, RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)),')
+patch(appui, '''shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+        tonalElevation = 8.dp,''',
+      '''shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = 0.dp,''')
+patch(appui, '''text = sourceDescription(state),
+                            style = MaterialTheme.typography.labelLarge,''',
+      '''text = sourceDescription(state),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,''')
+patch(appui, '''contentPadding = androidx.compose.foundation.layout.PaddingValues(6.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),''',
+      '''contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),''')
+subcard = dual / "ui/SubtitleCard.kt"
+patch(subcard, '''width = if (active) 2.dp else 1.dp,
+                color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,''',
+      '''width = 1.dp,
+                color = if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.32f) else Color.Transparent,''')
+patch(subcard, 'if (active) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow',
+      'if (active) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent')
+patch(subcard, 'shape = RoundedCornerShape(10.dp)', 'shape = RoundedCornerShape(17.dp)')
+patch(subcard, '.padding(horizontal = 8.dp, vertical = 7.dp)', '.padding(horizontal = 10.dp, vertical = 11.dp)')
+patch(subcard, 'if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant',
+      'if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceContainerHigh')
+patch(subcard, 'if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface',
+      'if (active) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurfaceVariant')
+patch(subcard, 'lineHeight = (22 * fontScale).sp', 'lineHeight = (24 * fontScale).sp', count=2)

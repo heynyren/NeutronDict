@@ -1,6 +1,6 @@
 package com.kienhoang.dualsubreplay.ui
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
@@ -45,6 +45,8 @@ class NeutronCaptionChunkUiTest {
                 assertTrue("Caption accent must be readable on the light card",contrast>=4.5f)
             } else assertEquals(0xFF8BD4E6.toInt(),colors.primary.toArgb())
             Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp)) {
+                MediaTitle("Rakubidio", "YouTube", Modifier.fillMaxWidth())
+                Spacer(Modifier.height(16.dp))
                 CompactSubtitleCard(row,true,1f,{},activeWordIndex=active,
                     originalColor=MaterialTheme.colorScheme.onSurface,
                     highlightColor=MaterialTheme.colorScheme.primary,
@@ -68,4 +70,43 @@ class NeutronCaptionChunkUiTest {
     }
     @Test fun darkChunkKeepsTheWholeSourcePhrase()=grouped(false)
     @Test fun lightChunkKeepsTheWholeSourcePhrase()=grouped(true)
+
+    private fun article(light:Boolean) {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        studyPreferences(app).edit().putString(APP_COLOR_THEME_PREFERENCE,if(light)"light" else "deep_teal").commit()
+        val title = "春の京都、桜の季節を歩く"
+        val html = articleHtml(app, "https://example.org/news", title, "ja",
+            "京都では、川沿いの桜が見頃を迎えています。早朝から多くの人が散歩を楽しんでいます。\n朝の光が川面に映り、淡いピンクの花びらが風に舞います。\n写真を撮ったり、静かに景色を眺めたり、それぞれの春の過ごし方があります。", light)
+        assertTrue(html.contains("<h1>$title</h1>"))
+        assertFalse(articleHtml(app,"https://example.org","<script>","zh","<script>",light).contains("<script>"))
+        val loaded = java.util.concurrent.atomic.AtomicBoolean(false)
+        var zoom by mutableIntStateOf(100)
+        compose.setContent { DualSubTheme {
+            androidx.compose.material3.Surface(Modifier.fillMaxSize()) {
+                Column(Modifier.safeDrawingPadding()) {
+                    ArticleHeader(title, "example.org", {}, {}, {})
+                    androidx.compose.ui.viewinterop.AndroidView(
+                        modifier=Modifier.weight(1f).fillMaxWidth(),
+                        factory={ context -> android.webkit.WebView(context).apply {
+                            webViewClient = object : android.webkit.WebViewClient() {
+                                override fun onPageFinished(view: android.webkit.WebView, url: String) {
+                                    loaded.set(true)
+                                }
+                            }
+                            loadDataWithBaseURL("https://example.org/news",html,"text/html","UTF-8",null)
+                        } },
+                        update={ it.settings.textZoom=zoom })
+                    ArticleActions(true,zoom,{ zoom=it },{},{},{})
+                }
+            }
+        } }
+        compose.waitUntil(timeoutMillis=15000) { loaded.get() }
+        compose.onNodeWithText("A+").performClick()
+        compose.runOnIdle { assertEquals(110,zoom) }
+        compose.onNodeWithText("A−").performClick()
+        compose.runOnIdle { assertEquals(100,zoom) }
+        saveUiEvidence("article-"+if(light)"light" else "dark")
+    }
+    @Test fun lightArticle()=article(true)
+    @Test fun darkArticle()=article(false)
 }

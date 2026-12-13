@@ -131,39 +131,45 @@
     .khv { font-size: 19px; font-weight: 750; color: var(--accent); text-transform: capitalize; }
     .kmeta { color: var(--ink-3); font-size: 12.5px; margin-top: 2px; }
   </style>
-<link rel="stylesheet" href="media.css"></head>
+<link rel="stylesheet" href="media.css">
+<link rel="stylesheet" href="mobile.css"></head>
 <body>
 
 <header>
   <span class="mark" id="brandMark"></span>
   <span class="nm" data-chu>RaKuLanG</span>
-  <span class="streak" id="streakChip" style="display:none"></span>
+  <button type="button" class="streak" id="streakChip" style="display:none"></button>
+  <button id="navProgress" type="button"><span class="i"></span><span class="t" data-chu>Tiến độ</span></button>
+  <button id="navSettings" type="button"><span class="i"></span><span class="t" data-chu>Cài đặt</span></button>
 </header>
 <div id="mediaBar" hidden class="media-bar">
-  <button id="mediaYouTube" class="btn sm" type="button">▶ YouTube</button>
-  <button id="mediaNews" class="btn sm" type="button" data-chu>▤ Đọc báo</button>
-  <button id="mediaAi" class="btn sm" type="button" data-chu>✦ Trợ lý AI</button>
+  <button id="mediaYouTube" class="btn sm" type="button"><span data-chu>YouTube</span></button>
+  <button id="mediaNews" class="btn sm" type="button"><span data-chu>Đọc báo</span></button>
+  <button id="mediaAi" class="btn sm" type="button"><span data-chu>Trợ lý AI</span></button>
 </div>
 
 <main id="scroller">
 
   <!-- ======================= TRA TỪ ======================= -->
   <section id="viewLookup" class="view show">
-    <div class="card">
-      <div class="rowx" style="gap:8px">
-        <div class="searchfield grow">
-          <input id="q" type="text" placeholder="Nhập từ cần tra…" autocomplete="off" data-chu-ph>
-        </div>
-        <button id="nguBtn" class="btn sm" type="button" style="flex:none"
-                title="Đổi ngôn ngữ học · Anh, Nhật, Trung" data-chu-title></button>
-        <select id="dir" style="width:auto;flex:none"></select>
+    <div class="quick-search">
+      <div class="searchfield grow">
+        <input id="q" type="text" enterkeyhint="search" placeholder="Nhập từ cần tra…" autocomplete="off" data-chu-ph>
+        <button id="clearSearch" type="button" hidden></button>
       </div>
-      <div class="rowx" style="gap:8px;margin-top:10px">
-        <button id="go" class="btn primary grow" type="button" data-chu>Tra</button>
-        <button id="paste" class="btn grow" type="button" data-chu>Dán &amp; tra</button>
+      <button id="paste" class="btn" type="button" data-chu>Dán &amp; tra</button>
+      <button id="go" class="btn primary" type="button" data-chu>Tra</button>
+    </div>
+    <div class="feed-tabs">
+      <button id="discover" type="button" aria-pressed="true" data-chu>Khám phá</button>
+      <button id="savedFeed" type="button" aria-pressed="false" data-chu>Đã lưu</button>
+      <div class="feed-language">
+        <button id="nguBtn" class="btn sm" type="button" title="Đổi ngôn ngữ học · Anh, Nhật, Trung" data-chu-title></button>
+        <select id="dir"></select>
       </div>
     </div>
-
+    <div id="wordFeed"></div>
+    <div id="lookupResults" hidden>
     <div class="segmented" style="margin-bottom:12px">
       <button id="tabWord" class="active" type="button" data-chu>Từ vựng</button>
       <button id="tabDetail" type="button" data-chu>Chi tiết</button>
@@ -174,6 +180,7 @@
       <div id="result" class="empty" data-chu>Nhập một từ để tra, hoặc bấm “Dán &amp; tra”.</div>
       <div id="detail" class="detail" style="display:none"></div>
       <div id="kanji" style="display:none"></div>
+    </div>
     </div>
   </section>
 
@@ -461,10 +468,8 @@
   <button id="navLookup" class="active" type="button"><span class="i"></span><span class="t" data-chu>Tra từ</span></button>
   <button id="navNotebook" type="button"><span class="i"></span><span class="t" data-chu>Sổ tay</span></button>
   <button id="navStudy" type="button"><span class="i"></span><span class="t" data-chu>Học</span></button>
-  <button id="navSettings" type="button"><span class="i"></span><span class="t" data-chu>Cài đặt</span></button>
   <button id="navJlpt" type="button" style="display:none"><span class="i"></span><span class="t">JLPT</span></button>
   <button id="navSpeak" type="button"><span class="i"></span><span class="t" data-chu>Nói</span></button>
-  <button id="navProgress" type="button"><span class="i"></span><span class="t" data-chu>Tiến độ</span></button>
 </nav>
 
 <!-- Thanh hành động khi đang chọn nhiều mục trong sổ tay -->
@@ -618,6 +623,7 @@
 <script src="media-import.js"></script>
 <script src="voice.js"></script>
 <script src="study-listening.js"></script>
+<script src="mobile.js"></script>
 <script src="app.js"></script>
 <dialog id="newsDialog" class="news-dialog" aria-labelledby="newsBrand">
   <header class="news-header">

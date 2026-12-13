@@ -1,10 +1,20 @@
-# RaKuLanG 4.50.0
+# RaKuLanG 4.50.1
+
+## Trang chủ trên Android
+
+Chạm **⇄** cạnh hướng dịch để chuyển lần lượt giữa Anh, Nhật và Trung. Chọn chiều tra ở ô bên cạnh. Trang **Khám phá** có sáu bài từ vựng minh họa cho mỗi ngôn ngữ. Chạm từ để tra, chạm câu để nghe, chạm đúp vào tranh hoặc chạm dấu trang để lưu kèm câu ví dụ. Mục **Đã lưu** lấy nội dung từ sổ tay của ngôn ngữ đang học. Nhấn lại tab Tra từ để cuộn về đầu.
+
+<img src="4.50/home.png" width="340" alt="Bài học tiếng Trung có pinyin ở trang chủ">
 
 ## Đọc báo trên Android
 
 Mở [các bản dựng Android tích hợp](https://github.com/heynyren/NeutronDict/actions/workflows/build-integrated-android.yml?query=branch%3Amain), chọn lần chạy thành công trên main và tải **RaKuLanG-integrated-preview** ở mục Artifacts. Cần đăng nhập GitHub. Giải nén để lấy APK. Nếu đã có bản Preview và Android báo xung đột chữ ký, giữ app đang dùng và chọn **RaKuLanG-companion** nếu máy chưa cài bản này. Các bản có kho dữ liệu cục bộ riêng. Đừng gỡ app cũ khi chưa kiểm tra tiến độ ở bản mới.
 
 Mở **Đọc báo**, chạm tin để đọc, bôi đen một từ để tra hoặc lưu cả câu. Chạm dấu trang để đọc sau ở **Đã lưu**. Chọn **Nguồn tin** để thêm RSS/Atom hoặc đổi tần suất cập nhật. Nguồn có thể gửi ảnh của bài viết. Ảnh được tải khi cuộn đến gần bài đó. Nếu không có ảnh hoặc tải lỗi, ứng dụng dùng tranh minh họa theo chủ đề.
+
+Trong bài, chạm **Dễ đọc** để trình bày lại nội dung thành từng đoạn. Nút **Bản gốc** tải lại trang của báo. Dùng **A−** và **A+** để chỉnh cỡ chữ. Dấu trang ở thanh dưới lưu văn bản để đọc ngoại tuyến. Trang cần đăng nhập, chứa ảnh và nội dung tương tác có thể hiển thị đầy đủ hơn ở bản gốc.
+
+Trong **YouTube**, tiêu đề tab đang mở nằm dưới tên Rakubidio. Chạm vào dòng phụ đề để phát lại, nhấn vào từ để tra khi đã bật chế độ học từ.
 
 Ảnh màn hình dưới đây dùng tiêu đề và nguồn tin giả lập để kiểm thử.
 
