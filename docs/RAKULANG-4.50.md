@@ -1,4 +1,4 @@
-# RaKuLanG 4.50.1
+# RaKuLanG 4.50.2
 
 ## Trang chủ trên Android
 
@@ -31,3 +31,11 @@ Shiro đồng hành trong N5, N4, N3, N2 và Kaiwa. Gấu được dựng bằng
 Giải nén gói Mac bên ngoài thư mục hiện tại. Chạy `Cap-nhat-RaKuLanG.command`, chọn đúng thư mục extension đang dùng rồi tải lại tiện ích trong hồ sơ trình duyệt cũ. Giữ nguyên ID tiện ích. APK trong gói Mac là bản tiêu chuẩn. Để dùng Đọc báo, chọn bản Android tích hợp phía trên.
 
 Xem thêm [hướng dẫn sao lưu và dùng chung Apps Script](RAKULANG-4.49.md).
+
+## Trợ lý AI trong từ điển
+
+Trong APK tích hợp, mở **Trợ lý AI** và vào cài đặt trong bảng chat. Dùng khóa cá nhân từ [Google AI Studio](https://aistudio.google.com/apikey) với Gemini Flash-Lite hoặc từ [OpenRouter](https://openrouter.ai/keys) với `openrouter/free`. Kiểm tra giới hạn và giá trong tài khoản nhà cung cấp trước khi sử dụng. Khóa được lưu mã hóa trên máy, dùng chung với bảng AI của YouTube trong cùng bản cài.
+
+Chạm **AI** ở bài từ vựng hoặc biểu tượng lấp lánh trong kết quả tra, bản dịch, sổ tay và thẻ học. Chạm gợi ý trong bảng để gửi yêu cầu giải thích nghĩa, cách đọc, cách dùng và lấy ví dụ. Kiểm tra tên dịch vụ và cuộc trò chuyện đang chọn trước khi gửi. Mở cuộc trò chuyện mới nếu muốn tách lịch sử.
+
+Khi gửi gợi ý, từ điển cung cấp từ, cách đọc, nghĩa và câu ví dụ nếu có. Bảng chat cũng có thể sử dụng lịch sử và bộ nhớ theo cài đặt. Không nhập khóa API vào ghi chú, ô chat hoặc Apps Script. APK tiêu chuẩn giữ cách mở Gemini ngoài ứng dụng.

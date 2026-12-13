@@ -21,6 +21,7 @@ try{
  p.on("pageerror",e=>errors.push(e.message));
  await p.addInitScript(()=>{
    window.Capacitor={Plugins:{NeutronMedia:{
+     openAssistant:async args=>window.assistant=args,
      news:async()=>({articles:[],bookmarks:[],feeds:[]}),inbox:async()=>({items:[]}),pastelTheme:async()=>({key:"blue"}),
      interfaceLanguage:async()=>({language:"vi",explicit:true}),
      voiceSettings:async()=>({enabled:false,region:"japaneast",hasKey:false})
@@ -48,6 +49,12 @@ try{
    speak=(word,audio,lang)=>window.spoken.push([word,lang]);
    lookup=async(word,dict)=>[{dict,word,means:["tra thử"]}];
  });
+ assert.equal(await p.evaluate(()=>window.assistant),undefined);
+ await p.locator(".word-actions .ask-word").first().tap();
+ const request=await p.evaluate(()=>window.assistant);
+ assert.equal(request.language,"zh");
+ assert.match(request.context,/樱花.*\n公园里的樱花开了。/);
+ assert.ok(request.question);
  await p.locator(".word-actions button").first().tap();
  assert.deepEqual(await p.evaluate(()=>window.spoken),[["樱花","zh"]]);
  const photo=p.locator(".word-photo").first();
@@ -61,8 +68,12 @@ try{
  assert.equal(entry.note,"tự viết");
  assert.equal(entry.srs.lv,3);
  assert.equal(entry.cauNghe.cau,"公园里的樱花开了。");
+ await p.locator(".word-actions .ask-word").first().tap();
+ assert.doesNotMatch(await p.evaluate(()=>window.assistant.context),/tự viết|srs|due/);
  await p.locator(".word-title").click();
  await p.waitForSelector("#result li");
+ await p.locator("#result .ask-word").click();
+ assert.match(await p.evaluate(()=>window.assistant.context),/tra thử/);
  assert.equal(await p.locator("#q").inputValue(),"樱花");
  await p.locator("#clearSearch").click();
  await cycleSaved();

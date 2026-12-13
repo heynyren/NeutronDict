@@ -33,7 +33,7 @@ import com.kienhoang.dualsubreplay.R
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = back) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.rakulang_return)) }
         MediaTitle(host.removePrefix("www."), title, Modifier.weight(1f))
-        IconButton(onClick = share) { Icon(Icons.Outlined.Share, stringResource(R.string.rakulang_share)) }
+        IconButton(onClick = share) { Icon(Icons.Outlined.Share, stringResource(R.string.rakulang_article_share)) }
         FilledTonalButton(onClick = ai, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("✦ AI") }
         Spacer(Modifier.width(5.dp))
     }

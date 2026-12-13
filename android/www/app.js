@@ -2352,6 +2352,7 @@ async function renderWord(entries) {
     const spk = nutIcon("speaker-high", T("Phát âm"), "", 19);
     spk.addEventListener("click", () => speak(en.word, en.audio));
     left.appendChild(spk);
+    if (coTroLy()) left.appendChild(nutTroLy({word:en.word, reading:en.reading, means:nghia, src:srcSnap}));
     if (en.reading) {
       const r = el("span", "r", en.reading);
       r.style.marginLeft = "4px";
@@ -2588,6 +2589,7 @@ async function showTranslate(text) {
     hd.style.alignItems = "flex-start";
     const traiTr = el("div", "grow");
     traiTr.appendChild(el("div", "tr", banDich.join(" / ")));
+    if (coTroLy()) traiTr.appendChild(nutTroLy({word:text, means:banDich}));
     if (daCo && daCo.mEdit) traiTr.appendChild(nhanDaSua());
     hd.appendChild(traiTr);
 
@@ -3276,8 +3278,36 @@ async function chepChu(chu) {
  * Chép hỏng thì KHÔNG mở Gemini. Mở ra một ô trống mà chẳng có gì để dán chỉ
  * làm người ta tưởng đã xong rồi loay hoay ở đầu bên kia.
  */
+function coTroLy() {
+  return typeof Plugins.NeutronMedia?.openAssistant === "function";
+}
+
+// Only pass learning fields to the native assistant. No notebook dump, notes,
+// page URLs, settings or provider credentials cross this bridge.
+async function hoiTu(it) {
+  dungDongHo();
+  const word = String(it.word || "").trim().slice(0,4000);
+  const example = it.example || it.cauNghe?.cau || it.src?.cau || "";
+  const means = Array.isArray(it.means) ? it.means.map(meanToStr).slice(0,6).join(" · ") : it.meaning;
+  const context = [word, example, it.reading, means]
+    .filter(v => typeof v === "string" && v.trim())
+    .map(v => v.replace(/https?:\/\/\S+/gi,"").replace(/\s+/g," ").trim().slice(0,4000)).join("\n");
+  try {
+    await Plugins.NeutronMedia.openAssistant({context, language:NGU,
+      question:T("Giải thích nghĩa, cách đọc và cách dùng. Cho một ví dụ khác.")});
+  } catch(e) { toast(T("Không mở được trợ lý AI."), "bad"); }
+}
+
+function nutTroLy(it) {
+  const b=nutIcon("sparkle",T("Hỏi AI"),"ask-word",19);
+  b.setAttribute("aria-label",b.title);
+  b.onclick=ev=>{ev.stopPropagation(); hoiTu(it);};
+  return b;
+}
+
 async function moGemini(it, tenSo) {
   if (!it || !it.word) return;
+  if (coTroLy()) return hoiTu(it);
   dungDongHo();                 // sang Gemini đọc thì cũng thôi là truy xuất
   const loi = window.HoiGemini.loiHoi(it, phuGemini(it, tenSo));
   if (!(await chepChu(loi))) {
@@ -3296,6 +3326,7 @@ async function moGemini(it, tenSo) {
 
 /** Nút "hỏi Gemini" trong thẻ sổ tay. Thẻ học dùng nút riêng ở HTML (#stGemini). */
 function nutGemini(it, tenSo) {
+  if (coTroLy()) return nutTroLy(it);
   const b = nutIcon("sparkle", T("Hỏi Gemini về từ này kèm ngữ cảnh đã lưu"), "gemini", 18);
   b.addEventListener("click", (ev) => { ev.stopPropagation(); moGemini(it, tenSo); });
   return b;
@@ -5341,7 +5372,7 @@ function gaiIcon() {
   gan("tabWord", "book-open-text", "Từ vựng");
   gan("tabDetail", "article", "Chi tiết");
   gan("stSrc", "link-simple", "Mở nguồn", 15);
-  gan("stGemini", "sparkle", "Hỏi Gemini", 15);
+  gan("stGemini", "sparkle", coTroLy() ? "Hỏi AI" : "Hỏi Gemini", 15);
   gan("stEdit", "pencil-simple", "Sửa", 15);
   gan("stReveal", "eye", "Hiện nghĩa", 19);
   gan("gForgot", "arrow-counter-clockwise", "Quên", 18);

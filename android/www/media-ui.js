@@ -95,6 +95,8 @@
       } else if (request.op === "save") {
         // Request stays inside the live Capacitor instance; no second notebook writer.
         result = await importItem({...raw,id:raw.id || crypto.randomUUID()});
+        window.Mobile?.refresh();
+        if(manHienTai==="Notebook") await drawNotebook();
       } else if (request.op === "drain") {
         await drain(); result={ok:true};
       } else throw new Error(T("Thao tác không hợp lệ."));
@@ -305,10 +307,12 @@
     };
     byId("mediaAi").onclick=()=>{
       dungDongHo();
-      const screen=document.querySelector(".view.show");
-      const context=(window.getSelection()?.toString() || screen?.innerText || "").slice(0,14000);
-      // Never read values from settings fields (tokens, URLs, keys).
-      native().openAssistant({context:T2("Màn hình {screen}",{screen:manHienTai})+"\n"+context,language:NGU}).catch(notifyError);
+      const selected=manHienTai==="Settings" ? "" : window.getSelection()?.toString().trim();
+      if(selected) return hoiTu({word:selected});
+      if(manHienTai==="Study" && theCardHienTai()) return hoiTu(theCardHienTai());
+      if(manHienTai==="Lookup" && byId("q").value.trim()) return hoiTu({word:byId("q").value});
+      const context=manHienTai==="Jlpt" ? byId("jlptRoot").innerText.slice(0,4000) : "";
+      native().openAssistant({context,language:NGU}).catch(notifyError);
     };
     byId("newsClose").onclick=()=>byId("newsDialog").close();
     byId("newsRefresh").onclick=()=>refresh(true);

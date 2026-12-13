@@ -156,7 +156,14 @@ window.Mobile = (() => {
     const find=action("search",T("Tra"),open);
     find.append(el("span","",T("Tra")));
     const send=action("share",T("Chia sẻ"),()=>share([word,reading,meaning,example,translation].filter(Boolean).join("\n")));
-    buttons.append(play,find,send);
+    buttons.append(play,find);
+    if(coTroLy()) {
+      const ask=action("mediaAi",T("Hỏi AI"),()=>hoiTu(item));
+      ask.classList.add("ask-word");
+      ask.append(el("span","","AI"));
+      buttons.append(ask);
+    }
+    buttons.append(send);
     let busy=false;
     async function save(){
       if(busy || known) return;

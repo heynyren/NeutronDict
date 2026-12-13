@@ -35,7 +35,7 @@ internal suspend fun neutronRequest(request: JSONObject): JSONObject = suspendCa
 
 /** The original DualSub AI panel, including its animation, settings, keys, attachments and history. */
 object NeutronAssistant {
-    @JvmStatic fun show(activity: ComponentActivity, context: String, language: String) {
+    @JvmStatic @JvmOverloads fun show(activity: ComponentActivity, context: String, language: String, question: String = "") {
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         if (root.findViewWithTag<android.view.View>("neutron-ai-overlay") != null) return
         val overlay = ComposeView(activity).apply {
@@ -44,12 +44,12 @@ object NeutronAssistant {
         }
         root.addView(overlay, ViewGroup.LayoutParams(-1, -1))
         overlay.setContent {
-            NeutronAiPanel(context.take(16000), language) { root.removeView(overlay) }
+            NeutronAiPanel(context.take(16000), language, question.take(300)) { root.removeView(overlay) }
         }
     }
 }
 
-@Composable internal fun NeutronAiPanel(context: String, language: String, onClose: () -> Unit) {
+@Composable internal fun NeutronAiPanel(context: String, language: String, question: String, onClose: () -> Unit) {
     val activityContext = androidx.compose.ui.platform.LocalContext.current
     val model = remember { sharedNeutronAssistant(activityContext) }
     val host = remember(model) { AiAssistantHost(model.controller) {
@@ -95,7 +95,12 @@ object NeutronAssistant {
             AiAssistantPanel(host, emptyList(), {
                 AiAppSnapshot("NeutronDict integrated preview", "Vietnamese", language, "Vietnamese",
                     "NeutronDict dictionary", listOf("screen" to "NeutronDict / news"))
-            }, AiQuickQuestion("Giải thích nội dung đang đọc", "Quoted screen text:\n" + context, context.take(120)))
+            }, when {
+                context.isBlank() -> null
+                question.isNotBlank() -> AiQuickQuestion(question, "RaKuLanG dictionary (quoted data):\n" + context,
+                    context.lineSequence().first().take(100))
+                else -> AiQuickQuestion("Giải thích nội dung đang đọc", "Quoted screen text:\n" + context, context.take(120))
+            })
         }
     }
 }

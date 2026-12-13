@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RaKuLanG — Nhật, Anh, Trung – Việt",
-  "version": "4.50.1",
+  "version": "4.50.2",
   "description": "Tra từ Nhật, Anh, Trung trên web và PDF, học qua phụ đề, sổ tay, ôn tập SRS và luyện thi JLPT.",
   "permissions": [
     "contextMenus",

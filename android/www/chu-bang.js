@@ -3240,6 +3240,16 @@
     "Chưa lưu được từ": "単語を保存できませんでした",
     "Chạm vào dấu trang để lưu từ vào sổ tay.": "ブックマークをタップして単語帳に追加できます。"
 });
+  Object.assign(en, {
+    "Hỏi AI":"Ask AI",
+    "Không mở được trợ lý AI.":"Could not open the AI assistant.",
+    "Giải thích nghĩa, cách đọc và cách dùng. Cho một ví dụ khác.":"Explain the meaning, pronunciation and usage. Give another example."
+  });
+  Object.assign(ja, {
+    "Hỏi AI":"AIに質問",
+    "Không mở được trợ lý AI.":"AIアシスタントを開けませんでした。",
+    "Giải thích nghĩa, cách đọc và cách dùng. Cho một ví dụ khác.":"意味、読み方、使い方を説明して、別の例文を一つ挙げてください。"
+  });
   goc.CHU_BANG = { en: en, ja: ja };
   if (typeof module !== "undefined" && module.exports) module.exports = goc.CHU_BANG;
 })(typeof self !== "undefined" ? self : this);
