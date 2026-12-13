@@ -1,0 +1,85 @@
+package com.neutrondict.app.media
+
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
+import com.getcapacitor.JSObject
+import com.getcapacitor.PluginCall
+import com.kienhoang.dualsubreplay.assistant.*
+import kotlinx.coroutines.*
+import java.security.MessageDigest
+
+/** Short, text-only conversations. No assistant tools, memory, files or saved chats. */
+object ShiroChat {
+    private val http by lazy { AiHttpTransport() }
+
+    @JvmStatic fun handle(activity: ComponentActivity, call: PluginCall) {
+        activity.lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val prefs = activity.getSharedPreferences(AI_SETTINGS_PREFERENCES, 0)
+                val current = readAiAssistantSettings(prefs)
+                val provider = current.provider
+                val storage = SharedPreferencesSecretStorage(activity.getSharedPreferences(AI_KEYS_PREFERENCES, 0))
+                val keys = AiKeyStore(storage, KeystoreSecretCipher())
+                val saved = keys.keys(provider)
+                val checked = saved.firstNotNullOfOrNull { it.checkedSetup }
+                val settings = if (checked == null) current else aiModelsKeptFromChecks(current, mapOf(provider to checked))
+                val setup = aiCheckedSetup(settings, provider)
+                val selected = saved.firstOrNull { it.checkedSetup == setup }
+                if (!settings.enabled || selected == null || chatCompletionsUrl(settings.baseUrlFor(provider)) == null) {
+                    call.resolve(JSObject().put("error", "setup"))
+                    return@launch
+                }
+                // Refuse a stale dialog if the destination changed in the full assistant.
+                val fingerprint = MessageDigest.getInstance("SHA-256")
+                    .digest((provider.key + "\n" + setup + "\n" + selected.id).toByteArray())
+                    .joinToString("") { "%02x".format(it) }
+                if (call.getBoolean("status", false) == true) {
+                    val result = JSObject()
+                    result.put("provider", activity.getString(provider.labelRes))
+                    result.put("model", settings.modelFor(provider))
+                    result.put("destination", fingerprint)
+                    call.resolve(result)
+                    return@launch
+                }
+                if (call.getString("destination") != fingerprint) {
+                    call.resolve(JSObject().put("error", "setup"))
+                    return@launch
+                }
+                val incoming = requireNotNull(call.data.optJSONArray("messages"))
+                require(incoming.length() in 2..10 && incoming.length() % 2 == 0)
+                val turns = (0 until incoming.length()).map { i ->
+                    val role = when {
+                        i == 0 -> AiRole.SYSTEM
+                        i % 2 == 1 -> AiRole.USER
+                        else -> AiRole.ASSISTANT
+                    }
+                    val text = incoming.getJSONObject(i).getString("content")
+                    require(text.isNotBlank() && text.length <= 5000)
+                    AiWireMessage(role, text)
+                }
+                val secret = keys.load(provider, selected.id) as? StoredAiKey.Found
+                if (secret == null) {
+                    call.resolve(JSObject().put("error", "setup"))
+                    return@launch
+                }
+                val reply = http.complete(AiChatRequest(
+                    baseUrl = settings.baseUrlFor(provider), model = settings.modelFor(provider),
+                    apiKey = secret.key, messages = turns, format = provider.format, timeoutMs = 60000L,
+                ))
+                val text = reply.text.replace(secret.key, "…").take(12000)
+                call.resolve(JSObject().put("text", text))
+            } catch (e: AiChatException) {
+                val code = when (e.kind) {
+                    AiErrorKind.NO_KEY, AiErrorKind.INVALID_KEY, AiErrorKind.KEY_UNREADABLE -> "setup"
+                    AiErrorKind.RATE_LIMITED, AiErrorKind.NO_CREDIT -> "quota"
+                    else -> "failed"
+                }
+                call.resolve(JSObject().put("error", code))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                call.resolve(JSObject().put("error", "failed"))
+            }
+        }
+    }
+}

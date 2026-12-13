@@ -37,6 +37,8 @@ public class MediaPlugin extends Plugin {
             call.resolve();
         });
     }
+    @PluginMethod public void shiroChat(PluginCall call) { ShiroChat.handle(getActivity(), call); }
+
     @PluginMethod public void openAssistant(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             com.kienhoang.dualsubreplay.ui.NeutronAssistant.show(getActivity(), call.getString("context", ""), call.getString("language", "ja"), call.getString("question", ""));

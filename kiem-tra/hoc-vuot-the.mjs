@@ -80,6 +80,13 @@ await page.waitForFunction(() => document.getElementById("studyOverlay").classLi
 await cho(200);
 
 soat("Shiro đồng hành ngay cả khi tắt tiếng", await page.locator('#stShiro[data-mood="study"] [data-outfit="n3"]').isVisible());
+await page.locator("#stShiro .st-mascot").click();
+await page.locator("#scLocal").waitFor();
+await page.locator("#scKey").fill("fake-test-data");
+await page.keyboard.press("Escape");
+await page.locator("#shiroChat").waitFor({state:"hidden"});
+soat("Esc chỉ đóng chat, xóa khóa chưa nhập xong và giữ nguyên buổi học",
+  await page.locator("#studyOverlay").isVisible() && await page.locator("#scKey").inputValue()==="" && (await trang()).ls===0);
 console.log("Vuốt ngắn");
 {
   await page.keyboard.press("Space"); await cho(150);

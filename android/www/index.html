@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="ngu-phap.css">
   <link rel="stylesheet" href="jlpt.css">
   <link rel="stylesheet" href="study-shiro.css">
+  <link rel="stylesheet" href="shiro-chat.css">
   <style>
     /* ----------------------------------------------------------------------
        Khung của app điện thoại: đầu cố định, thân cuộn, thanh tab dưới đáy.
@@ -329,7 +330,7 @@
     <div id="stProg" class="t-small muted" style="text-align:center;margin-bottom:10px"></div>
 
     <div id="stShiro" hidden>
-      <span class="st-mascot" aria-hidden="true"></span>
+      <button type="button" class="st-mascot" aria-haspopup="dialog" aria-controls="shiroChat"></button>
       <div class="st-bubble"><div id="stHieuUng" class="st-hieuung" aria-hidden="true"></div><b>Shiro</b><span class="st-line" role="status" aria-atomic="true"></span></div>
     </div>
     <div id="stGrammar" class="card" style="display:none" data-khong-vuot-tab></div>
@@ -627,6 +628,7 @@
   <script src="jlpt-cau-hoi.js"></script>
   <script src="jlpt-theme.js"></script>
   <script src="study-shiro.js"></script>
+  <script src="shiro-chat.js"></script>
   <script src="jlpt-canh-gioi.js"></script>
   <script src="jlpt-nhac.js"></script>
   <script src="jlpt-language.js"></script>

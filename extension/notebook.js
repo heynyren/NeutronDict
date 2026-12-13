@@ -3775,6 +3775,7 @@ document.addEventListener("keydown", (e) => {
  * kể cả khi keydown đã bị chặn. Phím cách trong buổi học thuộc về phimHoc, không phải nút.
  */
 document.addEventListener("keyup", (e) => {
+  if ($("shiroChat").open || e.target.closest?.(".st-mascot")) return;
   if (e.key !== " " || !ovl.classList.contains("show")) return;
   const t = e.target;
   if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;

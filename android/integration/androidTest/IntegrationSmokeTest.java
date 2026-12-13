@@ -234,6 +234,21 @@ public class IntegrationSmokeTest {
             scenario.onActivity(activity -> assertNotNull(activity.findViewById(android.R.id.content).findViewWithTag("neutron-ai-overlay")));
         }
     }
+    @Test public void shiroChatOffersSetupWithoutExposingSecrets() throws Exception {
+        try(ActivityScenario<com.neutrondict.app.MainActivity> scenario=ActivityScenario.launch(com.neutrondict.app.MainActivity.class)){
+            ready(scenario);
+            evaluate(scenario,"window.__shiroStatus=null;Capacitor.Plugins.NeutronMedia.shiroChat({status:true}).then(r=>window.__shiroStatus=r)");
+            long deadline=System.currentTimeMillis()+10000;
+            while(!"true".equals(evaluate(scenario,"!!window.__shiroStatus"))&&System.currentTimeMillis()<deadline)Thread.sleep(100);
+            assertEquals("true",evaluate(scenario,"window.__shiroStatus?.error==='setup' && Object.keys(__shiroStatus).length===1"));
+            evaluate(scenario,"StudyShiro.card({_d:'nhin',word:'猫'},false);document.querySelector('#stShiro .st-mascot').click()");
+            deadline=System.currentTimeMillis()+10000;
+            while(!"true".equals(evaluate(scenario,"!!document.querySelector('#scActivate').getClientRects().length")) && System.currentTimeMillis()<deadline)Thread.sleep(100);
+            assertEquals("true",evaluate(scenario,"document.getElementById('shiroChat').open && !!document.querySelector('#scActivate').getClientRects().length && !document.querySelector('#scKey').getClientRects().length"));
+            evaluate(scenario,"StudyShiro.reset()");
+        }
+    }
+
     @Test public void launchesNeutronDictAndRegistersModuleActivities() throws Exception {
         Context context=ApplicationProvider.getApplicationContext();
         context.getPackageManager().getActivityInfo(new android.content.ComponentName(context,com.kienhoang.dualsubreplay.MainActivity.class),0);

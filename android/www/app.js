@@ -1958,7 +1958,7 @@ function show(view, huong) {
   veNav();
   veThanhChonNb();
 
-  if (view !== "Study") { window.StudyShiro.quiet(); dungNgheTrongHoc(); }
+  if (view !== "Study") { window.ShiroChat.minimize(); window.StudyShiro.quiet(); dungNgheTrongHoc(); }
   if (view !== "Study" && window.NhipDoc) window.NhipDoc.dung();
   if (view !== "Jlpt" && window.JlptUI) window.JlptUI.tamDung();
   if (view !== "Study")  if (view === "Notebook") { drawNotebook().then(boiNguCanhCu); pullAndRefresh(); }
@@ -1997,6 +1997,7 @@ window.ChamVuot.vuotDoiTab(
 
 /* --- nút Quay lại của Android --- */
 window.ChamVuot.nutQuayLai(() => {
+  if (window.ShiroChat.back()) return true;
   // Ảnh nằm trên cùng nên đóng trước tiên — nó mở được từ ngay trong phiếu sửa,
   // đóng phiếu trước thì ảnh vẫn phủ kín màn và người dùng vẫn kẹt.
   if (dongAnhXem()) return true;

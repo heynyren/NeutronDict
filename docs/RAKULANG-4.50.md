@@ -1,4 +1,4 @@
-# RaKuLanG 4.53.0
+# RaKuLanG 4.54.0
 
 ## Thiết lập và học ngoại tuyến
 
@@ -33,6 +33,18 @@ Mở **Học ngay** hoặc **Ôn từng đường** ở Sổ tay. Shiro đi cùn
 <img src="4.50/study-shiro.png" width="285" alt="Shiro cùng học từ 花見"> <img src="4.50/study-shiro-retry.png" width="285" alt="Shiro động viên sau khi chọn nhầm từ">
 
 Lời thoại đi theo ngôn ngữ giao diện trong cả năm lựa chọn Việt, Anh, Nhật, Trung và Hàn. Lời thoại và hình động nằm sẵn trên máy. Giọng đọc dùng hệ thống phát âm sẵn có. Tắt **Phát chuông và lời cổ vũ** trong Cài đặt để chỉ xem chữ và hình. Khi bài nghe tiếp theo tự phát, Shiro nhường lời để bạn tập trung nghe câu.
+
+### Trò chuyện với Shiro
+
+Chạm vào Shiro có dấu ba chấm để mở hộp chat ở cuối màn hình. Bạn có thể soạn câu hỏi hoặc chọn **Gợi ý**, **Ví dụ**. Muốn Shiro biết bạn đang học từ nào, đánh dấu **Kèm từ đang học** trước khi gửi. Nhấn mũi tên xuống để thu nhỏ, mở lại khi cần. Phím Esc hoặc nút Quay lại đóng hộp chat trước khi thoát bài học.
+
+<img src="4.50/shiro-chat.png" width="310" alt="Ví dụ trò chuyện với Shiro về từ 花見">
+
+Hình minh họa dùng câu trả lời mô phỏng.
+
+- **APK tích hợp** dùng nhà cung cấp và mô hình đã xác thực trong phần AI của YouTube. Nếu chưa thiết lập, chọn **Cài đặt AI**, bật AI và kiểm tra khóa, rồi quay lại chạm Shiro. Khóa nằm trong kho khóa của Android.
+- **Chrome, Edge và APK tiêu chuẩn** hỗ trợ Gemini và OpenRouter. Chọn dịch vụ, nhập khóa rồi chọn **Dùng cho phiên này**. Chỉ cấp quyền kết nối tới dịch vụ đã chọn. Khóa được giữ trong bộ nhớ của trang. Bấm biểu tượng mũi tên vòng để quên khóa hoặc chuyển dịch vụ.
+- **Dữ liệu** chỉ được gửi tới dịch vụ khi bấm Gửi hoặc nhấn Enter trong ô nhập. Mỗi yêu cầu gồm câu hỏi, ngôn ngữ, tối đa bốn lượt hỏi đáp gần nhất và từ đang học nếu bạn chọn gửi kèm. Từ đã gửi có thể còn trong ngữ cảnh của lượt trước. Bấm thùng rác để bắt đầu lại. Chuyển thẻ hoặc kết thúc buổi học cũng xóa cuộc trò chuyện trên thiết bị. Dịch vụ AI áp dụng chính sách lưu trữ và hạn mức riêng. Chat cần mạng. Bạn vẫn ôn bài và nhận lời cổ vũ ngoại tuyến được.
 
 ## Shiro trên hành trình học tiếng Nhật
 

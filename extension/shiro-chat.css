@@ -1,0 +1,57 @@
+#stShiro button.st-mascot {
+  padding:0; border:0; cursor:pointer; pointer-events:auto; border-radius:50%;
+  color:var(--accent); touch-action:manipulation;
+}
+#stShiro button.st-mascot::after {
+  content:"•••"; position:absolute; right:-1px; bottom:2px; padding:0 4px;
+  background:var(--surface); color:var(--accent); border:1px solid var(--accent-line);
+  box-shadow:0 2px 6px #17313b16; border-radius:9px 9px 9px 2px; font:bold 11px/15px system-ui;
+}
+#shiroChat {
+  border:1px solid var(--line); padding:0; border-radius:24px; margin:auto 18px max(16px,env(safe-area-inset-bottom)) auto;
+  width:min(410px,calc(100% - 36px)); max-width:none; max-height:calc(100dvh - 32px);
+  color:var(--ink); background:var(--surface); box-shadow:0 15px 64px #0415252e;
+  text-align:left; overscroll-behavior:contain; overflow:auto;
+}
+#shiroChat[open] {display:flex; flex-direction:column;}
+#shiroChat::backdrop {background:#071c2a30;}
+#shiroChat [hidden] {display:none!important}
+#shiroChat :is(button,textarea,input,select) {font:inherit;color:inherit;}
+#shiroChat button {cursor:pointer;display:inline-grid;place-items:center;}
+#shiroChat button:disabled {cursor:default;opacity:.5}
+#shiroChat button:not(.btn) {border:0;padding:0;background:none;border-radius:50%;width:36px;height:36px;flex:none;}
+#shiroChat button:not(.btn):hover {background:var(--surface-2)}
+.sc-head {display:flex;gap:4px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line-soft)}
+.sc-title {flex:1;min-width:0;padding-left:4px;font-size:17px;}
+#scModel {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--ink-2)}
+.sc-face {width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 2px #17313b1c)}
+#scSetup,#scForm {padding:12px 15px 15px}
+#scSetup p,#scForm small {font-size:12px;line-height:1.4;color:var(--ink-2)}
+#scSetup select,#scSetup input {display:block;box-sizing:border-box;font-size:16px;width:100%;background:var(--surface-2);padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+#scSetup button.btn {color:var(--accent-ink)}
+#scMessages {min-height:88px;max-height:clamp(120px,37dvh,360px);overflow:auto;overscroll-behavior:contain;padding:16px 14px 4px;scrollbar-width:thin}
+#scMessages>div {border-radius:15px;padding:10px 13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;font-size:15px;max-width:90%;width:fit-content;margin-bottom:10px;}
+#scMessages .sc-bot {background:var(--surface-2);border-bottom-left-radius:3px}
+#scMessages .sc-user {background:var(--accent-fill);color:var(--accent-ink);margin-left:auto;border-bottom-right-radius:3px}
+#scStatus:not(:empty) {padding:6px 16px 12px;font-size:13px;color:var(--ink-2)}
+#shiroChat .sc-chips {display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+#shiroChat .sc-chips :is(label,button) {display:flex;flex:none;align-items:center;white-space:nowrap;gap:6px;height:33px;width:auto;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0 11px;font-size:13px;cursor:pointer}
+.sc-chips label:has(input:checked) {background:var(--accent-soft)}
+.sc-chips input {accent-color:var(--accent);margin:0}
+.sc-compose {display:flex;align-items:center;gap:8px;padding:7px 8px 7px 13px;background:var(--surface-2);border-radius:19px;}
+#shiroChat #scAsk {display:block;min-width:0;flex:1;resize:none;min-height:0;height:47px;box-sizing:border-box;border:none;background:none;font-size:16px;line-height:1.25;padding:3px 0;outline:none}
+.sc-compose:focus-within {box-shadow:0 0 0 2px var(--accent-line)}
+#shiroChat #scSend {background:var(--accent-fill);color:var(--accent-ink);width:39px;height:39px;transform:rotate(-90deg)}
+#scForm small {display:block;margin:8px 2px 0;font-size:11px}
+@media(max-width:600px){
+  #shiroChat {width:calc(100% - 16px);margin:auto auto max(8px,env(safe-area-inset-bottom));max-height:calc(100dvh - 16px)}
+}
+@media(max-height:520px){
+  #scForm {padding:6px 10px 9px}
+  .sc-head {padding:4px 9px}
+  #scMessages {padding:6px 10px;min-height:62px}
+}
+#scGetKey {display:inline-block;margin:0 10px 8px 0;color:var(--accent);font-size:14px}
+#shiroChat .sc-chips button {text-align:center}
+#shiroChat .sc-chips label {gap:4px}
+#scSetup {overflow-wrap:anywhere}

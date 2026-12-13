@@ -74,6 +74,7 @@
     if (host.nextElementSibling !== header) header.before(host);
   }
   function reset() {
+    g.ShiroChat.bind(null);
     quiet();
     clearTimeout(returning);
     returning = state = prompt = null;
@@ -84,6 +85,7 @@
   }
 
   function card(it, review) {
+    g.ShiroChat.bind(it);
     const mode = Object.hasOwn(outfits, it._d) ? it._d : "nhin";
     if (mode === "nghe") quiet();
     toHeader();
@@ -126,6 +128,7 @@
   }
 
   function finish() {
+    g.ShiroChat.bind(null);
     toHeader();
     prompt = { mood: "done", look: outfits.done, row: pick("done") };
     if (!returning) paint(prompt);
