@@ -201,9 +201,10 @@
     const [x,y] = tranh[id];
     const zoom = Math.min(1, Math.max(0, buoc));
     const w = 621 - zoom * 118, h = 411 - zoom * 78;
+    const canh = ["n3","n5"].includes(id) && goc.innerWidth < 650 ? "xMaxYMid" : "xMidYMid";
     return '<svg class="jl-tranh" aria-hidden="true" viewBox="' +
       [x + zoom * 70,y + zoom * 36,w,h].join(" ") +
-      '" preserveAspectRatio="xMidYMid slice"><image width="1254" height="1254" href="jlpt/hanh-trinh.webp"/></svg>';
+      '" preserveAspectRatio="' + canh + ' slice"><image width="1254" height="1254" href="jlpt/hanh-trinh.webp"/></svg>';
   }
 
   function veChonMan() {

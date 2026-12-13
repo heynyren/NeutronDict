@@ -765,7 +765,7 @@ body.jlpt-toan .side { display: none; }
 .jl-chon .jl-the-emoji,.jl-chon .jl-the::after { display:none; }
 .jl-chon .jl-the-phu { background:linear-gradient(to top,#091831fa,#091831ba 36%,#09183100 74%); }
 .jl-chon .jl-the .jl-the-thong { max-width:100%; gap:5px; padding-right:0; }
-.jl-chon .jl-the-ten { font-size:clamp(18px,1.55vw,22px); letter-spacing:-.02em; text-wrap:balance; }
+.jl-chon .jl-the .jl-the-ten { font-size:clamp(18px,1.75vw,24px); letter-spacing:-.02em; text-wrap:balance; }
 .jl-chon .jl-the-mo { line-height:1.42; font-size:13px; opacity:.96; text-wrap:pretty; }
 .jl-chon .jl-the-cap { position:absolute; top:16px; left:16px; padding:6px 12px; background:#10223bdd; color:white; opacity:1; }
 .jl-dia-danh { position:absolute; top:15px; right:16px; background:#9c3026; border:1px solid #ffecbf; box-shadow:0 2px 9px #0002; border-radius:5px; color:#fff7de; font:600 14px/1.35 serif; writing-mode:vertical-rl; padding:6px 3px; letter-spacing:.12em; }

@@ -887,7 +887,7 @@ async function nguHienTai() {
 
 let nguHen = "";
 function scheduleSync(ngu) {
-  // Nhớ ngôn ngữ vừa đổi để chỉ đẩy đúng cloud đó; không rõ thì đẩy cả hai.
+  // Gộp các lượt lưu liên tiếp trước khi đồng bộ kho chung.
   nguHen = (nguHen && nguHen !== ngu) ? "" : (ngu || "");
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => { (nguHen ? syncNow(nguHen) : syncTatCa()).catch(() => {}); nguHen = ""; }, 2500);
@@ -1889,7 +1889,7 @@ async function handleTranslateMany(rawTexts, from, to) {
 async function daLuuCau(text) {
   try {
     const { notebook } = await chrome.storage.local.get("notebook");
-    return tomTat((notebook || {})["envi:" + text]);
+    return tomTat((notebook || {})[self.Ngu.nganChinh(await nguHienTai()) + ":" + text]);
   } catch (e) { return null; }
 }
 
@@ -2185,7 +2185,7 @@ async function cauHinhSync() { return self.Ngu.docCfg(); }
 async function driveRequest(body, ngu, cfg) {
   cfg = cfg || await cauHinhSync();
   const syncUrl = cfg.url, syncToken = cfg.token;
-  if (!syncUrl) throw new Error("Chưa cấu hình URL đồng bộ cho tiếng " + self.Ngu.ten(ngu));
+  if (!syncUrl) throw new Error("Chưa cấu hình Apps Script chung.");
   const r = await fetch(syncUrl, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },

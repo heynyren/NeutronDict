@@ -38,7 +38,7 @@ internal class ReaderNotebook(private val read: () -> String?) {
                 val notebook = JSONObject(raw)
                 parses++
                 for (key in notebook.keys()) {
-                    if (!key.startsWith("javi:") && !key.startsWith("envi:")) continue
+                    if (!key.startsWith("javi:") && !key.startsWith("envi:") && !key.startsWith("zhvi:")) continue
                     val item = notebook.optJSONObject(key) ?: continue
                     if (item.opt("del") == true || (item.opt("del") as? Number)?.toDouble()?.let { it != 0.0 } == true) continue
                     val means = item.optJSONArray("means") ?: continue
@@ -49,7 +49,7 @@ internal class ReaderNotebook(private val read: () -> String?) {
             entries = next
             serialized = raw
         }
-        val dict = when (language) { "ja" -> "javi"; "en" -> "envi"; else -> return null }
+        val dict = when (language) { "ja" -> "javi"; "en" -> "envi"; "zh" -> "zhvi"; else -> return null }
         return entries["$dict:$word"]
     }
 }

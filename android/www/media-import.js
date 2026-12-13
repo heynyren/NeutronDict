@@ -5,7 +5,7 @@
   function normalize(raw) {
     if (!raw || typeof raw !== "object") throw new Error("Dữ liệu từ không hợp lệ.");
     const language = text(raw.language || raw.wordLanguage, 20).toLowerCase().split(/[-_]/)[0];
-    if (!["ja","en"].includes(language)) throw new Error("Sổ tay hiện hỗ trợ tiếng Nhật và tiếng Anh; bạn vẫn đọc và dịch được ngôn ngữ này.");
+    if (!["ja","en","zh"].includes(language)) throw new Error("Sổ tay hiện hỗ trợ tiếng Nhật, Anh và Trung. Bạn vẫn đọc và dịch được ngôn ngữ này.");
     const word = text(raw.word, 200);
     if (!word) throw new Error("Chưa có từ để lưu.");
     const translated = raw.translated === true;
@@ -22,7 +22,7 @@
       prefix:typeof raw.prefix==="string"?raw.prefix.slice(-80):"", suffix:text(raw.suffix,80)};
     if (videoId && !translated) src.yt = {v:videoId,t:startMs / 1000,dur:(endMs-startMs)/1000,
       sentence:{t:startMs / 1000,end:endMs / 1000,text:sentence}};
-    return {id:text(raw.id,100), word, language, dict:language === "ja" ? "javi" : "envi",
+    return {id:text(raw.id,100), word, language, dict:language === "zh" ? "zhvi" : language === "ja" ? "javi" : "envi",
       reading:text(raw.reading,300), meaning:text(raw.meaning,3000),
       meaningLanguage:text(raw.meaningLanguage,20) || "vi", src};
   }

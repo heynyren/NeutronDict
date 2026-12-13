@@ -83,6 +83,7 @@
 
   function tenHuong(d) {
     if (d === "kanji") return T("Hán tự");
+    if (d === "zhvi") return T("Trung→Việt");
     if (d === "javi") return T("Nhật→Việt");
     if (d === "vija") return T("Việt→Nhật");
     if (d === "vien") return T("Việt→Anh");

@@ -24,7 +24,9 @@
 
   async function traTrung(text, dict, dich, phienAm) {
     const nguoc = dict === "vizh";
-    const g = await dich(text, nguoc ? "vi" : "zh-CN", nguoc ? "zh-CN" : "vi");
+    let g;
+    try { g = await dich(text, nguoc ? "vi" : "zh-CN", nguoc ? "zh-CN" : "vi"); }
+    catch { return []; }
     if (!g?.main) return [];
     const means = nguoc ? [text] : [g.main, ...(g.senses || []).flatMap(s => s.terms || [])];
     return [{ word: nguoc ? g.main : text, reading: phienAm(g.data, nguoc ? 2 : 3),
@@ -187,9 +189,11 @@
   async function goiChung(cfg, doc, nhap) {
     const get = async o => {
       const r = await doc(o);
-      if (r?.ok !== true || !r.data || typeof r.data !== "object" || Array.isArray(r.data))
+      if (r?.ok === false || !r?.data || typeof r.data !== "object" || Array.isArray(r.data))
         throw new Error(r?.error || "Gói đồng bộ không hợp lệ");
       const d = r.data.notebook === undefined ? {notebook:r.data} : r.data;
+      if (!d.notebook || typeof d.notebook !== "object" || Array.isArray(d.notebook))
+        throw new Error("Sổ tay không hợp lệ. Chưa ghi dữ liệu.");
       return {...d, hoc:tachHoc(d.hoc,o.ngu)};
     };
     let d = await get({...cfg, ngu:cfg.flat});

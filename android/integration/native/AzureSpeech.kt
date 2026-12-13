@@ -44,9 +44,9 @@ class AzureSpeech(private val context: Context) {
         if (!prefs.getBoolean("enabled", false)) return fallback("")
         val text = data.optString("text").trim()
         val lang = data.optString("lang").substringBefore('-')
-        if (text.isEmpty() || text.length > 4000 || lang !in listOf("ja","en")) return fallback("Đang dùng giọng trên máy.")
-        val locale = if (lang == "ja") "ja-JP" else "en-US"
-        val voice = if (lang == "ja") "ja-JP-NanamiNeural" else "en-US-JennyNeural"
+        if (text.isEmpty() || text.length > 4000 || lang !in listOf("ja","en","zh")) return fallback("Đang dùng giọng trên máy.")
+        val locale = if (lang == "zh") "zh-CN" else if (lang == "ja") "ja-JP" else "en-US"
+        val voice = if (lang == "zh") "zh-CN-XiaoxiaoNeural" else if (lang == "ja") "ja-JP-NanamiNeural" else "en-US-JennyNeural"
         val rate = data.optDouble("rate", 1.0).takeIf { it.isFinite() }?.coerceIn(0.5, 1.5) ?: 1.0
         val hash = MessageDigest.getInstance("SHA-256").digest((voice+"|"+rate+"|"+text).toByteArray()).joinToString("") { "%02x".format(it) }
         val dir = File(context.cacheDir, "neutron-voice").apply { mkdirs() }

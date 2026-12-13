@@ -59,7 +59,11 @@
         return;
       }
       if (d.viec === "fetch") {
-        const r = await fetch(d.url, { credentials: "include" });
+        const u = new URL(d.url);
+        if (u.protocol !== "https:" || !/(^|\.)youtube\.com$/.test(u.hostname) || u.pathname !== "/api/timedtext") {
+          tra({ok:false}); return;
+        }
+        const r = await fetch(u.href, { credentials: "include", signal: AbortSignal.timeout(3800) });
         tra({ ok: r.ok, text: await r.text() });
         return;
       }

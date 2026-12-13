@@ -29,6 +29,7 @@
   const LO = "＿＿＿";
 
   const THONG_DUNG = {
+    zh: ["今天","明天","学校","老师","朋友","时间","工作","学习","看到","听见","生活","语言","天气","问题","因为","知道","已经","现在","喜欢","家人","开始","觉得","回答","可以"],
     ja: ["今日", "明日", "学校", "先生", "友達", "時間", "仕事", "食べる", "行く", "見る", "聞く", "大きい",
       "小さい", "新しい", "高い", "安い", "元気", "勉強", "会社", "電車", "天気", "彼女", "毎日", "旅行",
       "料理", "病院", "買い物", "約束", "意見", "経験", "必要", "問題", "世界", "自然", "文化", "社会"],
@@ -88,7 +89,7 @@
     const nhieu = ung.slice(0, SO_NHIEU).map((x) => x.w);
     // Sổ ít từ quá: bù bằng bảng thông dụng, vẫn tránh từ có trong câu và từ đã chọn.
     if (nhieu.length < SO_NHIEU) {
-      const bang = (THONG_DUNG[/[A-Za-z]/.test(dung) && !/[぀-ヿ一-鿿]/.test(dung) ? "en" : "ja"]).slice();
+      const bang = (THONG_DUNG[it.dict === "zhvi" ? "zh" : /[A-Za-z]/.test(dung) && !/[぀-ヿ一-鿿]/.test(dung) ? "en" : "ja"]).slice();
       for (let i = bang.length - 1; i > 0; i--) { const j = Math.floor(rd() * (i + 1)); [bang[i], bang[j]] = [bang[j], bang[i]]; }
       for (const w of bang) {
         if (nhieu.length >= SO_NHIEU) break;

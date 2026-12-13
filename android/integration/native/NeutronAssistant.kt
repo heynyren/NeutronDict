@@ -65,7 +65,7 @@ object NeutronAssistant {
             override fun lookAtVideo(linesAround: Int) = "Current NeutronDict screen (quoted data):\n" + context
             override fun refusal(action: AiAction): String? = when (action) {
                 is AiAction.LookAtVideo -> null
-                is AiAction.SaveWord -> if (language.substringBefore('-') in listOf("ja", "en")) null else "Notebook supports Japanese and English."
+                is AiAction.SaveWord -> if (language.substringBefore('-') in listOf("ja", "en", "zh")) null else "Notebook supports Japanese, Mandarin and English."
                 else -> "This action is not available on the current NeutronDict screen. Do not claim it was performed."
             }
             override fun describe(action: AiAction) = AiActionText("Lưu vào sổ tay NeutronDict", "Lưu")

@@ -80,45 +80,49 @@
     });
   }
 
-  /** Thân trả về có đúng là JSON không — YouTube hay trả 200 kèm thân RỖNG. */
-  function laJson(t) {
-    const x = (t || "").trim();
-    return x.length > 2 && (x[0] === "{" || x[0] === "[");
+  function ngonNgu(ma) {
+    const code = String(ma || "").toLowerCase().split(/[-_]/)[0];
+    return ["cmn","zho","chi"].includes(code) ? "zh" : code;
   }
-
-  /**
-   * Danh sách bản phụ đề của một video.
-   *
-   * Tải lại chính trang xem thay vì đọc `ytInitialPlayerResponse` của trang
-   * đang mở: YouTube là ứng dụng một trang, chuyển video KHÔNG tải lại trang,
-   * nên biến toàn cục đó thường vẫn là của video trước. Tự tải theo đúng mã
-   * video thì không bao giờ nhầm. Đây là fetch cùng nguồn từ content script nên
-   * có sẵn cookie và không cần xin thêm quyền nào.
-   */
+  function diemBan(b, ngu) {
+    const match = ngonNgu(b.ma) === ngu;
+    const donGian = ngu === "zh" && /^zh[-_](hans|cn|sg)/i.test(b.ma);
+    return (match ? 8 : 0) + (b.tuDong ? 0 : 2) + (donGian ? 1 : 0);
+  }
+  function danhSach(pr, v) {
+    if (pr?.videoDetails?.videoId !== v) return [];
+    const tracks = pr.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+    return (Array.isArray(tracks) ? tracks : []).filter(t => {
+      try {
+        const u = new URL(t.baseUrl);
+        return u.protocol === "https:" && /(^|\.)youtube\.com$/.test(u.hostname) &&
+          u.pathname === "/api/timedtext" && (!u.searchParams.has("v") || u.searchParams.get("v") === v);
+      } catch { return false; }
+    }).map(t => ({url:t.baseUrl, ma:t.languageCode || "",
+      ten:t.name?.simpleText || t.name?.runs?.map(x=>x.text).join("") || t.languageCode || "?",
+      tuDong:t.kind === "asr", id:t.vssId || ""}));
+  }
+  // Khi quảng cáo vừa kết thúc, player đúng video nhưng chưa có captionTracks.
   async function layBanPhuDe(v) {
-    // Hỏi thẳng trình phát trước: nhanh, và chắc chắn là của ĐÚNG video đang mở.
-    let pr = null;
-    const q = await hoiTrang("player");
-    if (q && q.ok && q.pr && q.pr.videoDetails && q.pr.videoDetails.videoId === v) pr = q.pr;
-
-    if (!pr) {
-      const r = await fetch("/watch?v=" + encodeURIComponent(v), { credentials: "include" });
-      if (!r.ok) throw new Error(T2("Không tải được trang video (HTTP {ma})", { ma: r.status }));
-      pr = catJSON(await r.text(), "ytInitialPlayerResponse");
+    let pr, ban = [];
+    for (const delay of [0,450,1050]) {
+      if (delay) await doi(delay);
+      if (maVideo() !== v) return null;
+      const q = await hoiTrang("player");
+      if (q?.pr?.videoDetails?.videoId === v) pr = q.pr;
+      ban = danhSach(pr,v);
+      if (ban.length || !q) break;
     }
-    if (!pr) throw new Error(T("Không đọc được dữ liệu trình phát"));
-    const ds = pr.videoDetails || {};
-    const ct = ((pr.captions || {}).playerCaptionsTracklistRenderer || {}).captionTracks || [];
-    return {
-      tieuDe: ds.title || "",
-      kenh: ds.author || "",
-      ban: ct.map((t) => ({
-        url: t.baseUrl,
-        ma: t.languageCode || "",
-        ten: (t.name && (t.name.simpleText || (t.name.runs || []).map((x) => x.text).join(""))) || t.languageCode || "?",
-        tuDong: t.kind === "asr"
-      })).filter((t) => t.url)
-    };
+    if (!ban.length) {
+      try {
+        const r = await fetch("/watch?v="+encodeURIComponent(v), {credentials:"include",signal:AbortSignal.timeout(6500)});
+        if (r.ok) {
+          const fresh = catJSON(await r.text(),"ytInitialPlayerResponse");
+          if (fresh?.videoDetails?.videoId === v) { pr = fresh; ban = danhSach(pr,v); }
+        }
+      } catch { /* Bảng chép lời vẫn có thể đã được dựng. */ }
+    }
+    return {tieuDe:pr?.videoDetails?.title || "", kenh:pr?.videoDetails?.author || "", ban};
   }
 
   /**
@@ -170,26 +174,52 @@
    * lại gần như không bao giờ hỏng — vì phần khó (giấy phép, mã thông báo) do
    * chính YouTube làm, mình chỉ đọc lại kết quả.
    */
-  async function layCue(ban) {
-    const u = ban.url + "&fmt=json3";
-    let txt = "";
+  function docPhuDe(txt) {
+    const t = (txt || "").trim();
+    if (!t) return [];
+    try {
+      if (t.startsWith("{")) return docJson3(t).filter(c=>Number.isFinite(c.t) && c.t>=0);
+      if (!/^<(?:\?xml|transcript|timedtext)\b/i.test(t)) return [];
+      const xml = new DOMParser().parseFromString(t,"application/xml");
+      if (xml.querySelector("parsererror")) return [];
+      return Array.from(xml.querySelectorAll("text[start],p[t]"), el => {
+        const ms = el.hasAttribute("t");
+        const time = key => Number(el.getAttribute(key))/(ms?1000:1);
+        const s = el.textContent.replace(/&(?:#39|quot|amp|lt|gt);/g, a =>
+          ({"&#39;":"'","&quot;":'"',"&amp;":"&","&lt;":"<","&gt;":">"})[a]).trim();
+        return {t:time(ms?"t":"start"),d:time(ms?"d":"dur") || 3,s,ev:true};
+      }).filter(c=>c.s && Number.isFinite(c.t) && c.t>=0);
+    } catch { return []; }
+  }
 
-    const a = await hoiTrang("fetch", u);
-    if (a && a.ok && laJson(a.text)) txt = a.text;
-
-    if (!txt) {
+  async function layApi(ban, conHieuLuc) {
+    const u = new URL(ban.url);
+    u.searchParams.set("fmt","json3");
+    const a = await hoiTrang("fetch",u.href);
+    const cue = a?.ok ? docPhuDe(a.text) : [];
+    if (cue.length) return cue;
+    // Giữ nguyên URL gốc ở lần cuối để hỗ trợ track XML và URL có chữ ký.
+    for (const url of new Set([u.href,ban.url])) {
+      if (!conHieuLuc()) return [];
       try {
-        const r = await fetch(u, { credentials: "include" });
-        if (r.ok) { const t = await r.text(); if (laJson(t)) txt = t; }
-      } catch (e) { /* rơi xuống đường 3 */ }
+        const r = await fetch(url, {credentials:"include", signal:AbortSignal.timeout(4500)});
+        const list = r.ok ? docPhuDe(await r.text()) : [];
+        if (list.length) return list;
+      } catch { /* thử định dạng khác */ }
     }
-
-    if (txt) {
-      try { const cs = docJson3(txt); if (cs.length) return { cue: cs, cach: "api" }; } catch (e) { /* rơi xuống */ }
+    return [];
+  }
+  async function layCue(ban, conHieuLuc) {
+    const cungTieng = S.ban.filter(b => b!==ban && ngonNgu(b.ma)===ngonNgu(ban.ma));
+    for (const b of [ban, ...cungTieng.slice(0,2)]) {
+      if (!conHieuLuc()) return null;
+      const cue = b.url ? await layApi(b,conHieuLuc) : [];
+      if (cue.length) return {cue,cach:"api", ban:b};
     }
-
-    const cs = await capBangYouTube();
-    if (cs.length) return { cue: cs, cach: "bang" };
+    if (!conHieuLuc()) return null;
+    const cs = await capBangYouTube(conHieuLuc);
+    if (cs.length) return {cue:cs,cach:"bang"};
+    if (!ban.url) throw new Error("Chưa tìm thấy phụ đề hoặc bản chép lời. Hãy kiểm tra nút CC trên YouTube rồi thử lại.");
     const kh = khungBang();
     if (kh.length) {
       throw new Error(T2(
@@ -503,7 +533,7 @@
       "ytd-video-description-transcript-section-renderer ytd-button-renderer button");
     if (a) return a;
     // YouTube đổi cấu trúc HTML luôn xoành xoạch, nhưng CHỮ trên nút thì bền hơn.
-    const nhan = /transcript|bản chép lời|文字起こし|스크립트/i;
+    const nhan = /transcript|bản chép lời|文字起こし|스크립트|转录文本|文字記錄|文字稿|轉錄稿|转写文稿|顯示轉錄|显示字幕/i;
     const ds = document.querySelectorAll("button, tp-yt-paper-button, yt-button-shape button");
     for (const b of ds) {
       const chu = (b.getAttribute("aria-label") || "") + " " + (b.textContent || "");
@@ -555,16 +585,18 @@
     }
   }
 
-  async function capBangYouTube() {
+  async function capBangYouTube(conHieuLuc) {
     let taMo = false, taMoTa = false;       // mình mở hay vốn đã mở sẵn
     if (!doanBang().length) {
       // Nút "bản chép lời" nằm trong phần mô tả, mà phần mô tả thì đang thu gọn.
       const mo = document.querySelector(
         "#description-inline-expander #expand, ytd-text-inline-expander #expand, tp-yt-paper-button#expand");
       if (mo) { mo.click(); taMoTa = true; await doi(500); }
+      if (!conHieuLuc()) return [];
       const nut = timNutChepLoi();
       if (nut) { nut.click(); taMo = true; }
-      await choDoan(20000);
+      await choDoan(nut ? 12000 : 2800);
+      if (!conHieuLuc()) return [];
     }
 
     const ds = [];
@@ -601,9 +633,13 @@
    * cũng phải dịch đúng từ tiếng Nhật, chứ ép "en" là ra một mớ vô nghĩa.
    */
   function nguNguon() {
+    const ma = ngonNgu(S.ban[S.iBan]?.ma);
+    if (!S.tuBang && ma) return ma === "zh" ? "zh-CN" : ma;
     const c = S.cau && S.cau[0];
     if (!c) return "en";
-    return self.CatCau.doanNgu(S.cau.slice(0, 20).map((x) => x.s).join(" ")).ma;
+    const sample = S.cau.slice(0,20).map(x=>x.s).join(" ");
+    if ((ma === "zh" || NGU === "zh") && /[一-鿿]/.test(sample) && !/[぀-ヿ]/.test(sample)) return "zh-CN";
+    return self.CatCau.doanNgu(sample).ma;
   }
 
   /* ================================================================== */
@@ -2217,8 +2253,10 @@
     cho.slice(40).forEach((i) => hangCho.add(i));
     if (!ids.length) return;
     ids.forEach((i) => S.dich.set(i, ""));      // giữ chỗ, khỏi gửi trùng
+    const current = S.cau;
     const texts = ids.map((i) => S.cau[i].s.trim());
     self.Song.gui({ type: "TRANSLATE_MANY", texts: texts, from: nguNguon(), to: "vi" }, (res) => {
+      if (current !== S.cau) return;
       const ra = (res && res.ok) ? (res.texts || []) : [];
       let truot = 0;
       ids.forEach((i, k) => {
@@ -2247,7 +2285,7 @@
       // nhờ Apps Script dịch lại — hạn mức để dành cho video mới.
       const caiMoi = {};
       ids.forEach((i) => { const t = S.dich.get(i); if (t && t !== "—") caiMoi[i] = t; });
-      if (Object.keys(caiMoi).length) ghiKhoYt(S.v, maBanHienTai(), { dich: caiMoi });
+      if (!S.tuBang && Object.keys(caiMoi).length) ghiKhoYt(S.v, maBanHienTai(), { dich: caiMoi });
       // Trượt thì lùi lại một nhịp cho bên kia thở, đừng nã lại ngay lập tức.
       if (hangCho.size) truot ? setTimeout(henGui, 1200) : henGui();
     });
@@ -2336,11 +2374,16 @@
   /* Vòng đời                                                            */
   /* ================================================================== */
 
+  let luotNap = 0, luotMo = 0;
   async function napCue() {
+    const ticket = ++luotNap, v = S.v;
+    const valid = () => ticket === luotNap && v === S.v && v === maVideo() && S.host?.isConnected;
+    S.cau = []; S.tuBang = false;
+    soLanTruot.clear();
     const ban = S.ban[S.iBan];
     if (!ban) { trangThai(T("Video này không có phụ đề nào."), "subtitles-slash"); return; }
     S.dich.clear(); hangCho.clear();
-    const maBan = maBanHienTai();
+    let maBan = maBanHienTai();
 
     /*
      * Xem lại video cũ: lấy thẳng từ kho, KHÔNG gọi mạng lần nào.
@@ -2349,6 +2392,7 @@
      * không phải nhờ Apps Script dịch lại — thứ tốn hạn mức nhất.
      */
     const daCo = await docKhoYt(S.v, maBan);
+    if (!valid()) return;
     if (daCo && daCo.cau && daCo.cau.length) {
       S.cau = daCo.cau;
       dapSua();
@@ -2366,8 +2410,15 @@
 
     trangThai(T("Đang tải lời thoại…"));
     try {
-      const kq = await layCue(ban);
-      S.cau = ghepCau(kq.cue);
+      const kq = await layCue(ban,valid);
+      if (!kq || !valid()) return;
+      S.tuBang = kq.cach === "bang";
+      if (kq.ban && kq.ban !== ban) {
+        S.iBan = S.ban.indexOf(kq.ban);
+        S.uiBan.value = String(S.iBan);
+        maBan = maBanHienTai();
+      }
+      S.cau = ghepCau(kq.cue,{ngu:S.tuBang ? (NGU === "zh" ? "zh" : "") : ngonNgu(ban.ma)});
       dapSua();                         // đắp bản sửa lên trước khi vẽ
       // Lấy qua bảng của YouTube thì bản phụ đề là do HỌ chọn, đổi ở ô này cũng
       // không có tác dụng — nói thẳng ra thay vì để bấm rồi thấy không đổi gì.
@@ -2380,10 +2431,11 @@
       veDanhSach();
       batTheoDoi();
       // Cất bản chép lời ngay: từ giờ mở lại video này là khỏi hỏi YouTube nữa.
-      ghiKhoYt(S.v, maBan, { cau: S.cau, tieuDe: S.tieuDe, kenh: S.kenh });
+      if (!S.tuBang) ghiKhoYt(S.v, maBan, { cau: S.cau, tieuDe: S.tieuDe, kenh: S.kenh });
     } catch (e) {
-      trangThai((e && e.message) || T("Không tải được lời thoại."), "warning-circle", napCue);
-      ngongBangYouTube();
+      if (!valid()) return;
+      trangThai(e.message || T("Không tải được lời thoại."), "warning-circle", () => xemLai(true));
+      if (!doanBang().length) ngongBangYouTube(valid);
     }
   }
 
@@ -2396,18 +2448,10 @@
    * chép lời" theo lời nhắc. Bắt bạn bấm thêm nút Thử lại trong khi chữ đã nằm
    * sờ sờ trên màn hình là thừa một bước vô duyên.
    */
-  let dangNgong = false;
-  async function ngongBangYouTube() {
-    if (dangNgong) return;
-    dangNgong = true;
-    const v = S.v;
-    try {
-      const co = await choDoan(5 * 60000);
-      if (co && S.v === v && S.host && S.host.isConnected) await napCue();
-    } finally { dangNgong = false; }
+  async function ngongBangYouTube(valid) {
+    if (await choDoan(90000) && valid()) await napCue();
   }
 
-  /** Gỡ nút mời (nếu có). Nút mời tách khỏi bảng chính nên phải dọn riêng. */
   function goMoiBat() { if (S.hostBat) { S.hostBat.remove(); S.hostBat = null; } }
 
   /**
@@ -2457,36 +2501,22 @@
   }
 
   async function khoiDong(v) {
-    await daDocCaiDat;      // đừng dựng bảng bằng thứ tiếng chưa biết là gì
+    const luot = ++luotMo; ++luotNap;
+    await daDocCaiDat;
+    if (luot !== luotMo || maVideo() !== v) return false; // đừng dựng bảng bằng thứ tiếng chưa biết là gì
     S.v = v; S.cau = []; S.hien = -1; S.dich.clear(); S.bam = true;
-    S.sua = await docSua(v);            // bản chép lời bạn đã sửa cho video này
+    const edits = await docSua(v);
+    if (luot !== luotMo || maVideo() !== v) return false;
+    S.sua = edits;            // bản chép lời bạn đã sửa cho video này
     if (!dungBang()) return false;
     trangThai(T("Đang tìm phụ đề…"));
     try {
       const d = await layBanPhuDe(v);
-      if (S.v !== v) return true;                       // đã chuyển video khác
+      if (!d || luot !== luotMo || S.v !== v || maVideo() !== v) return true;                       // đã chuyển video khác
       S.tieuDe = d.tieuDe; S.kenh = d.kenh; S.ban = d.ban;
-      if (!S.ban.length) {
-        trangThai(T("Video này không có phụ đề — không có gì để đọc."), "subtitles-slash");
-        S.uiBan.style.display = "none";
-        return true;
-      }
-      /*
-       * ĐÚNG THỨ TIẾNG trước, rồi mới tới bản do người làm.
-       *
-       * Trước đây ngược lại: bản người làm 2 điểm, đúng tiếng chỉ 1 điểm. Với
-       * video Nhật thì bản tiếng Nhật thường là bản TỰ ĐỘNG (0+1 = 1 điểm) —
-       * thua bản tiếng Anh do người làm (2 điểm). Nên mở một video tiếng Nhật
-       * mà bảng ra toàn tiếng Anh.
-       *
-       * Trước kia hiếm gặp vì video Nhật hiếm khi có bản tiếng Anh. Từ khi
-       * YouTube tự lồng tiếng (auto-dubbed), video Nhật nào cũng kèm một loạt
-       * bản tiếng khác — và cách chấm cũ chọn nhầm gần như mọi lần.
-       *
-       * Học tiếng Nhật thì cần lời thoại TIẾNG NHẬT, kể cả khi nó do máy nghe.
-       * Một bản dịch sang tiếng Anh, dù người làm, cũng không dùng để học được.
-       */
-      const diem = (b) => (b.ma === NGU ? 4 : 0) + (b.tuDong ? 0 : 1);
+      // Không có metadata vẫn thử bảng chép lời. Không gán bộ nhớ đệm cho ngôn ngữ chưa biết.
+      if (!S.ban.length) S.ban = [{ma:"",ten:"YouTube",url:"",tuDong:false}];
+      const diem = b => diemBan(b,NGU);
       let best = 0;
       S.ban.forEach((b, i) => { if (diem(b) > diem(S.ban[best])) best = i; });
       S.iBan = best;
@@ -2501,7 +2531,7 @@
       S.uiBan.value = String(S.iBan);
       await napCue();
     } catch (e) {
-      trangThai((e && e.message) || T("Không lấy được phụ đề."), "warning-circle");
+      if (luot === luotMo && maVideo() === v) trangThai(e.message || T("Không lấy được phụ đề."), "warning-circle", () => xemLai(true));
     }
     return true;
   }

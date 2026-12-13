@@ -204,7 +204,6 @@ function preloadAudio(url) { if (url) { try { getAudio(url); } catch (e) {} } }
 function ttsSpeak(text) {
   try {
     speechSynthesis.cancel();
-    const ja = NGU === "ja";
     const ma = NGU;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = window.Ngu.tts(NGU);
@@ -607,7 +606,7 @@ function doTranslate(raw, transEl) {
   const HUONG_DICH = {
     auto: { from: "auto", to: "" },
     zhvi: { from: "zh-CN", to: "vi" }, vizh: { from: "vi", to: "zh-CN" },
-  envi: { from: "en", to: "vi" },
+    envi: { from: "en", to: "vi" },
     vien: { from: "vi", to: "en" },
     javi: { from: "ja", to: "vi" },
     vija: { from: "vi", to: "ja" },
@@ -626,7 +625,7 @@ function doTranslate(raw, transEl) {
     transEl.className = "trbox";
     transEl.innerHTML = "";
     // Phần tiếng Anh để phát âm: nếu bản dịch là tiếng Anh thì đọc bản dịch, ngược lại đọc câu gốc.
-    const engText = res.target === "en" ? res.text : text;
+    const engText = res.target === "en" || dir === "vizh" ? res.text : text;
 
     const goc = [res.text];
     const daCo = res.saved || null;

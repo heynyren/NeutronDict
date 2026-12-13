@@ -378,6 +378,12 @@
   const dau = (tu) => new RegExp("^(?:" + tu + ")(?:[\\s.,!?;:]|$)", "i");
 
   const NGU = {
+    zh: {
+      ma:"zh", moDau:/^(但是|然后|所以|不过|其实|如果|可是|因为)/,
+      ketYeu:/(吗|吧|呢|啊|了)$/, treo:/(因为|但是|如果|或者|为了|所以)$/,
+      vun:/^(的|了|呢|吗|啊|吧)$/, cham:"。", phay:"，",
+      dai:44, ngan:8, cachPhay:10, duoiPhay:6
+    },
     ja: {
       ma: "ja",
       ket: JA_KET, ketYeu: JA_KET_YEU, khongTreo: JA_KHONG_TREO,

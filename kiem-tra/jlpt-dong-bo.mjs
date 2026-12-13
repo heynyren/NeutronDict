@@ -64,7 +64,7 @@ check("tuỳ chọn thiết bị không đi lên cloud; chuỗi đi với ngày 
   assert.equal(TD.chuan({ngoc:-2,chuoi:Infinity,ngayCuoi:"bad"}).ngoc,0);
 });
 
-function make(kind, cloud, common=true) {
+function make(kind, cloud) {
   const state={notebook:{},decks:{},hoc:{},jlpt:TD.macDinh()};
   const pending=[]; let queue=Promise.resolve(), onSave=null, fail=false;
   const lock = fn => { const job=queue.then(fn,fn); queue=job.catch(()=>{}); return job; };
@@ -87,7 +87,7 @@ function make(kind, cloud, common=true) {
     chrome:{storage:{local:{get,set:async o=>Object.assign(state,copy(o))}},
       runtime:{sendMessage:m=>pending.push(m.ngu)}},
     Store:{get:async k=>copy(state[k]),set:async(k,v)=>{state[k]=copy(v);}},
-    cauHinhSync:async()=>({chung:common}), layCfg:async()=>({url:"https://test.invalid",chung:common}),
+    cauHinhSync:async()=>({chung:true}), layCfg:async()=>({url:"https://test.invalid",chung:true}),
     driveRequest:request, httpPostJson:async(_url,b)=>request(b),
     getNB:async()=>copy(state.notebook),getDecks:async()=>copy(state.decks),
     setDecks:async v=>{state.decks=copy(v);},setNB:async v=>{state.notebook=copy(v);},
@@ -111,18 +111,18 @@ function make(kind, cloud, common=true) {
   return {state,pending,sync:n=>ctx.doSync(n),write:v=>ctx.ghiTienDoJlpt(v),
     onSave:fn=>{onSave=fn;},fail:v=>{fail=v;},ctx};
 }
-for(const common of [true,false]) {
+for(const lang of ["ja","en","zh"]) {
   const cloud={value:{notebook:{},decks:{},hoc:{}}};
-  const ext=make("extension",cloud,common),app=make("android",cloud,common);
+  const ext=make("extension",cloud),app=make("android",cloud);
   ext.state.jlpt=copy(a); app.state.jlpt=TD.tron(b,c);
   ext.state.notebook={"javi:猫":{word:"猫",dict:"javi",means:["mèo"],ts:1}};
-  const lang=common?"en":"ja";
+  ext.state.notebook["zhvi:猫"]={word:"猫",dict:"zhvi",means:["mèo"],ts:1};
   await ext.sync(lang); await app.sync(lang); await ext.sync(lang);
-  check((common?"kho chung kể cả lượt Anh":"cloud Nhật riêng")+": extension ↔ Android đủ hai cấp",()=>{
+  check(("kho chung · "+lang)+": extension ↔ Android đủ hai cấp",()=>{
     for(const v of [ext.state.jlpt,app.state.jlpt,cloud.value.jlpt]) {
       assert.ok(TD.daXong(v,"n3","a") && TD.daXong(v,"n3","b") && TD.daXong(v,"n2","c"));
     }
-    assert.ok(app.state.notebook["javi:猫"]);
+    assert.ok(app.state.notebook["javi:猫"] && app.state.notebook["zhvi:猫"]);
   });
   const stable=copy(cloud.value.jlpt);
   await ext.sync(lang); await app.sync(lang);
@@ -149,13 +149,12 @@ for(const kind of ["extension","android"]) {
   await assert.rejects(m.sync("ja"),/test network failure/);
   check(kind+": lỗi mạng không xoá tiến độ cục bộ",()=>assert.ok(TD.daXong(m.state.jlpt,"n2","c")));
   m.fail(false);await m.sync("ja");
-  // Tiếng Anh riêng phải không nhận hoặc gửi tiến độ Nhật của máy.
-  const other={value:{notebook:{},jlpt:copy(b)}},en=make(kind,other,false);
+  // Lượt đồng bộ tiếng Anh cũng phải giữ đủ tiến độ của cả hai thiết bị.
+  const other={value:{notebook:{},jlpt:copy(b)}},en=make(kind,other);
   en.state.jlpt=copy(a);
   await en.sync("en");
-  check(kind+": cloud Anh riêng chỉ chuyển tiếp dữ liệu cũ, không trộn JLPT cục bộ",()=>{
-    assert.deepEqual(copy(other.value.jlpt),copy(b));
-    assert.ok(!TD.daXong(en.state.jlpt,"n3","b"));
+  check(kind+": đồng bộ từ màn học tiếng Anh gộp cả JLPT",()=>{
+    for(const td of [other.value.jlpt,en.state.jlpt]) assert.ok(TD.daXong(td,"n3","a") && TD.daXong(td,"n3","b"));
   });
   const empty={value:{notebook:{}}},old=make(kind,empty);
   old.state.jlpt=copy(a);await old.sync("ja");

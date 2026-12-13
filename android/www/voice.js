@@ -44,7 +44,7 @@ async function boot(){
   const $=id=>document.getElementById(id);
   preferences=JSON.parse((await g.Capacitor?.Plugins?.Preferences?.get({key:"neutronVoiceChoices"}))?.value || "{}");
   await loadVoices();
-  for(const [id,lang] of [["voiceJa","ja"],["voiceEn","en"]]){
+  for(const [id,lang] of [["voiceJa","ja"],["voiceEn","en"],["voiceZh","zh"]]){
     const select=$(id);if(!select)continue;
     select.replaceChildren(new Option(t("Tự động · giọng trên máy"),""));
     voices.filter(v=>v.lang?.startsWith(lang)).forEach(v=>select.add(new Option(v.name+(v.localService===false?t(" · cần mạng"):""),v.voiceURI || v.name)));
@@ -52,7 +52,7 @@ async function boot(){
     select.onchange=async()=>{preferences[lang]=select.value;await g.Capacitor?.Plugins?.Preferences?.set({key:"neutronVoiceChoices",value:JSON.stringify(preferences)});};
   }
   if($("voiceInstall"))$("voiceInstall").onclick=()=>tts()?.openInstall();
-  for(const [id,lang,sample] of [["voiceTestJa","ja-JP","今日はいい天気ですね。一緒に日本語を勉強しましょう。"],["voiceTestEn","en-US","Let's learn something new together today."]])
+  for(const [id,lang,sample] of [["voiceTestZh","zh-CN","你好，今天我们一起学习中文。"],["voiceTestJa","ja-JP","今日はいい天気ですね。一緒に日本語を勉強しましょう。"],["voiceTestEn","en-US","Let's learn something new together today."]])
     if($(id))$(id).onclick=()=>speak(sample,lang,1,1).catch(()=>{$("voiceStatus").textContent=t("Hãy cài giọng đọc cho ngôn ngữ này.");});
   if(!native())return;
   $("azureSettings").hidden=false;

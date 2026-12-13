@@ -49,7 +49,7 @@
         try { await importItem(item); ack.push(item.id); }
         catch (e) {
           // Unsupported languages remain in DualSub's own library; tombstones stay deleted.
-          if (!["ja","en"].includes(String(item.language || item.wordLanguage).split(/[-_]/)[0])) { ack.push(item.id); continue; }
+          if (!["ja","en","zh"].includes(String(item.language || item.wordLanguage).split(/[-_]/)[0])) { ack.push(item.id); continue; }
           const normalized = window.NeutronMediaImport.normalize(item);
           const nb = await getNB();
           if (nb[normalized.dict + ":" + normalized.word]?.del) { ack.push(item.id); continue; }
@@ -70,7 +70,7 @@
     translate:async(word,lang)=>{
       const g=await dichTu(word,lang,"vi");
       const meaning=meansFromSenses(g.main,g.senses).map(meanToStr).join("\n");
-      const reading=lang==="ja" ? (window.Kana.docSan(word) ||
+      const reading=lang==="zh" ? gtxRomaji(g.data,3) : lang==="ja" ? (window.Kana.docSan(word) ||
         (g.data ? window.Kana.tuRomajiCum(gtxRomaji(g.data,3)) : "")) : "";
       return {meaning,reading,docSuy:lang==="ja" && !!reading && !window.Kana.docSan(word),source:"translation"};
     }
@@ -122,7 +122,7 @@
     const directive=u.hash.indexOf(":~:");
     if(directive>=0)u.hash=u.hash.slice(1,directive);
     const selected=String(it.src.sel || "").trim();
-    openReader({url:u.href,language:it.src.language || (it.dict==="javi"?"ja":"en"),
+    openReader({url:u.href,language:it.src.language || (it.dict==="zhvi"?"zh":it.dict==="javi"?"ja":"en"),
       word:selected && selected!==it.src.cau && selected.length<=200 ? selected : it.word,
       sentence:it.src.cau || it.src.sel || it.word,
       prefix:String(it.src.prefix || "").slice(-200),suffix:String(it.src.suffix || "").slice(0,200),

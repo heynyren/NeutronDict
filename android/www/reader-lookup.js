@@ -6,7 +6,7 @@
     async function lookup(raw){
       const word=String(raw.word||"").trim(), language=String(raw.language||"ja").split(/[-_]/)[0].toLowerCase();
       if(!word||word.length>200)throw Error("Hãy chọn một từ hoặc cụm ngắn.");
-      const key=language+":"+word, dict=language==="ja"?"javi":language==="en"?"envi":null;
+      const key=language+":"+word, dict=language==="zh"?"zhvi":language==="ja"?"javi":language==="en"?"envi":null;
       // Read on every call: edits/deletions must beat even a warm lookup cache.
       const nb=await getNotebook(), old=dict&&nb[dict+":"+word];
       if(old&&!old.del&&old.means?.length)
