@@ -45,8 +45,11 @@ try {
   soat("hiện 5 màn mở và N1 sắp có", await p.evaluate(() => { const t = [...document.querySelectorAll(".jl-the")]; return t.length === 6 && t[4].dataset.mon === "kaiwa" && t.slice(0,5).every(x=>!x.classList.contains("sap")) && t[5].classList.contains("sap") && !t[0].classList.contains("khoa") && !t[1].classList.contains("khoa") && !t[1].classList.contains("sap"); }));
   await cho(600);                                   // chờ hết hoạt ảnh trượt của tab (lúc đang trượt, fixed tính theo khung đang dịch)
   soat("màn chọn cấp không có nhạc nền của một khóa cụ thể", await p.evaluate(() => document.querySelector(".jl-nhac")?.hidden === true));
-  soat("Raku, Taro và Kai có khớp đầu, mắt, tay riêng", await p.evaluate(() =>
-    [".nv-dau",".nv-mat",".nv-tay"].every(s => document.querySelectorAll(".jl-the-nv "+s).length===5)));
+  soat("Cả 5 màn dùng chung gấu Shiro 3D",await p.evaluate(()=>
+    document.querySelectorAll(".jl-the-nv .jl-shiro").length===5));
+  const shiro = () => p.evaluate(()=>getComputedStyle(document.querySelector(".jl-shiro")).backgroundPosition);
+  const pose = await shiro(); await cho(230);
+  soat("Gấu đổi tư thế",pose!==await shiro());
   await p.tap('.jl-the[data-mon="n2"]');
   await p.waitForSelector(".jl-dai-duong .ok-rua");
   await p.waitForSelector(".jl-thoai");
@@ -65,7 +68,7 @@ try {
   await p.emulateMedia({reducedMotion:"no-preference"});
   await bamChang(p,".jl-nut.hien");
   await p.waitForSelector(".jl-thoai",{state:"detached"});
-  soat("Kai chào trên bảng chặng",!!await p.$(".jl-chao .jl-nv-svg"));
+  soat("Shiro chào trên bảng chặng",!!await p.$(".jl-chao .jl-shiro"));
   await p.evaluate(()=>window.JlptUI.quayLai());
   await p.evaluate(()=>window.JlptUI.quayLai());
   await p.waitForSelector(".jl-the");

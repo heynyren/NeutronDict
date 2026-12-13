@@ -109,6 +109,8 @@ try{
  }
  await mobile.locator("#mediaNews").click();
  await mobile.waitForFunction(()=>document.querySelector("#newsDialog").open);
+ assert.match(await mobile.locator("#newsDialog").innerText(),/Top stories/);
+ await mobile.locator("#newsManage").click();
  assert.match(await mobile.locator("#newsDialog").innerText(),/Feeds and updates/);
  assert.doesNotMatch(await mobile.locator("#newsDialog").innerText(),/Nguồn tin|Thêm nguồn|Xem thêm/);
  await mobile.locator("#newsClose").click();

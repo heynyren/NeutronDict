@@ -1,6 +1,10 @@
 package com.neutrondict.app.media;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.Base64;
+import java.util.regex.Pattern;
 import android.content.SharedPreferences;
 import org.json.*;
 import org.xmlpull.v1.*;
@@ -146,6 +150,40 @@ public final class NewsRepository {
             return new String(out.toByteArray(), StandardCharsets.UTF_8);
         }
     }
+    // Artwork comes only from the feed. Keep third-party HTML and cookies out of the WebView.
+    private static final Pattern HTML_IMAGE = Pattern.compile("(?i)<img\\b[^>]*?\\ssrc\\s*=\\s*['\\\"]([^'\\\"]+)['\\\"]");
+    private static void image(JSONObject item, String url) throws JSONException {
+        if (item.has("image") || url == null || url.isEmpty() || url.length() > 2048) return;
+        String resolved = resolve(item.optString("feed"), url.trim().replace("&amp;", "&"));
+        if (validUrl(resolved)) item.put("image", resolved);
+    }
+    public static String thumbnail(String url) throws Exception {
+        if (!validUrl(url)) throw new IOException("Invalid image URL");
+        Request request = new Request.Builder().url(url).header("Accept","image/jpeg,image/png,image/webp").build();
+        try (Response response = Network.HTTP.newCall(request).execute()) {
+            ResponseBody body = response.body();
+            if (!response.isSuccessful() || body == null || body.contentLength() > MAX_BYTES ||
+                !response.header("Content-Type","").toLowerCase(Locale.ROOT).startsWith("image/"))
+                throw new IOException("No image");
+            byte[] bytes = response.peekBody(MAX_BYTES + 1L).bytes();
+            if (bytes.length > MAX_BYTES) throw new IOException("Image too large");
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);
+            if (o.outWidth < 64 || o.outHeight < 40 || (long)o.outWidth * o.outHeight > 48000000L)
+                throw new IOException("Invalid image");
+            o.inJustDecodeBounds = false;
+            o.inSampleSize = 1;
+            while (Math.max(o.outWidth,o.outHeight) / o.inSampleSize > 1080) o.inSampleSize *= 2;
+            Bitmap bitmap = BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);
+            if (bitmap == null) throw new IOException("Invalid image");
+            try {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                bitmap.compress(Bitmap.CompressFormat.JPEG,83,out);
+                return "data:image/jpeg;base64,"+Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP);
+            } finally { bitmap.recycle(); }
+        }
+    }
     public static List<JSONObject> parse(String xml, JSONObject feed) throws Exception {
         if (xml.length() > MAX_BYTES || xml.toUpperCase(Locale.ROOT).contains("<!DOCTYPE") ||
             xml.toUpperCase(Locale.ROOT).contains("<!ENTITY")) throw new IOException("XML không an toàn hoặc quá lớn.");
@@ -162,6 +200,18 @@ public final class NewsRepository {
             if (event == XmlPullParser.DOCDECL) throw new IOException("XML chứa DTD.");
             if (event == XmlPullParser.START_TAG) {
                 String tag = parser.getName();
+                if (item != null) {
+                    String type = parser.getAttributeValue(null,"type");
+                    boolean picture = type != null && type.startsWith("image/");
+                    if ("thumbnail".equals(tag) || ("content".equals(tag) &&
+                        (picture || "image".equals(parser.getAttributeValue(null,"medium")) ||
+                         (type == null && parser.getAttributeValue(null,"medium")==null && "media".equals(parser.getPrefix())))) ||
+                        ("enclosure".equals(tag) && picture))
+                        image(item, parser.getAttributeValue(null,"url"));
+                    if ("link".equals(tag) && picture && "enclosure".equals(parser.getAttributeValue(null,"rel")))
+                        image(item, parser.getAttributeValue(null,"href"));
+                    if ("img".equals(tag)) image(item, parser.getAttributeValue(null,"src"));
+                }
                 if (item == null && ("item".equals(tag) || "entry".equals(tag))) {
                     item = new JSONObject().put("feed", feed.getString("url")).put("source", feed.optString("title"))
                         .put("language", feed.optString("language", "und"));
@@ -180,6 +230,12 @@ public final class NewsRepository {
             } else if (event == XmlPullParser.END_TAG && item != null) {
                 if (parser.getDepth() == entryDepth + 1 && field != null) {
                     String text = value.toString().trim();
+                    if ("source".equals(field) && !text.isEmpty() && text.length()<=150)
+                        item.put("source",text);
+                    if ("description".equals(field) || "encoded".equals(field) || "summary".equals(field) || "content".equals(field)) {
+                        java.util.regex.Matcher match = HTML_IMAGE.matcher(text);
+                        if (match.find()) image(item, match.group(1));
+                    }
                     if (field.equals("title")) item.put("title", text.replaceAll("<[^>]+>", "").substring(0, Math.min(500, text.replaceAll("<[^>]+>", "").length())));
                     if (field.equals("link") && !text.isEmpty() && !item.has("url")) item.put("url", resolve(feed.getString("url"), text));
                     if (field.equals("pubDate") || field.equals("published") || field.equals("updated")) item.put("date", date(text));

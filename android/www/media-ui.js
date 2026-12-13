@@ -134,51 +134,170 @@
     button.type="button";button.className=classes;button.textContent=label;button.onclick=action;
     parent.appendChild(button);return button;
   }
+  const paths = {
+    newsClose:"M15 5l-7 7 7 7",
+    newsSearchToggle:"M18 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M16 15l5 6",
+    newsRefresh:"M20 5v5h-5M20 10a8.2 8.2 0 1 0-.6 6",
+    newsLatest:"M4 4h13v15a2 2 0 0 0 4 0V8h-4M4 4v15a2 2 0 0 0 2 2h13M8 9h5M8 13h5M8 17h2",
+    newsSaved:"M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z",
+    newsManage:"M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10M8 4h4v4H8zM14 10h4v4h-4zM6 16h4v4H6z"
+  };
+  function svg(name) {
+    const ns="http://www.w3.org/2000/svg", icon=document.createElementNS(ns,"svg");
+    icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");
+    const path=document.createElementNS(ns,"path");path.setAttribute("d",paths[name]);
+    icon.append(path);return icon;
+  }
+  function label(node,text) { node.setAttribute("aria-label",text);node.title=text; }
+  function localizeNews() {
+    label(byId("newsClose"),T("Đóng đọc báo"));label(byId("newsSearchToggle"),T("Tìm bài"));
+    label(byId("newsRefresh"),T("Cập nhật"));label(byId("newsLanguage"),T("Ngôn ngữ tin"));
+    label(byId("newsSearch"),T("Tìm bài"));
+  }
+  function age(time) {
+    if(!Number.isFinite(+time)||time<=0)return "";
+    const mins=Math.max(0,Math.round((Date.now()-time)/60000));
+    const fmt=new Intl.RelativeTimeFormat(Chu.dang(),{numeric:"auto"});
+    if(mins<60)return fmt.format(-mins,"minute");
+    if(mins<1440)return fmt.format(-Math.floor(mins/60),"hour");
+    if(mins<10080)return fmt.format(-Math.floor(mins/1440),"day");
+    return new Date(time).toLocaleDateString(Chu.dang(),{month:"short",day:"numeric",year:"numeric"});
+  }
+  const hash=s=>Array.from(s).reduce((v,ch)=>(v*31+ch.codePointAt(0))>>>0,0);
+  // Missing photos get clearly illustrative artwork, never an unrelated article's photograph.
+  function artFor(article) {
+    const text=article.title.toLowerCase();
+    if(/足球|サッカー|野球|スポーツ|五輪|大谷|bóng đá|football|soccer|league|sport|baseball|nba/.test(text))return 4;
+    if(/経済|経営|株式|株価|円安|日銀|金融|市場|经济|kinh tế|tài chính|stocks?|market|business|bank|trade/.test(text))return 2;
+    if(/技術|人工知能|科学|半導体|宇宙|科技|công nghệ|khoa học|tech|science|chip|robot|\bai\b/i.test(text))return 3;
+    if(/文化|文学|映画|書籍|芸術|音楽|読書|giáo dục|văn hóa|film|music|book|culture/.test(text))return 5;
+    if(/日本|東京|京都|大阪|沖縄|北海道|nhật bản|japan|tokyo/.test(text))return 0;
+    return /^ja/.test(article.language)&&hash(text)%2===0 ? 0:1;
+  }
+  const photos=new Map();
+  const lazy = new IntersectionObserver(entries=>{
+    for(const {isIntersecting,target} of entries) {
+      if(!isIntersecting||!target.isConnected||!byId("newsDialog").open)continue;
+      lazy.unobserve(target);
+      const url=target.dataset.photo;
+      if(!photos.has(url)) {
+        if(photos.size>=36)photos.delete(photos.keys().next().value);
+        const request=native().newsImage({url}).then(r=>r.data).catch(()=>{photos.delete(url);return "";});
+        photos.set(url,request);
+      }
+      photos.get(url).then(data=>{
+        if(!target.isConnected||!data?.startsWith("data:image/jpeg;base64,"))return;
+        const img=document.createElement("img");img.alt="";img.decoding="async";
+        img.onload=()=>target.classList.add("has-photo");img.onerror=()=>img.remove();
+        img.src=data;target.append(img);
+      });
+    }
+  },{root:byId("newsScroll"),rootMargin:"180px 0px"});
+  function cover(article) {
+    const node=document.createElement("span");node.className="news-cover";node.setAttribute("aria-hidden","true");
+    const art=artFor(article);
+    const mat=document.createElement("span");mat.className="news-art";
+    mat.style.left=-(art%2*100)+"%";mat.style.top=-(Math.floor(art/2)*100)+"%";
+    node.append(mat);
+    if(article.image?.startsWith("https://")&&typeof native()?.newsImage==="function"){
+      node.dataset.photo=article.image;lazy.observe(node);
+    }
+    return node;
+  }
+  function span(cls,text) {
+    const el=document.createElement("span");el.className=cls;el.textContent=text;return el;
+  }
+  let section="newsLatest", sequence=0;
+  function switchNews(id) {
+    section=id;onlySaved=id==="newsSaved";pageSize=30;
+    for(const tab of ["newsLatest","newsSaved","newsManage"])byId(tab).setAttribute("aria-pressed",String(id===tab));
+    byId("newsStream").hidden=byId("newsSearchToggle").hidden=id==="newsManage";
+    byId("newsSettings").hidden=id!=="newsManage";
+    byId("newsScroll").scrollTop=0;
+    if(id==="newsManage")configure();else renderNews();
+  }
   async function refresh(force=false) {
-    if (!native()) return;
-    const button=byId("newsRefresh");button.disabled=true;
-    byId("newsStatus").textContent=force?T("Đang cập nhật tin…"):T("Đang mở danh sách…");
-    try {
-      news=await native().news({refresh:force});
+    if(!native())return;
+    const seq=++sequence, button=byId("newsRefresh");button.disabled=true;
+    const status=byId("newsStatus");
+    status.textContent=force?T("Đang cập nhật tin…"):T("Đang mở danh sách…");
+    byId("newsDialog").setAttribute("aria-busy","true");
+    try{
+      const next=await native().news({refresh:force});
+      if(seq!==sequence)return;
+      news=next;
       renderNews();
-      byId("newsStatus").textContent=(news.updatedAt?T2("Cập nhật {time}",{time:new Date(news.updatedAt).toLocaleString(Chu.dang())}):T("Chưa có tin — bấm Cập nhật"))
-        +(news.errors?.length?" · "+news.errors.map(e=>e.title+": "+e.message).join(" · "):"");
-    }catch(e){byId("newsStatus").textContent=e.message || String(e);}
-    finally{button.disabled=false;}
+      status.textContent=[news.updatedAt?T2("Cập nhật {time}",{time:new Date(news.updatedAt).toLocaleString(Chu.dang())}):"",
+        ...(news.errors||[]).map(e=>e.title+" · "+e.message)].filter(Boolean).join(" · ");
+    }catch(e){if(seq===sequence)status.textContent=e.message||String(e);}
+    finally{if(seq===sequence){button.disabled=false;byId("newsDialog").setAttribute("aria-busy","false");}}
   }
   function renderNews() {
-    const language=byId("newsLanguage").value, query=byId("newsSearch").value.toLowerCase().trim();
+    const select=byId("newsLanguage"), language=select.value, query=byId("newsSearch").value.toLowerCase().trim();
+    byId("newsFilterText").textContent=language?select.selectedOptions[0].textContent.split(" · ").pop():T("Tất cả");
+    byId("newsHeading").textContent=onlySaved?T("Bài đã lưu"):T("Tin nổi bật");
     const list=(onlySaved?news?.bookmarks:news?.articles)||[], bookmarks=new Set((news?.bookmarks||[]).map(x=>x.url));
     const filtered=list.filter(x=>(!language||x.language?.split("-")[0]===language)&&(!query||(x.title+" "+x.source).toLowerCase().includes(query)));
-    const root=byId("newsList");root.replaceChildren();
-    for(const article of filtered.slice(0,pageSize)) {
-      const card=document.createElement("article");card.className="card news-card";
-      const title=document.createElement("button");title.type="button";title.className="news-title";title.textContent=article.title;
-      title.onclick=()=>openReader(article).catch(notifyError);card.appendChild(title);
-      const meta=document.createElement("p");meta.className="t-tiny muted";meta.textContent=[article.source,article.language,
-        article.date?new Date(article.date).toLocaleDateString():"",article.offline?T("Đã lưu đọc offline"):""].filter(Boolean).join(" · ");
-      card.appendChild(meta);
-      addButton(card,bookmarks.has(article.url)?T("★ Đã đánh dấu"):T("☆ Đọc sau"),async()=>{
-        try{await native().bookmark({article,saved:!bookmarks.has(article.url)});await refresh();}catch(e){notifyError(e);}
-      });
+    const root=byId("newsList");
+    lazy.disconnect();root.replaceChildren();
+    for(const [i,a] of filtered.slice(0,pageSize).entries()) {
+      const card=document.createElement("article");card.className="news-card"+(!onlySaved&&i===0?" is-lead":"");
+      const source=a.source||new URL(a.url).hostname, suffix=" - "+source;
+      const headline=a.title.endsWith(suffix)?a.title.slice(0,-suffix.length):a.title;
+      const read=addButton(card,"",()=>openReader(a).catch(notifyError),"news-read");
+      const title=span("news-title",headline);title.lang=a.language||"";title.dir="auto";
+      const brand=span("news-source",""),bullet=span("news-initial",Array.from(source)[0]);
+      bullet.setAttribute("aria-hidden","true");bullet.style.backgroundColor="hsl("+hash(source)%360+" 56% 35%)";
+      brand.append(bullet,span("news-name",source));
+      const time=span("news-age",[age(a.date),a.offline?T("Đã lưu đọc offline"):""].filter(Boolean).join(" · "));
+      if(card.classList.contains("is-lead")) {
+        const meta=span("news-meta","");meta.append(brand,time);read.append(cover(a),title,meta);
+      } else read.append(cover(a),brand,title,time);
+      const saved=bookmarks.has(a.url);
+      const save=addButton(card,"",async()=>{
+        save.disabled=true;
+        try{
+          await native().bookmark({article:a,saved:!saved});await refresh();
+          const next=root.children[Math.min(i,root.childElementCount-1)]?.querySelector(".news-mark");
+          if(next)next.focus({preventScroll:true});
+        }catch(e){save.disabled=false;notifyError(e);}
+      },"news-icon news-mark");
+      save.append(svg("newsSaved"));save.setAttribute("aria-pressed",String(saved));
+      label(save,(saved?T("Bỏ lưu"):T("Lưu bài"))+" · "+headline);
       root.appendChild(card);
     }
-    if (!filtered.length) {const p=document.createElement("p");p.textContent=T("Chưa có bài phù hợp. Thêm nguồn hoặc cập nhật tin.");root.appendChild(p);}
+    if(!filtered.length) {
+      const msg=query||language?T("Không có bài phù hợp. Thử từ khóa hoặc ngôn ngữ khác."):
+        onlySaved?T("Chưa có bài đã lưu. Bấm biểu tượng đánh dấu trên bài để đọc sau."):T("Chưa có bài phù hợp. Thêm nguồn hoặc cập nhật tin.");
+      const empty=span("news-empty",msg);
+      if(!query&&!language&&!onlySaved)addButton(empty,T("Nguồn tin và cập nhật"),()=>switchNews("newsManage"));
+      root.append(empty);
+    }
     byId("newsMore").hidden=filtered.length<=pageSize;
-    byId("newsMinutes").value=String(news?.minutes ?? 30);
+    byId("newsMinutes").value=String(news?.minutes??30);
   }
   function configure() {
     const root=byId("newsFeeds");root.replaceChildren();
     for(const feed of news?.feeds || []) {
       const row=document.createElement("div");row.className="rowx";
       const label=document.createElement("span");label.className="grow";label.textContent=feed.title+" · "+feed.language;row.appendChild(label);
-      addButton(row,T("Xóa"),async()=>{try{await native().configureNews({feeds:news.feeds.filter(x=>x.url!==feed.url),minutes:news.minutes});await refresh();configure();}catch(e){notifyError(e);}});
+      addButton(row,T("Xóa"),async()=>{if(!confirm(T("Xóa nguồn này?")))return;try{await native().configureNews({feeds:news.feeds.filter(x=>x.url!==feed.url),minutes:news.minutes});await refresh();configure();}catch(e){notifyError(e);}});
       root.appendChild(row);
     }
   }
   function boot() {
     if (!native()) return;
     byId("mediaBar").hidden=false;
+    for(const id of Object.keys(paths))byId(id).prepend(svg(id));
+    localizeNews();
+    for(const id of ["newsLatest","newsSaved","newsManage"])byId(id).onclick=()=>switchNews(id);
+    byId("newsDialog").addEventListener("close",()=>lazy.disconnect());
+    byId("newsSearchToggle").onclick=()=>{
+      const input=byId("newsSearch");input.hidden=!input.hidden;
+      byId("newsSearchToggle").setAttribute("aria-expanded",String(!input.hidden));
+      if(input.hidden){input.value="";renderNews();}else input.focus();
+      byId("newsScroll").scrollTop=0;
+    };
     byId("mediaYouTube").onclick=()=>{dungDongHo();native().openYouTube({}).catch(notifyError);};
     byId("mediaNews").onclick=()=>{
       dungDongHo();napGoi().catch(()=>{});byId("newsDialog").showModal();
@@ -196,7 +315,7 @@
     byId("newsMore").onclick=()=>{pageSize+=30;renderNews();};
     byId("newsLanguage").onchange=()=>{pageSize=30;renderNews();};
     byId("newsSearch").oninput=()=>{pageSize=30;renderNews();};
-    byId("newsSaved").onclick=()=>{onlySaved=!onlySaved;byId("newsSaved").textContent=onlySaved?T("Xem tất cả tin"):T("★ Bài đã lưu");renderNews();};
+
     byId("newsMinutes").onchange=async()=>{
       try{await native().configureNews({feeds:news.feeds,minutes:Number(byId("newsMinutes").value)});await refresh();}
       catch(e){notifyError(e);}
@@ -214,7 +333,7 @@
     document.addEventListener("visibilitychange",()=>{if(!document.hidden){drain().catch(notifyError);if(byId("newsDialog").open)refresh();}});
     window.addEventListener("neutrondict-media",()=>drain().catch(notifyError));
     drain().catch(notifyError);
-    window.addEventListener("rakulang-language",()=>{if(byId("newsDialog").open){renderNews();configure();}byId("newsSaved").textContent=T(onlySaved?"Xem tất cả tin":"★ Bài đã lưu");});
+    window.addEventListener("rakulang-language",()=>{if(byId("newsDialog").open){renderNews();configure();}localizeNews();});
     native().news({}).then(snapshot=>native().configureNews({feeds:snapshot.feeds,minutes:snapshot.minutes})).catch(notifyError);
   }
   if(window.NeutronReady)boot();else window.addEventListener("neutrondict-ready",boot,{once:true});

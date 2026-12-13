@@ -126,7 +126,7 @@ for (const lv of ["n3", "n2"]) {
   soat(lv.toUpperCase() + ": truyện có đoạn riêng cho TỪNG chặng (không thiếu, không thừa id)", ds.every((c) => Array.isArray(tr.chang[c.id]) && tr.chang[c.id].length >= 1) && Object.keys(tr.chang).every((id) => ds.some((c) => c.id === id)), Object.keys(tr.chang).length + "/" + ds.length);
   soat(lv.toUpperCase() + ": truyện > 200 lời thoại, mỗi chặng ≤ 3 bong bóng, mỗi bong bóng 12–190 ký tự, không trùng", bong.length > 200 && Object.values(tr.chang).every((a) => a.length <= 3) && bong.every((x) => typeof x === "string" && x.length >= 12 && x.length <= 190) && new Set(bong).size === bong.length, bong.length + " bong bóng");
   soat(lv.toUpperCase() + ": có lời mở màn, 9 đoạn sau mỗi chương và đoạn kết", tr.batDau.length >= 3 && [1, 2, 3, 4, 5, 6, 7, 8, 9].every((k) => tr.xongChuong[k] && tr.xongChuong[k].length >= 1) && tr.thang.length >= 4);
-  soat(lv.toUpperCase() + ": truyện chỉ nhắc nhân vật của màn mình (không lẫn Taro/Kai)", lv === "n3" ? !bong.some((x) => /\bKai\b/.test(x)) : !bong.some((x) => /\bTaro\b/.test(x)));
+  soat(lv.toUpperCase() + ": Shiro dẫn chuyện", tr.batDau.join(" ").includes("Shiro") && !bong.some(x=>/\b(Taro|Kai)\b/.test(x)));
   const c0 = ds.find((c) => c.loai === "tu");
   const de0 = CH.dungDe(mon, c0, { rng: rng(5) });
   const bl = {}; de0.forEach((q) => { bl[q.id] = 1; });

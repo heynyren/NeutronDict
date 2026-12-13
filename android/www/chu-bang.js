@@ -3182,6 +3182,40 @@
   Object.assign(ja,{"Thông tin học liệu":"教材について","Nội dung được biên tập từ tài liệu bạn cung cấp; nhãn cấp độ theo giáo trình, không phải danh mục JLPT chính thức.":"提供された教材をもとに編集しています。級の区分は教材に基づくもので、JLPT公式リストではありません。","Ví dụ ngữ pháp được viết riêng cho bài học. Chữ Hán được chọn từ các từ đang học.":"文法の例文は学習用に作成しています。漢字は学習する語彙から選んでいます。","Nguồn và giấy phép từ điển":"辞書の出典とライセンス"});
   Object.assign(en, {"Nội dung sẽ học":"What you will learn","Một số nội dung ôn tập":"Review highlights","Xem thêm {n} mục":"Show {n} more items"});
   Object.assign(ja, {"Nội dung sẽ học":"学習する内容","Một số nội dung ôn tập":"復習内容の例","Xem thêm {n} mục":"ほか{n}項目を表示"});
+  Object.assign(en, {
+    "Tin nổi bật": "Top stories",
+    "Tin mới": "Latest",
+    "Đã lưu": "Saved",
+    "Nguồn tin": "Sources",
+    "Tất cả": "All",
+    "Bài đã lưu": "Saved stories",
+    "Tìm bài": "Search stories",
+    "Đóng đọc báo": "Close news",
+    "Bỏ lưu": "Remove bookmark",
+    "Lưu bài": "Save story",
+    "Chưa có bài đã lưu. Bấm biểu tượng đánh dấu trên bài để đọc sau.": "Tap the bookmark on a story to save it here.",
+    "Không có bài phù hợp. Thử từ khóa hoặc ngôn ngữ khác.": "No matches. Try another keyword or language.",
+    "Tất cả nguồn": "All sources",
+    "Ngôn ngữ tin": "News language",
+    "Xóa nguồn này?": "Remove this feed?"
+});
+  Object.assign(ja, {
+    "Tin nổi bật": "トップニュース",
+    "Tin mới": "新着",
+    "Đã lưu": "保存済み",
+    "Nguồn tin": "配信元",
+    "Tất cả": "すべて",
+    "Bài đã lưu": "保存した記事",
+    "Tìm bài": "記事を検索",
+    "Đóng đọc báo": "ニュースを閉じる",
+    "Bỏ lưu": "保存を解除",
+    "Lưu bài": "記事を保存",
+    "Chưa có bài đã lưu. Bấm biểu tượng đánh dấu trên bài để đọc sau.": "記事のブックマークを押すと、ここに保存されます。",
+    "Không có bài phù hợp. Thử từ khóa hoặc ngôn ngữ khác.": "一致する記事がありません。キーワードか言語を変更してください。",
+    "Tất cả nguồn": "すべての配信元",
+    "Ngôn ngữ tin": "記事の言語",
+    "Xóa nguồn này?": "この配信元を削除しますか？"
+});
   goc.CHU_BANG = { en: en, ja: ja };
   if (typeof module !== "undefined" && module.exports) module.exports = goc.CHU_BANG;
 })(typeof self !== "undefined" ? self : this);

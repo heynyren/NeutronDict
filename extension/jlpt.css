@@ -500,25 +500,22 @@ body.jlpt-toan .side { display: none; }
 .jl-the-sap-tag { display: inline-block; width: fit-content; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #3a2a00; background: linear-gradient(110deg, #ffd24a 30%, #fff3b0 50%, #ffd24a 70%); background-size: 220% 100%; animation: jl-bong 2.2s linear infinite; }
 
 /* nhân vật vẽ bằng SVG: nhún, chớp mắt, vẫy đuôi, vẫy tay, mở miệng khi nói */
-.jl-nv-svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.jl-nv-svg * { transform-box: fill-box; }
-.nv-nhun { animation: jl-nv-nhun 2.2s ease-in-out infinite; transform-origin: 50% 100%; }
-@keyframes jl-nv-nhun { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-3px) scale(1.01, .985); } }
-.nv-duoi { animation: jl-nv-duoi 1.1s ease-in-out infinite alternate; }
-@keyframes jl-nv-duoi { from { transform: rotate(-9deg); } to { transform: rotate(11deg); } }
-.nv-mat { animation: jl-nv-chop 4.2s infinite; transform-origin: center; }
-@keyframes jl-nv-chop { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(.08); } }
-.nv-tay { animation: jl-nv-tay 1.6s ease-in-out infinite; }
-@keyframes jl-nv-tay { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-22deg); } }
-.nv-mieng { transform: scaleY(0); transform-origin: center top; }
-.noi .nv-mieng { animation: jl-nv-noi .26s ease-in-out infinite alternate; }
-.noi .nv-cuoi { opacity: 0; }
-@keyframes jl-nv-noi { from { transform: scaleY(.1); } to { transform: scaleY(1); } }
-
-/* lời thoại ngay TRONG cảnh vẽ: banner của chương nở ra, nhân vật nhảy vào, bong bóng nói hiện chữ dần */
-.jl-banner { transition: height .5s cubic-bezier(.2, .9, .3, 1); }
-.jl-banner.noi { height: 236px; }
-.jl-banner.noi .jl-banner-chu { opacity: 0; transition: opacity .2s; }
+/* 8 columns × 8 rows. A shared 3D animation without a WebGL context per card. */
+.jl-shiro { display:block; width:100%; height:100%; background:url("jlpt/shiro.webp") 0 0/800% 800% no-repeat; pointer-events:none; }
+.jl-shiro-result,.jl-nk-nv { display:inline-block; width:38px; height:38px; vertical-align:middle; margin-right:6px; }
+.jl-nk-nv { width:27px; height:27px; }
+@media(prefers-reduced-motion:no-preference) {
+  .jl-the-nv .jl-shiro,.jl-nv-canh .jl-shiro,.jl-ban-dong-hanh .jl-shiro,.jl-shiro-result .jl-shiro {
+    animation:shiro-x .4s steps(8,end) infinite,shiro-y 3.2s steps(8,end) infinite;
+    animation-delay:var(--offset,0s);
+  }
+  .jl-the:nth-child(2) { --offset:-.8s; }
+  .jl-the:nth-child(3) { --offset:-1.6s; }
+  .jl-the:nth-child(4) { --offset:-2.4s; }
+  .jl-the:nth-child(5) { --offset:-1.2s; }
+}
+@keyframes shiro-x { to{background-position-x:114.285714%} }
+@keyframes shiro-y { to{background-position-y:114.285714%} }
 .jl-thoai {
   position: absolute; inset: 0; z-index: 3; display: flex; align-items: flex-end; gap: 10px; padding: 10px 12px 12px; align-self: auto; justify-content: flex-start;
   background: linear-gradient(to top, rgba(8, 8, 30, .5), transparent 70%); animation: jl-hien .3s ease;
@@ -542,7 +539,6 @@ body.jlpt-toan .side { display: none; }
 
 /* nhân vật ló mặt trên thẻ chọn màn */
 .jl-the-nv { position: absolute; right: 18px; bottom: 6px; width: 92px; height: 92px; z-index: 1; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
-.jl-the:hover .jl-the-nv .nv-mieng { animation: jl-nv-noi .26s ease-in-out infinite alternate; }
 
 /* mọi thứ trên giao diện đều có nhịp: chỉ chặng đang mở, trùm và các thứ nhỏ; chặng đã xong/khoá đứng yên để máy yếu không phải gánh hàng trăm hoạt ảnh */
 .jl-nut:not(.khoa):not(.xong) > span, .jl-nut:not(.khoa):not(.xong) > svg { animation: jl-nut-nhun 2.4s ease-in-out infinite; animation-delay: calc(var(--n, 0) * -.31s); }
@@ -771,8 +767,6 @@ body.jlpt-toan .side { display: none; }
 .jl-chon .jl-the .jl-bar { width:calc(100% - 57px); }
 .jl-chao { display:flex; align-items:center; gap:10px; }
 .jl-ban-dong-hanh { display:block; flex:0 0 48px; height:48px; }
-.jl-nv-svg .nv-tay,.jl-nv-svg .nv-duoi,.jl-nv-svg [transform] { transform-box:view-box; }
-.nv-dau { transform-origin:50% 88%; }
 .jl-dai-duong { position:absolute; inset:0; z-index:20; pointer-events:none; overflow:hidden; }
 .ok-ran { position:absolute; inset:0; background:url("jlpt/okinawa.webp") center / 100% 100% no-repeat;
   opacity:calc(.97 - var(--jl-depth) * .82); filter:brightness(calc(.98 - var(--jl-depth) * .56)); }
@@ -800,15 +794,7 @@ body.jlpt-toan .side { display: none; }
 .jl-bd > .jl-khi.bot { z-index:1; }
 .jl-bd > .jl-khi.bot i { top:75vh; animation-delay:calc(var(--w) * 1.5); }
 @media(prefers-reduced-motion:no-preference) {
-  .jl-nv-svg .nv-dau { animation:jl-nghieng 6.5s ease-in-out infinite; }
-  .jl-nv-svg .nv-mat { animation:jl-liec 5.7s ease-in-out infinite; }
-  .jl-the[data-mon="n4"] .nv-dau,.jl-the[data-mon="n4"] .nv-mat { animation-delay:-2.3s; }
-  .jl-the[data-mon="kaiwa"] .nv-dau,.jl-the[data-mon="kaiwa"] .nv-mat { animation-delay:-4s; }
-  .jl-the[data-mon="n3"] .nv-mat { animation-delay:-1.2s; }
-  .jl-nv-svg .nv-tay { animation:jl-chao-tay 5.2s ease-in-out infinite; }
   .jl-the:is(:hover,:focus-visible) .jl-the-nv,.jl-ban-dong-hanh { animation:jl-han-hoan .83s ease-out both; }
-  .jl-the:is(:hover,:focus-visible) .nv-tay,.jl-ban-dong-hanh .nv-tay,.jl-nv-canh.noi .nv-tay { animation:jl-vay-chao .45s ease-in-out 3; }
-  .jl-nv-canh.noi .nv-dau { animation:jl-gat .77s ease-in-out infinite; }
   .jl-nv-bong { animation:jl-bong-tho 2.2s ease-in-out infinite; }
   .ok-tia { animation:ok-nang 9s ease-in-out infinite alternate; }
   .ok-boi { animation:ok-luot 31s linear -7s infinite; }
@@ -823,16 +809,7 @@ body.jlpt-toan .side { display: none; }
   .ok-chuong { animation:ok-co 3.8s ease-in-out infinite; }
   .ok-tua { animation:ok-tua 2.6s ease-in-out infinite alternate; }
 }
-@keyframes jl-nghieng { 0%,28%,64%,100%{transform:rotate(0)} 37%,48%{transform:rotate(-7deg)} 75%,80%{transform:rotate(4deg)} }
-@keyframes jl-liec {
-  0%,28%,34%,60%,70%,92%,96%,100%{transform:none}
-  31%,94%,98%{transform:scaleY(.05)}
-  40%,53%{transform:translate(-1.6px,1px)} 75%,85%{transform:translate(1.5px,-1px)}
-}
-@keyframes jl-gat { 50%{transform:translateY(2px) rotate(4deg)} }
 @keyframes jl-bong-tho { 50%{transform:scaleX(.86);opacity:.65} }
-@keyframes jl-chao-tay { 0%,60%,100%{transform:rotate(0)} 70%,83%{transform:rotate(-34deg)} 77%,92%{transform:rotate(9deg)} }
-@keyframes jl-vay-chao { 50%{transform:rotate(-46deg)} }
 @keyframes jl-han-hoan { 0%,100%{transform:none} 15%{transform:scale(1.05,.93)} 46%{transform:translateY(-9px) rotate(8deg)} 73%{transform:translateY(1px) rotate(-5deg)} }
 @keyframes ok-nang { to{transform:skewX(-11deg) scaleX(1.2)} }
 @keyframes ok-luot { from{transform:translateX(-32%)} to{transform:translateX(103%)} }
@@ -855,7 +832,6 @@ body.jlpt-toan .side { display: none; }
 @keyframes ok-co { 0%,100%{transform:scale(1.06,.9)} 27%{transform:scale(.8,1.16)} 65%{transform:scale(1,1)} }
 @keyframes ok-tua { from{transform:skewX(-9deg)} to{transform:skewX(8deg)} }
 @media(prefers-reduced-motion:reduce) {
-  .jl-nv-svg *,.jl-gioi-khung *,.jl-khi.bot i,.jl-nv-canh,.jl-the:hover .jl-the-nv .nv-mieng { animation:none!important; }
-  .jl-nv-canh.noi .nv-cuoi { opacity:1; }
+  .jl-shiro,.jl-gioi-khung *,.jl-khi.bot i,.jl-nv-canh { animation:none!important; }
   .jl-khi.bot i { display:none; }
 }

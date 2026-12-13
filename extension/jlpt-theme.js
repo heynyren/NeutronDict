@@ -170,54 +170,6 @@
       '<rect x="-400" width="1160" height="120" fill="url(#' + id + ')"/>' + tia + mat + dom + day + hang + tau + cas.join("") + rua + sua + cauca + tao + '<g class="jl-lac-nhe">' + san + them + '</g>' + bot + cat + sang + ngoc + "</svg>";
   }
 
-  /* ================================================================ nhân vật */
-
-  /**
-   * Nhân vật vẽ bằng SVG, tự cử động: nhún nhẹ, chớp mắt, vẫy đuôi, vẫy tay. Thêm lớp `noi` vào phần tử chứa thì
-   * nhân vật mở/ngậm miệng như đang nói.
-   */
-  function veTaro() {
-    return '<svg viewBox="0 0 100 100" class="jl-nv-svg" aria-hidden="true">' +
-      '<g class="nv-duoi" style="transform-origin:76px 80px"><path d="M70 82C98 86 106 58 92 44C88 58 80 62 68 68Z" fill="#8a6a48"/><path d="M91 49l-8 4M95 58l-10 3M92 67l-10 1" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round"/></g>' +
-      '<g class="nv-nhun">' +
-      '<ellipse cx="50" cy="74" rx="24" ry="22" fill="#b08a62"/><ellipse cx="50" cy="79" rx="14" ry="15" fill="#f1dcb8"/>' +
-      '<path d="M29 62Q50 75 71 62L69 71Q50 81 31 71Z" fill="#e0457b"/>' +
-      '<g class="nv-tay" style="transform-origin:72px 66px"><ellipse cx="78" cy="68" rx="6" ry="11" fill="#9c7752" transform="rotate(-25 78 68)"/></g>' +
-      '<ellipse cx="25" cy="73" rx="6" ry="10" fill="#9c7752" transform="rotate(20 25 73)"/>' +
-      '<ellipse cx="39" cy="95" rx="10" ry="5" fill="#6b4f35"/><ellipse cx="61" cy="95" rx="10" ry="5" fill="#6b4f35"/>' +
-      '<g class="nv-dau"><circle cx="26" cy="22" r="9" fill="#8a6a48"/><circle cx="74" cy="22" r="9" fill="#8a6a48"/><circle cx="26" cy="23" r="4.5" fill="#3a2a1e"/><circle cx="74" cy="23" r="4.5" fill="#3a2a1e"/>' +
-      '<ellipse cx="50" cy="42" rx="28" ry="23" fill="#c29a6e"/>' +
-      '<ellipse cx="38" cy="42" rx="9.5" ry="8" fill="#3a2a1e" transform="rotate(-20 38 42)"/><ellipse cx="62" cy="42" rx="9.5" ry="8" fill="#3a2a1e" transform="rotate(20 62 42)"/>' +
-      '<ellipse cx="50" cy="52" rx="13" ry="9" fill="#f1dcb8"/>' +
-      '<g class="nv-mat"><circle cx="38" cy="41" r="3.8" fill="#fff"/><circle cx="62" cy="41" r="3.8" fill="#fff"/><circle cx="38.8" cy="41.4" r="2.1" fill="#1a1210"/><circle cx="62.8" cy="41.4" r="2.1" fill="#1a1210"/></g>' +
-      '<ellipse cx="50" cy="48.5" rx="4" ry="2.8" fill="#1a1210"/>' +
-      '<path class="nv-cuoi" d="M44 54q6 5 12 0" stroke="#3a2a1e" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
-      '<ellipse class="nv-mieng" cx="50" cy="56" rx="3.8" ry="3.2" fill="#6a2a2a"/>' +
-      '<path d="M50 18l-6 -9q6 -4 12 0z" fill="#3fb868"/>' +
-      '</g></g></svg>';
-  }
-
-  function veKai() {
-    return '<svg viewBox="0 0 100 100" class="jl-nv-svg" aria-hidden="true">' +
-      '<g class="nv-duoi" style="transform-origin:68px 84px"><path d="M64 86C92 92 100 70 90 54C86 70 78 74 62 78Z" fill="#7a5233"/></g>' +
-      '<g class="nv-nhun">' +
-      '<ellipse cx="50" cy="76" rx="22" ry="21" fill="#8b5e3c"/><ellipse cx="50" cy="80" rx="13" ry="14" fill="#e8cfa6"/>' +
-      '<g class="nv-tay" style="transform-origin:72px 66px"><ellipse cx="76" cy="68" rx="6" ry="11" fill="#7a5233" transform="rotate(-25 76 68)"/></g>' +
-      '<ellipse cx="26" cy="74" rx="6" ry="10" fill="#7a5233" transform="rotate(20 26 74)"/>' +
-      '<ellipse cx="40" cy="95" rx="10" ry="5" fill="#6e4a2e"/><ellipse cx="60" cy="95" rx="10" ry="5" fill="#6e4a2e"/>' +
-      '<g class="nv-dau"><circle cx="31" cy="26" r="7" fill="#7a5233"/><circle cx="69" cy="26" r="7" fill="#7a5233"/>' +
-      '<ellipse cx="50" cy="44" rx="26" ry="22" fill="#9a6b45"/>' +
-      '<ellipse cx="50" cy="54" rx="16" ry="11" fill="#ead3ac"/>' +
-      '<path d="M23 34Q50 20 77 34" stroke="#1b6a8a" stroke-width="4" fill="none"/>' +
-      '<ellipse cx="37" cy="37" rx="9.5" ry="7.5" fill="#8fe3f2" opacity=".9" stroke="#1b6a8a" stroke-width="2.4"/><ellipse cx="63" cy="37" rx="9.5" ry="7.5" fill="#8fe3f2" opacity=".9" stroke="#1b6a8a" stroke-width="2.4"/>' +
-      '<g class="nv-mat"><circle cx="37" cy="37" r="3" fill="#10243a"/><circle cx="63" cy="37" r="3" fill="#10243a"/><circle cx="38" cy="36" r="1" fill="#fff"/><circle cx="64" cy="36" r="1" fill="#fff"/></g>' +
-      '<ellipse cx="50" cy="49" rx="4.6" ry="3.2" fill="#2a1a12"/>' +
-      '<path d="M35 53l-15-3M35 56l-15 3M65 53l15-3M65 56l15 3" stroke="#3a2a1e" stroke-width="1" stroke-linecap="round"/>' +
-      '<path class="nv-cuoi" d="M44 56q6 5 12 0" stroke="#3a2a1e" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
-      '<ellipse class="nv-mieng" cx="50" cy="58" rx="3.8" ry="3.2" fill="#6a2a2a"/>' +
-      '</g></g></svg>';
-  }
-
   /* ============================================ cảnh "sắp có" (N1, N4, N5): xem trước, cũng chuyển động */
 
   function canhSapCo(id) {
@@ -301,15 +253,15 @@
   }
 
   const MON = {
-    n5: {...{"id":"n5","cap":"N5","emoji":"🌸","khi":"canh","xemTruoc":2,"ten":"Con đường hoa anh đào Kyoto","phu":"Từng bước xây nền tảng từ vựng, chữ Hán và ngữ pháp N5.","mau":["#8b3659","#ffd9e6"],"nhanVat":{"ten":"Raku","emoji":"🐻‍❄️"},"chuong":[{"ten":"Kyoto · Khởi hành","mau":["#493052","#82506d"]},{"ten":"Kyoto · Con đường hoa","mau":["#4a3b61","#82506d"]},{"ten":"Kyoto · Bên dòng sông","mau":["#374b63","#82506d"]},{"ten":"Kyoto · Khu vườn yên tĩnh","mau":["#3e4c54","#82506d"]},{"ten":"Kyoto · Dưới tán anh đào","mau":["#56384f","#82506d"]}],"trum":{"ten":"Kyoto · Lễ hội hoa anh đào","mau":["#493052","#82506d"]},"suuTam":["🌱","🌸","🎐","🍵","🌺"],"thoai":{"batDau":["Cùng Raku dạo bước dưới tán hoa anh đào và khám phá N5!","Chọn bất kỳ chặng nào. Làm hết các chặng để mở bài cuối."],"chuong":{},"xongChuong":{},"thang":["Bạn đã hoàn thành hành trình N5 ở Kyoto!"]}},canh:(ci,tong,rong)=>canhN45("n5",ci,tong,rong)},
-    n4: {...{"id":"n4","cap":"N4","emoji":"♨️","khi":"canh","xemTruoc":2,"ten":"Làng suối nước nóng trong tuyết","phu":"Ôn từ vựng, chữ Hán và ngữ pháp N4 giữa ngôi làng mùa đông.","mau":["#295d80","#b8d9ec"],"nhanVat":{"ten":"Raku","emoji":"🐻‍❄️"},"chuong":[{"ten":"Làng tuyết · Cổng làng","mau":["#233f5d","#406481"]},{"ten":"Làng tuyết · Rừng thông","mau":["#2d4264","#406481"]},{"ten":"Làng tuyết · Quán trà","mau":["#34536b","#406481"]},{"ten":"Làng tuyết · Dòng suối ấm","mau":["#285769","#406481"]},{"ten":"Làng tuyết · Ánh đèn đêm","mau":["#344e70","#406481"]}],"trum":{"ten":"Làng tuyết · Lễ hội mùa đông","mau":["#233f5d","#406481"]},"suuTam":["❄️","🌲","🍵","♨️","🏮"],"thoai":{"batDau":["Cùng Raku khám phá N4 trong ngôi làng suối nước nóng!","Chọn bất kỳ chặng nào. Làm hết các chặng để mở bài cuối."],"chuong":{},"xongChuong":{},"thang":["Bạn đã hoàn thành hành trình N4 ở làng tuyết!"]}},canh:(ci,tong,rong)=>canhN45("n4",ci,tong,rong)},
-    kaiwa: {"id":"kaiwa","cap":"Kaiwa Nihongo","emoji":"🏮","khi":"canh","xemTruoc":4,"ten":"Kaiwa Nihongo","phu":"Khẩu ngữ Nhật và tiếng Osaka · khóa bổ trợ ngoài các cấp JLPT.","mau":["#176b80","#8bd4e6"],"nhanVat":{"ten":"Raku","emoji":"🐻‍❄️"},"chuong":[{"ten":"Nameraka · Biến âm","mau":["#163e52","#245b6d"]},{"ten":"Nameraka · Câu nói tự nhiên","mau":["#163e52","#245b6d"]},{"ten":"Nameraka · Giữ nhịp hội thoại","mau":["#163e52","#245b6d"]},{"ten":"Nameraka · Ý định và sắc thái","mau":["#163e52","#245b6d"]},{"ten":"Osaka · Lời nói hằng ngày","mau":["#163e52","#245b6d"]},{"ten":"Osaka · Giao tiếp và đáp lời","mau":["#163e52","#245b6d"]},{"ten":"Osaka · Gia đình và ẩm thực","mau":["#163e52","#245b6d"]},{"ten":"Osaka · Văn hóa trò chuyện","mau":["#163e52","#245b6d"]}],"trum":{"ten":"Kaiwa · Thử thách hội thoại","mau":["#163e52","#276f7c"]},"suuTam":["🗣️","💬","🎐","🤝","🏮","🍵","🍣","🍬"],"thoai":{"batDau":["Cùng Raku khám phá tiếng Nhật trong những cuộc trò chuyện hằng ngày!","Chọn bất kỳ chặng nào. Làm hết các chặng để mở bài cuối."],"chuong":{},"xongChuong":{},"thang":["Bạn đã hoàn thành hành trình Kaiwa Nihongo!"]},canh:canhKaiwa},
+    n5: {...{"id":"n5","cap":"N5","emoji":"🌸","khi":"canh","xemTruoc":2,"ten":"Con đường hoa anh đào Kyoto","phu":"Từng bước xây nền tảng từ vựng, chữ Hán và ngữ pháp N5.","mau":["#8b3659","#ffd9e6"],"nhanVat":{"ten":"Shiro","emoji":"🐻‍❄️"},"chuong":[{"ten":"Kyoto · Khởi hành","mau":["#493052","#82506d"]},{"ten":"Kyoto · Con đường hoa","mau":["#4a3b61","#82506d"]},{"ten":"Kyoto · Bên dòng sông","mau":["#374b63","#82506d"]},{"ten":"Kyoto · Khu vườn yên tĩnh","mau":["#3e4c54","#82506d"]},{"ten":"Kyoto · Dưới tán anh đào","mau":["#56384f","#82506d"]}],"trum":{"ten":"Kyoto · Lễ hội hoa anh đào","mau":["#493052","#82506d"]},"suuTam":["🌱","🌸","🎐","🍵","🌺"],"thoai":{"batDau":["Cùng Shiro dạo bước dưới tán hoa anh đào và khám phá N5!","Chọn bất kỳ chặng nào. Làm hết các chặng để mở bài cuối."],"chuong":{},"xongChuong":{},"thang":["Bạn đã hoàn thành hành trình N5 ở Kyoto!"]}},canh:(ci,tong,rong)=>canhN45("n5",ci,tong,rong)},
+    n4: {...{"id":"n4","cap":"N4","emoji":"♨️","khi":"canh","xemTruoc":2,"ten":"Làng suối nước nóng trong tuyết","phu":"Ôn từ vựng, chữ Hán và ngữ pháp N4 giữa ngôi làng mùa đông.","mau":["#295d80","#b8d9ec"],"nhanVat":{"ten":"Shiro","emoji":"🐻‍❄️"},"chuong":[{"ten":"Làng tuyết · Cổng làng","mau":["#233f5d","#406481"]},{"ten":"Làng tuyết · Rừng thông","mau":["#2d4264","#406481"]},{"ten":"Làng tuyết · Quán trà","mau":["#34536b","#406481"]},{"ten":"Làng tuyết · Dòng suối ấm","mau":["#285769","#406481"]},{"ten":"Làng tuyết · Ánh đèn đêm","mau":["#344e70","#406481"]}],"trum":{"ten":"Làng tuyết · Lễ hội mùa đông","mau":["#233f5d","#406481"]},"suuTam":["❄️","🌲","🍵","♨️","🏮"],"thoai":{"batDau":["Cùng Shiro khám phá N4 trong ngôi làng suối nước nóng!","Chọn bất kỳ chặng nào. Làm hết các chặng để mở bài cuối."],"chuong":{},"xongChuong":{},"thang":["Bạn đã hoàn thành hành trình N4 ở làng tuyết!"]}},canh:(ci,tong,rong)=>canhN45("n4",ci,tong,rong)},
+    kaiwa: {"id":"kaiwa","cap":"Kaiwa Nihongo","emoji":"🏮","khi":"canh","xemTruoc":4,"ten":"Kaiwa Nihongo","phu":"Khẩu ngữ Nhật và tiếng Osaka · khóa bổ trợ ngoài các cấp JLPT.","mau":["#176b80","#8bd4e6"],"nhanVat":{"ten":"Shiro","emoji":"🐻‍❄️"},"chuong":[{"ten":"Nameraka · Biến âm","mau":["#163e52","#245b6d"]},{"ten":"Nameraka · Câu nói tự nhiên","mau":["#163e52","#245b6d"]},{"ten":"Nameraka · Giữ nhịp hội thoại","mau":["#163e52","#245b6d"]},{"ten":"Nameraka · Ý định và sắc thái","mau":["#163e52","#245b6d"]},{"ten":"Osaka · Lời nói hằng ngày","mau":["#163e52","#245b6d"]},{"ten":"Osaka · Giao tiếp và đáp lời","mau":["#163e52","#245b6d"]},{"ten":"Osaka · Gia đình và ẩm thực","mau":["#163e52","#245b6d"]},{"ten":"Osaka · Văn hóa trò chuyện","mau":["#163e52","#245b6d"]}],"trum":{"ten":"Kaiwa · Thử thách hội thoại","mau":["#163e52","#276f7c"]},"suuTam":["🗣️","💬","🎐","🤝","🏮","🍵","🍣","🍬"],"thoai":{"batDau":["Cùng Shiro khám phá tiếng Nhật trong những cuộc trò chuyện hằng ngày!","Chọn bất kỳ chặng nào. Làm hết các chặng để mở bài cuối."],"chuong":{},"xongChuong":{},"thang":["Bạn đã hoàn thành hành trình Kaiwa Nihongo!"]},canh:canhKaiwa},
     n3: {
       id: "n3", cap: "N3", emoji: "🗻", khi: "canh", xemTruoc: 8, leoLen: true,
       ten: "Chinh phục núi Phú Sĩ",
       phu: "Leo 9 hợp mục, mỗi chương một trạm, để đón bình minh trên đỉnh Phú Sĩ.",
       mau: ["#e0457b", "#ff9f43"],
-      nhanVat: { ten: "Taro", emoji: "🦝" },
+      nhanVat: { ten: "Shiro", emoji: "🐻‍❄️" },
       canh: canhPhuSi,
       chuong: [
         { ten: "1合目 · Chân núi", mau: ["#12304a", "#1e5a4a"] },
@@ -325,7 +277,7 @@
       trum: { ten: "Đỉnh Phú Sĩ", mau: ["#b08ab8", "#ffc98a"] },
       suuTam: ["🍙", "🌲", "💧", "🪨", "🧭", "🔥", "☁️", "🧣", "🌅"],
       thoai: {
-        batDau: ["Chào bạn! Mình là Taro. Nghe nói ai lên được đỉnh Phú Sĩ lúc bình minh sẽ thi đỗ JLPT N3 đó!",
+        batDau: ["Chào bạn! Mình là Shiro. Nghe nói ai lên được đỉnh Phú Sĩ lúc bình minh sẽ thi đỗ JLPT N3 đó!",
                  "Đường lên có 9 trạm. Bạn có thể chọn bất kỳ chặng nào; hoàn thành hết các chặng để mở bài kiểm tra cuối. Mình đi cùng bạn nhé!"],
         chuong: {
           1: "Trạm đầu tiên ở chân núi. Hít một hơi thật sâu — chữ Hán đầu tiên đang đợi bạn.",
@@ -339,18 +291,18 @@
           9: "Trạm cuối trước đỉnh. Chỉ còn một thử thách cuối cùng thôi."
         },
         xongChuong: {
-          1: "Trạm một xong rồi! Taro tặng bạn chiếc onigiri nóng hổi 🍙",
+          1: "Trạm một xong rồi! Shiro tặng bạn chiếc onigiri nóng hổi 🍙",
           2: "Qua rừng tùng rồi! Nhặt được một cây thông nhỏ 🌲",
           3: "Giỏi quá! Một giọt nước suối trong veo 💧",
           4: "Vượt vách đá ngon lành! Lượm được viên đá lạ 🪨",
-          5: "Tới trạm năm! Taro tặng bạn chiếc la bàn 🧭",
+          5: "Tới trạm năm! Shiro tặng bạn chiếc la bàn 🧭",
           6: "Qua đường đá núi lửa! Than hồng còn ấm 🔥",
           7: "Trên mây rồi! Một mảnh mây mềm ☁️",
           8: "Gió buốt cũng không cản được bạn! Chiếc khăn ấm 🧣",
           9: "Sát đỉnh rồi! Bình minh đang ló dạng 🌅"
         },
         thang: ["Bạn làm được rồi!! Mặt trời mọc trên đỉnh Phú Sĩ, đẹp quá! 🌅",
-                "Bạn đã chinh phục N3. Taro tự hào về bạn lắm! Muốn thử sức hơn nữa thì biển xanh Okinawa của màn N2 luôn mở đó."]
+                "Bạn đã chinh phục N3. Shiro tự hào về bạn lắm! Muốn thử sức hơn nữa thì biển xanh Okinawa của màn N2 luôn mở đó."]
       }
     },
     n2: {
@@ -358,7 +310,7 @@
       ten: "Lặn biển Okinawa tìm ngọc trai",
       phu: "Lặn sâu 9 tầng nước, mỗi chương một tầng, để vớt viên ngọc trai khổng lồ dưới đáy biển.",
       mau: ["#1fa2c9", "#5ce1e6"],
-      nhanVat: { ten: "Kai", emoji: "🦦" },
+      nhanVat: { ten: "Shiro", emoji: "🐻‍❄️" },
       canh: canhOkinawa,
       chuong: [
         { ten: "10m · Rạn san hô nông", mau: ["#46c6d6", "#2ba3c4"] },
@@ -374,7 +326,7 @@
       trum: { ten: "Đáy biển · Ngọc trai khổng lồ", mau: ["#04163a", "#02081e"] },
       suuTam: ["🐚", "🌿", "⚓", "🦀", "🔦", "🐠", "🐙", "🫧", "🪸"],
       thoai: {
-        batDau: ["Ahoy! Mình là Kai, rái cá lặn của Okinawa. Dưới đáy biển có một viên ngọc trai khổng lồ, ai tìm được sẽ đỗ JLPT N2!",
+        batDau: ["Ahoy! Mình là Shiro, gấu trắng lặn của Okinawa. Dưới đáy biển có một viên ngọc trai khổng lồ, ai tìm được sẽ đỗ JLPT N2!",
                  "Bạn có thể chọn bất kỳ tầng nào. Hoàn thành hết các chặng để mở bài kiểm tra cuối. Sẵn sàng chưa?"],
         chuong: {
           1: "Nước ấm và trong vắt. Rạn san hô nông nhiều đồ lắm, nhặt cẩn thận nhé!",
@@ -388,7 +340,7 @@
           9: "Cửa hang ngọc ngay phía trước. Chỉ còn thử thách cuối cùng!"
         },
         xongChuong: {
-          1: "Qua tầng một! Kai tặng bạn chiếc vỏ sò đầu tiên 🐚",
+          1: "Qua tầng một! Shiro tặng bạn chiếc vỏ sò đầu tiên 🐚",
           2: "Thoát khỏi rừng tảo! Nhặt được một nhành rong biển 🌿",
           3: "Khám phá con tàu đắm! Chiếc neo cũ ⚓",
           4: "Qua hang đá! Một con cua nhỏ chào bạn 🦀",
@@ -399,7 +351,7 @@
           9: "Ngay trước cửa hang ngọc! Một cành san hô quý 🪸 — và ánh sáng trắng lấp lánh ở đáy kia…"
         },
         thang: ["Viên ngọc trai khổng lồ sáng lên trong tay bạn! ✨",
-                "Bạn đã vớt được ngọc trai của màn N2. Kai tự hào về bạn lắm!"]
+                "Bạn đã vớt được ngọc trai của màn N2. Shiro tự hào về bạn lắm!"]
       }
     }
   };
@@ -421,33 +373,9 @@
     return th.canh(ci < 0 ? tong - 1 : ci, tong, !!rong);
   }
 
-  // Các bộ phận tách rời để xoay quanh khớp, kể cả khi thiết bị tắt chuyển động.
-  function veRaku(mon) {
-    const khan = mon === "n4" ? "#df4259" : mon === "n5" ? "#ef779d" : "#129ba5";
-    const hoa = mon === "n5" ? '<g transform="translate(75 20)" fill="#ff94b6">' +
-      [0,72,144,216,288].map(a=>'<ellipse cy="-5" rx="3.5" ry="5" transform="rotate('+a+')"/>').join("") +
-      '<circle r="3" fill="#ffe28b"/></g>' : "";
-    return '<svg class="jl-nv-svg nv-raku" viewBox="0 0 100 100" aria-hidden="true">' +
-      '<g class="nv-nhun" stroke="#345366" stroke-width="1.7">' +
-      '<ellipse cx="49" cy="74" rx="24" ry="22" fill="#e6f5fb"/><ellipse cx="49" cy="76" rx="17" ry="17" fill="white" stroke="none"/>' +
-      '<g fill="#eefaff"><ellipse cx="35" cy="93" rx="11" ry="6"/><ellipse cx="63" cy="93" rx="11" ry="6"/>' +
-      '<ellipse cx="26" cy="73" rx="7" ry="12" transform="rotate(27 26 73)"/></g>' +
-      '<g class="nv-tay" style="transform-origin:68px 69px"><path d="M63 68Q77 43 84 56Q89 66 73 77Q65 81 63 68" fill="white"/>' +
-      '<g fill="#ffadba" stroke="none"><ellipse cx="76" cy="64" rx="4" ry="3.3"/><circle cx="74" cy="58" r="1.5"/><circle cx="79" cy="57" r="1.5"/><circle cx="82" cy="61" r="1.5"/></g></g>' +
-      '<path d="M30 54Q23 69 43 69L35 82L46 86L52 70Q73 70 69 55Z" fill="'+khan+'"/>' +
-      '<g class="nv-dau"><g fill="white"><circle cx="23" cy="20" r="12"/><circle cx="77" cy="20" r="12"/></g>' +
-      '<g stroke="none" fill="#f4c5cc"><circle cx="23" cy="20" r="7"/><circle cx="77" cy="20" r="7"/></g>' +
-      '<path d="M16 40C16 19 33 10 50 10S84 19 84 40Q84 65 50 65Q16 65 16 40Z" fill="#fff"/>' +
-      '<g stroke="none" fill="#ffb7c1"><ellipse cx="28" cy="45" rx="6" ry="3.5"/><ellipse cx="72" cy="45" rx="6" ry="3.5"/></g>' +
-      '<g class="nv-mat" stroke="none" fill="#172b36"><ellipse cx="35" cy="36" rx="4.2" ry="5"/><ellipse cx="65" cy="36" rx="4.2" ry="5"/>' +
-      '<circle cx="36" cy="34" r="1.5" fill="white"/><circle cx="66" cy="34" r="1.5" fill="white"/></g>' +
-      '<path d="M44 42Q50 39 56 42Q56 48 50 48T44 42" fill="#1d3442" stroke="none"/>' +
-      '<path class="nv-cuoi" d="M42 49Q46 54 50 48Q54 54 58 49" stroke-linecap="round" fill="none"/>' +
-      '<ellipse class="nv-mieng" cx="50" cy="51" rx="5.5" ry="5" fill="#d75b76"/><g stroke="none">'+hoa+'</g></g></g></svg>';
-  }
-
-  function nhanVat(mon) {
-    return mon === "n2" ? veKai() : mon === "n3" ? veTaro() : veRaku(mon);
+  // 64 rendered poses share a single transparent texture across all stages.
+  function nhanVat() {
+    return '<span class="jl-shiro" aria-hidden="true"></span>';
   }
 
   // Một đàn bơi liên tục qua các chương. Tốc độ vẫy đuôi lệch nhau giữa từng cá thể.

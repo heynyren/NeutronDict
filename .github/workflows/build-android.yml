@@ -95,11 +95,11 @@ jobs:
       - name: Patch native (menu bôi đen, Chia sẻ, tên app)
         run: node patch-android.js
 
-      - name: Đặt số phiên bản app (4.49.0)
+      - name: Đặt số phiên bản app (4.50.0)
         run: |
           f=android/app/build.gradle
-          sed -i -E 's/versionName "[^"]*"/versionName "4.49.0"/' "$f" || true
-          sed -i -E 's/versionCode [0-9]+/versionCode 12/' "$f" || true
+          sed -i -E 's/versionName "[^"]*"/versionName "4.50.0"/' "$f" || true
+          sed -i -E 's/versionCode [0-9]+/versionCode 13/' "$f" || true
           grep -E 'versionName|versionCode' "$f" || true
 
       - name: Generate RaKuLanG polar bear icons
@@ -134,10 +134,10 @@ jobs:
           name="RaKuLanG-$version"
           out="$RUNNER_TEMP/$name"
           mkdir -p "$out"
-          git archive HEAD extension mcp docs/RAKULANG-4.49.md | tar -x -C "$out"
+          git archive HEAD extension mcp docs/RAKULANG-4.49.md docs/RAKULANG-4.50.md docs/4.50 | tar -x -C "$out"
           cp cong-cu/Cap-nhat-RaKuLanG.command "$out/"
           cp android/RaKuLanG-debug.apk "$out/$name.apk"
-          for art in hanh-trinh.webp okinawa.webp; do
+          for art in hanh-trinh.webp okinawa.webp shiro.webp; do
             unzip -p "$out/$name.apk" "assets/public/jlpt/$art" | cmp - "$out/extension/jlpt/$art"
           done
           test -x "$out/Cap-nhat-RaKuLanG.command"
@@ -194,9 +194,10 @@ jobs:
 
             - Gói Mac gồm extension, công cụ cập nhật tại chỗ, hướng dẫn và APK debug.
             - File extension ZIP dùng riêng cho Chrome và Edge.
+            - Để đọc báo, tải [bản Android tích hợp](https://github.com/${{ github.repository }}/actions/workflows/build-integrated-android.yml?query=branch%3Amain) ở mục Artifacts.
             - APK debug cho Android. Nếu chữ ký khác, hãy giữ lại app cũ để bảo toàn dữ liệu.
 
-            [Hướng dẫn cập nhật và giữ tiến độ](https://github.com/${{ github.repository }}/blob/${{ github.sha }}/docs/RAKULANG-4.49.md)
+            [Hướng dẫn cập nhật và giữ tiến độ](https://github.com/${{ github.repository }}/blob/${{ github.sha }}/docs/RAKULANG-4.50.md)
           prerelease: true
           files: |
             android/RaKuLanG-debug.apk

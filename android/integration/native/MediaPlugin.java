@@ -157,6 +157,13 @@ public class MediaPlugin extends Plugin {
         io.execute(() -> { try { MediaInbox.ack(getContext(), call.getArray("ids", new JSArray())); call.resolve(); }
             catch (Exception e) { call.reject(NeutronUiStrings.text(getContext(),e.getMessage())); } });
     }
+    private final ExecutorService photoIo = Executors.newFixedThreadPool(2);
+    @PluginMethod public void newsImage(PluginCall call) {
+        photoIo.execute(() -> { try {
+            String image = NewsRepository.thumbnail(call.getString("url",""));
+            call.resolve(new JSObject().put("data",image));
+        } catch (Exception e) { call.reject("Image unavailable"); } });
+    }
     @PluginMethod public void news(PluginCall call) {
         io.execute(() -> { try {
             NewsRepository repo = new NewsRepository(getContext());
@@ -176,5 +183,5 @@ public class MediaPlugin extends Plugin {
             call.resolve();
         } catch (Exception e) { call.reject(NeutronUiStrings.text(getContext(),e.getMessage())); } });
     }
-    @Override protected void handleOnDestroy() { io.shutdown(); voiceIo.shutdownNow(); }
+    @Override protected void handleOnDestroy() { io.shutdown(); photoIo.shutdownNow(); voiceIo.shutdownNow(); }
 }

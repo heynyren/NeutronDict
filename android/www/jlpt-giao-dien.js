@@ -694,7 +694,7 @@
         chuongCuoi = ci;
         ds.appendChild(el("div", "jl-nk-chuong", T(ci < 0 ? th.trum.ten : th.chuong[ci].ten)));
       }
-      lines.forEach((l) => { const r = el("div", "jl-nk-dong"); r.appendChild(el("span", "jl-nk-nv", th.nhanVat.emoji)); r.appendChild(el("span", null, T(l))); ds.appendChild(r); n++; });
+      lines.forEach((l) => { const r = el("div", "jl-nk-dong"); const face = el("span", "jl-nk-nv"); face.innerHTML = TH.nhanVat(); r.appendChild(face); r.appendChild(el("span", null, T(l))); ds.appendChild(r); n++; });
     };
     if (truyen && TD.monCua(td, monId).thoai.batDau) them(truyen.batDau || [], 0);
     chang.forEach((c) => { if (daKe(c)) them(doanTruyen(c), c.ci); });
@@ -1140,7 +1140,11 @@
     } else if (!dung) { const cb = chay.o.querySelector(".jl-combo"); if (cb) cb.remove(); }
     const KHEN = ["Chính xác!", "Tuyệt vời!", "Quá đỉnh!", "Giỏi lắm!", "Chuẩn rồi!"];
     const tieu = dung ? T(KHEN[Math.floor(Math.random() * KHEN.length)]) : T("Chưa đúng");
-    fb.appendChild(el("div", "jl-fb-tieude", th.nhanVat.emoji + " " + tieu + (dung && chay.combo >= 3 ? "  🔥×" + chay.combo : "")));
+    const heading = el("div", "jl-fb-tieude", tieu + (dung && chay.combo >= 3 ? "  🔥×" + chay.combo : ""));
+    const face = el("span", "jl-shiro-result");
+    face.innerHTML = TH.nhanVat();
+    heading.prepend(face);
+    fb.appendChild(heading);
     hienDapAn(fb, q);
     const hang = el("div", "jl-fb-nut");
     hang.appendChild(nut("jl-bao", "🚩 " + T("Báo câu sai"), async () => {
