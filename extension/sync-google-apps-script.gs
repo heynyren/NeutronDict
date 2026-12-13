@@ -88,15 +88,39 @@ function getFile_() {
   return it.hasNext() ? it.next() : null;
 }
 
+// Drive File.setContent is limited to 10 MB. Keep small notebooks readable.
+// A null notebook prevents an older deployment treating a compressed archive
+// as an empty or legacy dictionary. Clients always receive normal JSON.
+function unpack_(raw) {
+  if (!raw || raw.indexOf('{"rakulangGzipV1":') !== 0) return raw;
+  var obj = JSON.parse(raw);
+  var gzip = Utilities.newBlob(Utilities.base64Decode(obj.rakulangGzipV1), "application/x-gzip");
+  var text = Utilities.ungzip(gzip).getDataAsString("UTF-8");
+  if (revision_(text) !== obj.sha256) throw new Error("Notebook checksum mismatch");
+  return text;
+}
 function save_(text) {
+  var encoded = text;
+  // A UTF-16 code unit uses at most three UTF-8 bytes.
+  if (text.length >= 2600000) {
+    var blob = Utilities.newBlob(text, "application/json", "notebook.json");
+    if (blob.getBytes().length >= 8000000) {
+      encoded = JSON.stringify({
+        rakulangGzipV1: Utilities.base64Encode(Utilities.gzip(blob).getBytes()),
+        notebook: null, sha256: revision_(text)
+      });
+      if (encoded.length >= 9900000) throw new Error("Notebook too large for Drive sync");
+      if (unpack_(encoded) !== text) throw new Error("Notebook compression failed");
+    }
+  }
   var f = getFile_();
-  if (f) f.setContent(text);
-  else DriveApp.createFile(FILE_NAME, text, MimeType.PLAIN_TEXT);
+  if (f) f.setContent(encoded);
+  else DriveApp.createFile(FILE_NAME, encoded, MimeType.PLAIN_TEXT);
 }
 
 function load_() {
   var f = getFile_();
-  return f ? f.getBlob().getDataAsString() : null;
+  return f ? unpack_(f.getBlob().getDataAsString()) : null;
 }
 
 /* Optional JLPT reminder for the owner of this personal sync deployment.

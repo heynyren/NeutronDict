@@ -77,7 +77,12 @@ async function exercise(p,name,open,read,write){
   await snapshot(p,name+"-"+level+"-map");
   await p.locator(".jl-nguon").click();await p.waitForSelector(".jl-to-hop");
   assert.match(await p.locator(".jl-to-hop").innerText(),/EDRDG/);await p.locator(".jl-to-hop .chinh").click();
-  const ids=await p.evaluate(data=>JlptCauHoi.chiaChang(data).map(s=>({id:s.id,type:s.loai,items:s.items.map(x=>s.loai==="han"?x.c:s.loai==="tu"?x.w:JlptCauHoi.tenPhap(x.p))})),courses[level]);
+  const lang=name==="android"?"ja":"en";
+  const pack=JSON.parse(readFileSync(join(extension,"jlpt/locales/"+lang+".json"),"utf8"));
+  const expected=structuredClone(courses[level]);
+  for(const chapter of expected.chuong)for(const lesson of chapter.bai)for(const x of lesson.pp)
+    x.p=pack.text[x.p]||x.p;
+  const ids=await p.evaluate(data=>JlptCauHoi.chiaChang(data).map(s=>({id:s.id,type:s.loai,items:s.items.map(x=>s.loai==="han"?x.c:s.loai==="tu"?x.w:JlptCauHoi.tenPhap(x.p))})),expected);
   const previewLabel=name==="android"?"学習する内容":"What you will learn";
   for(const type of ["han","tu"]){
    const item=ids.find(s=>s.type===type);
@@ -103,7 +108,7 @@ async function exercise(p,name,open,read,write){
   const answer=await p.evaluate(()=>JlptUI.dapAnDung());
   await p.locator('.jl-lua[data-k="'+((answer+1)%4)+'"]').click();await p.waitForSelector(".jl-fb.sai");
   assert.ok((await p.locator(".jl-fb .jl-vd[lang=ja]").innerText()).trim());
-  assert.ok((await p.locator(".jl-fb .jl-vd-v[lang=vi]").innerText()).trim());
+  assert.ok((await p.locator(".jl-fb .jl-vd-v[lang="+lang+"]").innerText()).trim());
   assert.ok((await p.locator(".jl-fb .jl-gt").innerText()).trim());
   const book=await read("notebook"),entry=Object.values(book||{}).find(x=>x.jlptSource?.level===level);
   assert.ok(entry?.cauNghe?.cau && entry?.cauNghe?.dich);

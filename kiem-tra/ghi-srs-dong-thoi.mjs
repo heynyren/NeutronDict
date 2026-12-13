@@ -255,7 +255,7 @@ try {
     self.__finishSync();
     await self.__auditTask;
     driveRequest = self.__oldDrive;
-    clearTimeout(syncTimer);
+    await outbox.idle();
   });
   assert.equal((await read()).notebook[A].duong.nhin.ngay, whileSync.duong.ngay);
   report.cases.push({ name: "sync-after-concurrent-grade", latestGradeRetained: true });
@@ -276,7 +276,7 @@ try {
   await release(sw);
   const afterSyncGrade = await task(page);
   assert.equal((await read()).notebook[A].duong.nhin.ngay, afterSyncGrade.duong.ngay);
-  await sw.evaluate(() => { driveRequest = self.__oldDrive; clearTimeout(syncTimer); });
+  await sw.evaluate(async () => { driveRequest = self.__oldDrive; await outbox.idle(); });
   report.cases.push({ name: "sync-final-write-lock", sharedLockWaited: true });
 
   // Ghi liên kết Gemini cũng phải nhường lượt chấm, dù không sửa trường SRS.

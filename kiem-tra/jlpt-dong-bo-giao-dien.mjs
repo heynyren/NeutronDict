@@ -162,7 +162,7 @@ try{
     await ghiTienDoJlpt(td);await syncNow("ja");
   });
   // Join any automatic round first, then explicitly fetch the new desktop stage.
-  await phone.evaluate(async()=>{await Promise.resolve(syncing.ja);await syncNow("ja");});
+  await phone.evaluate(async()=>{await outbox.idle();await syncNow("ja");});
   check("đã nhận chặng mới trước khi thử ghi snapshot cũ",
     await phone.evaluate(async()=>JlptTienDo.daXong(await Store.get("jlpt"),"n2","desktop-next")));
   await phone.evaluate(v=>ghiTienDoJlpt(v),stale);
@@ -207,7 +207,7 @@ try{
   check("ghi tiến độ Android tự hẹn gửi cloud",saves>before && !!cloud.jlpt?.mon?.n2?.chang?.["auto-push"]);
   check("cloud chỉ chứa tiến độ, không mang tuỳ chọn nhạc/thử",!("nhac" in cloud.jlpt)&&!("thu" in cloud.jlpt));
   // Hồ sơ chỉ khai kho chung, không có syncUrl/syncUrlJa: khởi động vẫn phải kéo.
-  await sw.evaluate(() => clearTimeout(syncTimer));
+  await sw.evaluate(() => outbox.idle());
   cloud.jlpt.mon.n2.chang["cold-start"]={xong:true,lan:1,tot:50,sao:0,ts:Date.now()};
   const reopened=await desktop.newPage();
   reopened.on("pageerror",e=>errors.push("PC reopen: "+e.message));
@@ -227,7 +227,7 @@ try{
   await phone.locator(".jl-goal-row input[type=checkbox]").last().check();
   await phone.locator(".jl-goal button[type=submit]").click();
   await phone.waitForSelector(".jl-goal",{state:"detached"});
-  await phone.evaluate(async()=>{await Promise.resolve(syncing.ja);await syncNow("ja");});
+  await phone.evaluate(async()=>{await outbox.idle();await syncNow("ja");});
   await reopened.evaluate(()=>syncNow("ja"));
   check("mục tiêu N2 từ Android sang extension", await reopened.evaluate(async()=>{
     const goal=(await chrome.storage.local.get("jlpt")).jlpt.n2Goal;

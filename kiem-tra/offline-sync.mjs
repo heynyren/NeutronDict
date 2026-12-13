@@ -69,3 +69,28 @@ configured=false;
 await out.mark();await out.resume(true);
 assert.equal(marker.pending,true);assert.equal(calls,5);
 console.log("Offline edits, restart, conflict, lost receipt, in-flight write, disconnected sync OK");
+
+// Run the actual Drive codec against synthetic multi-byte text. Keep the old
+// value when compression, read-back validation or the size check fails.
+const {gzipSync,gunzipSync}=await import("node:zlib");
+const blob=input=>({getBytes:()=>Buffer.from(input),getDataAsString:()=>Buffer.from(input).toString("utf8")});
+const disk=vm.createContext({Utilities:{
+ ...gas.Utilities,newBlob:blob,gzip:b=>blob(gzipSync(b.getBytes())),ungzip:b=>blob(gunzipSync(b.getBytes())),
+ base64Encode:data=>Buffer.from(data).toString("base64"),base64Decode:s=>Buffer.from(s,"base64")
+}});
+vm.runInContext(read("extension/sync-google-apps-script.gs"),disk);
+let stored;
+disk.getFile_=()=>({setContent:s=>{stored=s;},getBlob:()=>blob(stored)});
+disk.save_('{"notebook":{}}');assert.equal(stored,'{"notebook":{}}');
+const huge=JSON.stringify({notebook:{"javi:日本語":{note:"日本語ひらがな".repeat(550000)}}});
+assert.ok(Buffer.byteLength(huge)>10000000);
+disk.save_(huge);
+assert.equal(disk.load_(),huge);
+assert.ok(stored.length<9900000);
+assert.equal(JSON.parse(stored).notebook,null);
+const good=stored;
+disk.Utilities.ungzip=()=>blob("truncated");
+assert.throws(()=>disk.load_(),/checksum/);
+assert.throws(()=>disk.save_(huge),/checksum/);
+assert.equal(stored,good);
+console.log("Large notebook round trip and corrupt archive protection OK");

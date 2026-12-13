@@ -64,6 +64,8 @@ function goiSo(data) {
   return goi;
 }
 
+// Keep a cloud revision on the matching snapshot, outside serialized study data.
+const cloudRevisions = new WeakMap();
 async function docGoi() {
   if (SYNC_URL && FILE) throw new Error("Chọn một nguồn, ND_SYNC_URL hoặc ND_FILE.");
   if (SYNC_URL) {
@@ -73,7 +75,9 @@ async function docGoi() {
     });
     const d = await r.json();
     if (!r.ok || !d || d.ok === false) throw new Error(d?.error || "Máy chủ từ chối");
-    return goiSo(d.data);
+    const snapshot = goiSo(d.data);
+    cloudRevisions.set(snapshot, d.revision);
+    return snapshot;
   }
   if (!FILE) throw new Error("Chưa đặt ND_SYNC_URL hoặc ND_FILE.");
   if (!fs.existsSync(FILE)) return {notebook:{}};
@@ -99,7 +103,7 @@ async function ghiMuc(key, cu, moi) {
   fs.writeFileSync(path.join(HERE, "sotay" + suffix), JSON.stringify(goi,null,1), {mode:0o600,flag:"wx"});
   const r = await fetch(SYNC_URL, {
     method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ token: SYNC_TOKEN, action: "save", data })
+    body: JSON.stringify({ token: SYNC_TOKEN, action: "save", baseRevision: cloudRevisions.get(goi), data })
   });
   const d = await r.json();
   if (!r.ok || !d || d.ok === false) throw new Error(d?.error || "Máy chủ từ chối lượt ghi");

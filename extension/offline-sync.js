@@ -74,7 +74,7 @@
       if(!online()){delay(60000);await wake(now()+60000);return;}
       return run();
     }
-    return {mark,run,resume};
+    return {mark,run,resume,idle:()=>running || queue};
   }
   g.OfflineSync={create};
 })(globalThis);

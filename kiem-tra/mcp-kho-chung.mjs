@@ -29,6 +29,7 @@ try{
       if(url!=="https://test.invalid/exec"||m.token!=="test")throw Error("bad request");
       const data=JSON.parse(fs.readFileSync("store.json","utf8"));
       if(m.action==="save"){
+        if(m.baseRevision!=="version-"+loads)throw Error("Missing or stale revision");
         fs.writeFileSync("store.json",JSON.stringify(m.data));
         return {ok:true,json:async()=>({ok:true})};
       }
@@ -37,7 +38,7 @@ try{
         if(process.env.MODE==="race")data.notebook["zhvi:学习"].ts=154;
         if(process.env.MODE==="invalid")data.notebook=null;
       }
-      return {ok:true,json:async()=>({ok:true,data})};
+      return {ok:true,json:async()=>({ok:true,data,revision:"version-"+loads})};
     };`);
   for(const mode of ["file","cloud","race","invalid"]){
     writeFileSync(file,JSON.stringify(start));

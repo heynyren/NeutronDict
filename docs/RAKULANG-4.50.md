@@ -1,4 +1,4 @@
-# RaKuLanG 4.51.0
+# RaKuLanG 4.51.1
 
 ## Thiết lập và học ngoại tuyến
 

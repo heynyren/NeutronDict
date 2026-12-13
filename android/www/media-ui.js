@@ -24,7 +24,7 @@
         const key = item.dict + ":" + item.word, current = nb[key], en = entries[0];
         if (!current || current.del || current.mEdit || current.means?.length || !en) return;
         nb[key] = {...current,means:en.means || [],reading:current.reading || en.reading || "",ts:Date.now()};
-      })).then(()=>syncNow(item.language)).catch(()=>{});
+      })).then(()=>syncSoon(item.language)).catch(()=>{});
     }
     // A full sentence can span several display rows; translate that exact sentence,
     // never attach a single row's translation to the full listening example.
@@ -37,9 +37,9 @@
               current.cauNghe.cau!==item.src.cau || current.cauNghe.dich) return;
           nb[key]={...current,cauNghe:{...current.cauNghe,dich:translation},ts:Date.now()};
         });
-      }).then(()=>syncNow(item.language)).catch(()=>{});
+      }).then(()=>syncSoon(item.language)).catch(()=>{});
     }
-    syncNow(item.language).catch(()=>{});
+    syncSoon(item.language);
     return {status,key:item.dict + ":" + item.word};
   }
   async function drain() {

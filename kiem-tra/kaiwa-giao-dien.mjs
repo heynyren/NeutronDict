@@ -108,7 +108,7 @@ async function exercise(p,name,open,read){
    await p.locator(".jl-the-hoc").click();await p.waitForSelector(".jl-the-hoc.lat");
    const text=await p.locator(".jl-the-hoc").innerText();
    assert.match(text,/何しているの？ → 何してるの？ → 何してんの？/);
-   assert.match(text,/không mang nghĩa/);assert.doesNotMatch(text,/ら行|Nameraka|Nguồn:/);
+   assert.match(text,name==="extension"?/does not mean "no"/:/không mang nghĩa/);assert.doesNotMatch(text,/ら行|Nameraka|Nguồn:/);
    await snapshot(p,"kaiwa-"+name+"-plain-grammar");found=true;break;
   }
   await p.keyboard.press("ArrowRight");

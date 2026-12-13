@@ -1165,7 +1165,7 @@
     parent.appendChild(jp);
     if (dich) {
       const vi = el("div", "jl-vd-v", dich);
-      vi.lang = "vi";
+      vi.lang = goc.Chu?.dang() || "vi";
       parent.appendChild(vi);
     }
   }

@@ -21,6 +21,20 @@ Học từ đã lưu và luyện JLPT vẫn hoạt động khi mất mạng. Bà
 
 Sau khi sửa, ứng dụng hẹn đồng bộ sau khoảng 2,5 giây. Cờ chờ chỉ lưu trạng thái và thời gian, thường dưới 100 byte JSON. Dữ liệu gốc ở kho cục bộ. Mỗi lần đồng bộ vẫn tải và gửi lại cả gói JSON dùng chung. Ví dụ với kho 2 MB, một vòng đọc và ghi chuyển khoảng 4 MB trước nén. Ảnh, bản ghi âm, lựa chọn giao diện, khóa API và video không nằm trong gói học.
 
+### Ước tính dung lượng
+
+Số liệu dưới đây dùng thẻ tạo từ bộ JLPT, ví dụ nếu có và lịch sử ôn mô phỏng cho một kỹ năng. Đây là kích thước JSON UTF-8, chưa gồm ảnh, ghi âm và chi phí lưu trữ của hệ điều hành. Mỗi MB tương đương một triệu byte.
+
+| Số thẻ | Chưa ôn | Ôn 1 lần mỗi thẻ | Ôn 5 lần mỗi thẻ |
+| ---: | ---: | ---: | ---: |
+| 100 | 0,04 MB | 0,10 MB | 0,23 MB |
+| 1.000 | 0,50 MB | 1,07 MB | 2,39 MB |
+| 4.704 | 3,14 MB | 5,81 MB | 11,96 MB |
+
+Từ 8 MB, Apps Script mới nén dữ liệu bằng gzip và mã hoá Base64 trong tệp Drive. Mẫu 11,96 MB còn khoảng 1,90 MB khi nén và mã hóa. Máy chủ kiểm tra SHA-256 và giải nén thử trước khi ghi. Nếu kết quả từ 9,9 MB trở lên hoặc kiểm tra lỗi, máy chủ từ chối ghi để giữ tệp cũ. Dữ liệu trên máy tiếp tục chờ đồng bộ. Nén chỉ giảm dung lượng tệp trên Drive. Nên sao lưu bằng chức năng xuất JSON của app. Tệp Drive có trường rakulangGzipV1 cần đọc qua Apps Script mới.
+
+### Kết nối lại
+
 Khi mạng trở lại, APK đang mở sẽ thử lại. Nếu đã đóng, mở lại để đồng bộ. Extension dùng lịch đánh thức trình nền khi trình duyệt hoạt động, đồng thời kiểm tra lúc khởi động và khi sổ tay có mạng lại. Lỗi liên tiếp sẽ giãn thời gian thử từ 30 giây đến 15 phút. Nếu chưa cấu hình hoặc bị sai URL hay mã bí mật, kiểm tra phần **Đồng bộ Google Drive**. Có thể bấm **Đồng bộ ngay** trên máy thứ hai để lấy thay đổi mới nhất từ máy thứ nhất.
 
 ## Tránh ghi đè khi hai thiết bị cùng kết nối lại
