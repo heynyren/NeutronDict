@@ -10,7 +10,32 @@ public class MainActivity extends BridgeActivity {
   @Override
   protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
+    getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+    watchShiroKeyboard();
     handleIntent(getIntent());
+  }
+
+  // Report only the part of the IME that actually covers the Capacitor WebView.
+  // adjustResize has already removed this area on many devices.
+  private void watchShiroKeyboard() {
+    if (getBridge() == null || getBridge().getWebView() == null) return;
+    final android.webkit.WebView web = getBridge().getWebView();
+    final android.view.View root = getWindow().getDecorView();
+    web.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+      private int last = 0;
+      private final int[] location = new int[2];
+      @Override public void onGlobalLayout() {
+        if (!web.isAttachedToWindow()) return;
+        androidx.core.view.WindowInsetsCompat insets = androidx.core.view.ViewCompat.getRootWindowInsets(web);
+        if (insets == null) return;
+        int ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom;
+        web.getLocationInWindow(location);
+        int covered = ime == 0 ? 0 : Math.max(0, location[1] + web.getHeight() - (root.getHeight() - ime));
+        if (covered == last) return;
+        last = covered;
+        web.evaluateJavascript("window.dispatchEvent(new CustomEvent('rakulang-ime',{detail:" + covered + "}))", null);
+      }
+    });
   }
 
   @Override

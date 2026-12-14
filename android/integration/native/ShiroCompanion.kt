@@ -136,8 +136,8 @@ import kotlin.math.roundToInt
         model=if(next.isBlank()) "" else info.optString("provider")+" · "+info.optString("model")
     }
     LaunchedEffect(history.size,pending,error) { scroll.scrollTo(scroll.maxValue) }
-    Dialog(onDismissRequest={open=false},properties=DialogProperties(usePlatformDefaultWidth=false)) {
-        Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(10.dp),contentAlignment=Alignment.BottomCenter) {
+    Dialog(onDismissRequest={open=false},properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
+        Box(Modifier.fillMaxSize().systemBarsPadding().displayCutoutPadding().imePadding().padding(8.dp),contentAlignment=Alignment.BottomCenter) {
             Surface(Modifier.widthIn(max=460.dp).fillMaxWidth().heightIn(max=510.dp).testTag("shiro_panel"),
                 shape=RoundedCornerShape(24.dp),tonalElevation=5.dp) {
                 Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -178,9 +178,9 @@ import kotlin.math.roundToInt
                             if(error.isNotBlank())Text(error,color=MaterialTheme.colorScheme.error)
                         }
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                            OutlinedTextField(value=input,onValueChange={input=it.take(1500)},modifier=Modifier.weight(1f),
+                            OutlinedTextField(value=input,onValueChange={input=it.take(1500)},modifier=Modifier.weight(1f).testTag("shiro_input"),
                                 maxLines=3,placeholder={Text(ask)},enabled=pending.isBlank())
-                            Button(enabled=input.isNotBlank() && pending.isBlank(),onClick={
+                            Button(modifier=Modifier.testTag("shiro_send"),enabled=input.isNotBlank() && pending.isBlank(),onClick={
                                 val question=input.trim()
                                 pending=question;error=""
                                 val excerpt=if(include) quote else ""

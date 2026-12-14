@@ -245,6 +245,17 @@ public class IntegrationSmokeTest {
             deadline=System.currentTimeMillis()+10000;
             while(!"true".equals(evaluate(scenario,"!!document.querySelector('#scActivate').getClientRects().length")) && System.currentTimeMillis()<deadline)Thread.sleep(100);
             assertEquals("true",evaluate(scenario,"document.getElementById('shiroChat').open && !!document.querySelector('#scActivate').getClientRects().length && !document.querySelector('#scKey').getClientRects().length"));
+            // Simulate a WebView that receives IME insets without resizing. No key or API request.
+            evaluate(scenario,"(() => {document.querySelector('#scSetup').hidden=true;document.querySelector('#scForm').hidden=false;" +
+                "document.querySelector('#scAsk').value='日本語';window.__keyboardTop=innerHeight*0.56;" +
+                "window.dispatchEvent(new CustomEvent('rakulang-ime',{detail:innerHeight*0.44*devicePixelRatio}));})()");
+            String visible = "['scAsk','scSend'].every(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();" +
+                "return r.height>0&&r.top>=0&&r.bottom<=window.__keyboardTop&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})";
+            deadline=System.currentTimeMillis()+10000;
+            while(!"true".equals(evaluate(scenario,visible))&&System.currentTimeMillis()<deadline)Thread.sleep(100);
+            assertEquals("true",evaluate(scenario,visible));
+            evaluate(scenario,"window.dispatchEvent(new CustomEvent('rakulang-ime',{detail:0}))");
+            assertEquals("true",evaluate(scenario,"document.getElementById('scAsk').value==='日本語'"));
             evaluate(scenario,"StudyShiro.reset()");
         }
     }

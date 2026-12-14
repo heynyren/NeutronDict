@@ -54,6 +54,7 @@
       <div class="sc-title"><strong id="scTitle">Shiro</strong><small id="scModel"></small></div>
       <button type="button" id="scClear"></button><button type="button" id="scSettings"></button><button type="button" id="scClose"></button>
     </div>
+    <div class="sc-scroll">
     <div id="scExcerpt" hidden dir="auto"></div>
     <section id="scSetup">
       <div id="scLocal">
@@ -67,6 +68,7 @@
     </section>
     <div id="scMessages" role="log" aria-live="polite"></div>
     <div id="scStatus" role="status"></div>
+    </div>
     <form id="scForm">
       <div class="sc-chips"><label><input type="checkbox" id="scWord"><span data-sc="include"></span></label>
         <button type="button" data-sc="hintLabel"></button><button type="button" data-sc="exampleLabel"></button>
@@ -77,6 +79,46 @@
     </form>`;
   document.body.appendChild(dialog);
   const $=id=>dialog.querySelector("#sc"+id);
+  // A WebView can resize the layout, shrink only its visual viewport or leave
+  // both unchanged under an edge-to-edge keyboard. Use the highest obstruction.
+  let keyboardPx=0,fitFrame=0;
+  function fit(){
+    fitFrame=0;
+    if(!dialog.open)return;
+    const vv=g.visualViewport;
+    const layout=g.innerHeight;
+    const top=vv?.offsetTop||0;
+    const end=Math.min(layout,top+(vv?.height||layout),
+      layout-keyboardPx/((g.devicePixelRatio||1)*(vv?.scale||1)));
+    const height=Math.floor(end-top);
+    if(height<=0)return;
+    dialog.style.setProperty("--sc-occluded",Math.ceil(layout-end)+"px");
+    dialog.style.setProperty("--sc-visible",height+"px");
+    dialog.classList.toggle("sc-compact",height<520);
+    dialog.classList.toggle("sc-short",height<300);
+    if(document.activeElement===$("Key")){
+      const key=$("Key").getBoundingClientRect(),area=dialog.querySelector(".sc-scroll");
+      const r=area.getBoundingClientRect();
+      if(key.bottom>r.bottom||key.top<r.top)area.scrollTop+=key.top-r.top-6;
+    }
+  }
+  function scheduleFit(){
+    if(dialog.open&&!fitFrame)fitFrame=requestAnimationFrame(fit);
+  }
+  g.visualViewport?.addEventListener("resize",scheduleFit);
+  g.visualViewport?.addEventListener("scroll",scheduleFit);
+  g.addEventListener("resize",scheduleFit);
+  g.addEventListener("rakulang-ime",event=>{
+    keyboardPx=Math.max(0,Number(event.detail)||0);scheduleFit();
+  });
+  dialog.addEventListener("focusin",scheduleFit);
+  dialog.addEventListener("close",()=>{
+    if(dialog.open)return;
+    cancelAnimationFrame(fitFrame);fitFrame=0;
+    dialog.classList.remove("sc-compact","sc-short");
+    dialog.style.removeProperty("--sc-occluded");
+    dialog.style.removeProperty("--sc-visible");
+  });
   const media=()=>g.Capacitor?.Plugins?.NeutronMedia;
   const native=()=>typeof media()?.shiroChat==="function";
   let source=null;
@@ -151,6 +193,7 @@
     if(item)dungDongHo();
     if(!native())configure(connected);
     dialog.showModal();
+    scheduleFit();
     g.JlptTheme.dance($("Dance"));
     if(native()){
       const token=epoch;

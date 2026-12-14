@@ -1,4 +1,4 @@
-# RaKuLanG 4.57.3
+# RaKuLanG 4.57.4
 
 ## Dịch hai chiều
 
@@ -29,6 +29,8 @@ Bạn có thể xem trước cả hành trình. Chỉ kết quả học mới l�
 Trong bản Android tích hợp, mở Rakulang Bidio để xem video, tra phụ đề và hỏi AI. Nút quay về đưa bạn về RaKuLanG để quản lý sổ tay, tiến độ, ngôn ngữ và giao diện. Trong lúc ôn, chạm Shiro để xem lại điệu nhảy. Trả lời đúng và hoàn thành chặng sẽ có hai màn ăn mừng khác nhau.
 
 ## Hỏi Shiro về nội dung đang xem
+
+Khi mở bàn phím, ô soạn và nút **Gửi** nằm phía trên bàn phím. Cuộn riêng phần tin nhắn và đoạn trích để đọc lại nội dung.
 
 Chạm vào gấu để mở chat. Kéo gấu sang chỗ khác khi cần đọc phần chữ bên dưới. Kiểm tra đoạn trích trước khi bấm **Gửi**. Bỏ chọn **Kèm đoạn này** để chỉ gửi câu hỏi mới. Các lượt trước có thể vẫn chứa đoạn đã gửi, hãy dùng nút thùng rác để bắt đầu lại.
 

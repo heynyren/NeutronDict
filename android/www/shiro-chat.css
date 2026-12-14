@@ -72,3 +72,24 @@
 .shiro-window #shiroChat {margin:auto;width:calc(100% - 12px);max-height:calc(100dvh - 14px)}
 #shiroFollow[data-view="viewJlpt"]:not([hidden]) { bottom:calc(152px + env(safe-area-inset-bottom)); }
 #shiroFollow[data-view="popup"]:not([hidden]) { bottom:56px; }
+/* Keep the composer pinned. Long quotes, setup and history scroll above it. */
+#shiroChat[open] {
+  position:fixed; bottom:var(--sc-occluded,0px);box-sizing:border-box;
+  max-height:calc(var(--sc-visible,100dvh) - max(16px,env(safe-area-inset-bottom)) - max(16px,env(safe-area-inset-top)));
+  overflow:hidden;
+}
+#shiroChat .sc-head,#scForm {flex:none}
+#shiroChat .sc-scroll {min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#shiroChat.sc-compact {margin-bottom:8px;border-radius:17px}
+#shiroChat.sc-compact .sc-head {padding:3px 9px}
+#shiroChat.sc-compact #scForm {padding:5px 10px 9px}
+#shiroChat.sc-compact #scMessages {min-height:0;max-height:calc(var(--sc-visible) * .3);padding:5px 10px}
+#shiroChat.sc-compact #scExcerpt:not([hidden]) {min-height:0;max-height:3em;margin:4px 10px}
+#shiroChat.sc-compact #scForm small {margin:4px 0 0;max-height:2.8em;overflow:auto}
+#shiroChat.sc-short .sc-head {padding:0 8px}
+#shiroChat.sc-short .sc-face {height:36px;width:36px}
+#shiroChat.sc-short #scForm {padding:3px 8px 6px}
+#shiroChat.sc-short .sc-chips {padding-bottom:3px}
+#shiroChat.sc-short .sc-compose {padding:2px 6px}
+#shiroChat.sc-short #scForm small {max-height:1.4em}
+#shiroChat.sc-short {max-height:calc(var(--sc-visible) - 12px);margin-bottom:6px}
