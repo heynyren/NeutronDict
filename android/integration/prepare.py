@@ -480,7 +480,7 @@ for suffix, language in (("", "en"), ("-vi", "vi"), ("-ja", "ja"), ("-ko", "ko")
     for key, translations in RAKU_STRINGS.items():
         item = ET.SubElement(resources, "string", {"name":key, "formatted":"false"})
         item.text = translations[language].replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"')
-    target = main / ("res/values" + suffix) / "rakulang.xml"
+    target = main / ("res/values" + suffix) / "strings_rakulang.xml"
     target.parent.mkdir(parents=True, exist_ok=True)
     ET.ElementTree(resources).write(target, encoding="utf-8", xml_declaration=True)
 

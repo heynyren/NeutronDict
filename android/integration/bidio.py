@@ -82,3 +82,17 @@ def integrate(dual, patch):
             bidioPalette(dualSubColorScheme(preset, mode), preset, !light)
         }
     }''')
+
+    # Keep the built-in help consistent with the actual video settings and navigation.
+    patch(settings, '    UPDATES("updates", R.string.settings_section_updates_title, R.string.settings_section_updates_summary),\n', '')
+    guide = next(parent for parent in dual.parents if parent.name == "main") / "assets/ai/assistant-guide.md"
+    patch(guide, "inside DualSub Replay", "inside Rakulang Bidio in RaKuLanG")
+    between(guide, "- Saved words are practised", ": tap it to unfold the list",
+            "- Return to RaKuLanG using the back arrow to review saved vocabulary in Notebook and see progress.\n- Tabs (top right menu)")
+    patch(guide, "menu at the top left, then Settings", "menu at the top right, then Video settings")
+    between(guide, "- More settings, Colors & theme:", "- More settings, Word learning:",
+            "- More settings, Caption colors: original, translation, active word and overlay background.\n")
+    between(guide, "- More settings, App updates:", "- More settings, AI assistant:")
+    between(guide, '- "Reset all settings to defaults"', "- The app's interface language")
+    patch(guide, "The app's interface language is at the bottom of the menu at the top left.",
+          "Interface language and accent color are in the main RaKuLanG settings.")
