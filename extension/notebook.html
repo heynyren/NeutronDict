@@ -38,7 +38,6 @@
       box-shadow: var(--sh-accent);
     }
     .brand .nm { font-size: 17px; font-weight: 750; letter-spacing: -0.01em; line-height: 1.2; }
-    .brand .sb { font-size: 12px; color: var(--ink-3); }
 
     /* Hai màn của trang: danh sách từ và tiến độ học. */
     .pagenav { display: flex; gap: 4px; background: var(--surface-2); border-radius: var(--r-pill); padding: 4px; }
@@ -109,7 +108,6 @@
     <span class="mark" id="brandMark"></span>
     <div>
       <div class="nm" data-chu>Sổ tay RaKuLanG</div>
-      <div class="sb" id="brandSub" data-chu>Anh – Việt · sóng học tập</div>
     </div>
   </div>
 
@@ -183,7 +181,8 @@
     <summary data-chu><span id="icSync"></span> Đồng bộ Google Drive <span class="caret" id="cr2"></span></summary>
     <div class="boxbody">
         <div id="syncNhan" class="t-tiny faint"></div>
-        <input id="syncUrl" data-chu-ph type="url" placeholder="URL Apps Script chung (…/exec)" autocomplete="off">
+        <input id="syncUrl" aria-describedby="syncNhan syncScriptHint" data-chu-ph type="url" placeholder="URL Apps Script chung (…/exec)" autocomplete="off">
+        <div id="syncScriptHint" class="t-tiny muted" data-chu>Hãy cập nhật mã Apps Script mới nhất để đồng bộ tất cả các tính năng.</div>
         <input id="syncToken" data-chu-ph type="password" placeholder="Mã bí mật dùng chung" autocomplete="off">
         <button id="gopCloud" class="btn sm" type="button" hidden data-chu>Gộp dữ liệu từ kho cũ vào kho chung</button>
         <span id="gopStatus" class="t-tiny faint"></span>

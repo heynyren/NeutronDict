@@ -175,8 +175,6 @@
 
     /* --- khung chung --- */
     "Sổ tay RaKuLanG": "RaKuLanG Notebook",
-    "Anh – Việt · sóng học tập": "English – Vietnamese · study rhythm",
-    "Nhật – Việt · sóng học tập": "Japanese – Vietnamese · study rhythm",
     "Anh – Việt": "English – Vietnamese",
     "Nhật – Việt": "Japanese – Vietnamese",
     "Sổ tay": "Notebook",
@@ -435,8 +433,6 @@
       "Saved. Reload any open page to apply it right away.",
     "Đã xoá bộ nhớ đệm tra từ.":
       "Lookup cache cleared.",
-    "{ngu} · sóng học tập":
-      "{ngu} · study rhythm",
     "Sổ tay Nhật – Việt":
       "Japanese – Vietnamese notebook",
     "Sổ tay Anh – Việt":
@@ -1223,8 +1219,6 @@
 
     /* --- khung chung --- */
     "Sổ tay RaKuLanG": "RaKuLanG 単語帳",
-    "Anh – Việt · sóng học tập": "英語 – ベトナム語 · 学習のリズム",
-    "Nhật – Việt · sóng học tập": "日本語 – ベトナム語 · 学習のリズム",
     "Anh – Việt": "英語 – ベトナム語",
     "Nhật – Việt": "日本語 – ベトナム語",
     "Sổ tay": "単語帳",
@@ -1483,8 +1477,6 @@
       "保存しました。開いているページを再読み込みするとすぐ反映されます。",
     "Đã xoá bộ nhớ đệm tra từ.":
       "検索キャッシュを消去しました。",
-    "{ngu} · sóng học tập":
-      "{ngu} · 学習のリズム",
     "Sổ tay Nhật – Việt":
       "日本語 – ベトナム語 単語帳",
     "Sổ tay Anh – Việt":

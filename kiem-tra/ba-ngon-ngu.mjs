@@ -8,7 +8,13 @@ for (const file of ["ngu.js","jlpt-giao-dien.js","cau-dien.js"]) {
 for (const file of ["extension/notebook.html","android/www/index.html"]) {
   const html=read(file);
   assert.equal((html.match(/id="syncUrl"/g)||[]).length,1);
-  assert.doesNotMatch(html,/syncChungBat|syncUrlChung/);
+  assert.doesNotMatch(html,/syncChungBat|syncUrlChung|brandSub|sóng học tập/);
+  assert.match(html,/id="syncUrl"[^>]+aria-describedby="syncNhan syncScriptHint"/);
+  const hint=html.match(/id="syncScriptHint"[^>]*data-chu>([^<]+)</)?.[1];
+  assert.ok(hint?.includes("Apps Script"));
+  const ctx=vm.createContext({CHU_BANG:{}});
+  vm.runInContext(read(file.replace(/[^/]+$/, "chu-extra.js")),ctx);
+  for(const lang of ["en","ja","zh","ko"])assert.ok(ctx.CHU_BANG[lang][hint]?.includes("Apps Script"));
 }
 for (const root of ["extension","android/www"]) {
   const ctx=vm.createContext({console});

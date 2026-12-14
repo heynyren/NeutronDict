@@ -2,6 +2,8 @@
 (function(g){
   const more={
   "en": {
+    "Hãy cập nhật mã Apps Script mới nhất để đồng bộ tất cả các tính năng.": "Update your Apps Script code to the latest version to sync all features.",
+    "URL Apps Script chung (…/exec)": "Shared Apps Script URL (…/exec)",
     "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "Play a chime and spoken feedback after grading. In Notebook, Shiro speaks the interface language.",
     "Xem lại Shiro ăn mừng": "Replay Shiro’s celebration",
     " (tự động)": "(auto)",
@@ -293,6 +295,8 @@
     "🔥×": "🔥×"
   },
   "zh": {
+    "Hãy cập nhật mã Apps Script mới nhất để đồng bộ tất cả các tính năng.": "请将 Apps Script 代码更新到最新版本，以同步所有功能。",
+    "URL Apps Script chung (…/exec)": "共用 Apps Script 网址（…/exec）",
     "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "评分后播放提示音和鼓励语。在笔记本中，Shiro 会使用界面语言。",
     "Xem lại Shiro ăn mừng": "重看 Shiro 的庆祝动作",
     " (tự động)": "（自动）",
@@ -364,7 +368,6 @@
     "Android có thể trì hoãn cập nhật để tiết kiệm pin. Mỗi nguồn cung cấp số lượng bài khác nhau.": "Android 可能会延迟更新以节省电量。每个来源提供不同数量的文章。",
     "Anh": "你",
     "Anh – Việt": "英语 – 越南语",
-    "Anh – Việt · sóng học tập": "英语-越南语·学习浪潮",
     "Anh–Việt": "英语 – 越南语",
     "Anh→Việt": "英语→越南语",
     "Anki (TSV)": "安基 (TSV)",
@@ -1044,7 +1047,6 @@
     "Nhật": "日本",
     "Nhật ký câu chuyện": "故事日记",
     "Nhật – Việt": "日语 – 越南语",
-    "Nhật – Việt · sóng học tập": "日语-越南语·学习浪潮",
     "Nhật–Việt": "日语 – 越南语",
     "Nhật→Việt": "日语→越南语",
     "Nhắc học hằng ngày": "每天提醒学习",
@@ -1477,7 +1479,6 @@
     "{done}/{goal} phút · còn khoảng {left} phút": "{done}/{goal} 分钟 · 还剩大约 {left} 分钟",
     "{d}/100 · {b}": "{d}/100 · {b}",
     "{m} câu mới · {d} câu đến hạn · {t} câu tổng cộng": "{m} 个新句子 · {d} 个到期句子 · {t} 个总句子",
-    "{ngu} · sóng học tập": "{ngu}·学习波",
     "{n} bài": "{n} 篇文章",
     "{n} câu": "{n} 句",
     "{n} lượt": "{n} 圈",
@@ -1781,6 +1782,8 @@
     "🔥×": "🔥×"
   },
   "ko": {
+    "Hãy cập nhật mã Apps Script mới nhất để đồng bộ tất cả các tính năng.": "모든 기능을 동기화하려면 Apps Script 코드를 최신 버전으로 업데이트하세요.",
+    "URL Apps Script chung (…/exec)": "공용 Apps Script URL (…/exec)",
     "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "채점 후 종소리와 응원 음성을 재생합니다. 노트에서 시로는 화면에 설정된 언어로 말해요.",
     "Xem lại Shiro ăn mừng": "시로의 축하 동작 다시 보기",
     " (tự động)": "(자동)",
@@ -1852,7 +1855,6 @@
     "Android có thể trì hoãn cập nhật để tiết kiệm pin. Mỗi nguồn cung cấp số lượng bài khác nhau.": "Android는 배터리 절약을 위해 업데이트를 지연할 수 있습니다. 각 소스는 서로 다른 수의 기사를 제공합니다.",
     "Anh": "당신",
     "Anh – Việt": "영어 – 베트남어",
-    "Anh – Việt · sóng học tập": "영어 - 베트남어 · 학습 웨이브",
     "Anh–Việt": "영어 – 베트남어",
     "Anh→Việt": "영어→베트남어",
     "Anki (TSV)": "안키(TSV)",
@@ -2532,7 +2534,6 @@
     "Nhật": "일본",
     "Nhật ký câu chuyện": "스토리일기",
     "Nhật – Việt": "일본어 – 베트남어",
-    "Nhật – Việt · sóng học tập": "일본어-베트남어 학습파",
     "Nhật–Việt": "일본어 – 베트남어",
     "Nhật→Việt": "일본어→베트남어",
     "Nhắc học hằng ngày": "매일 공부하라고 상기시켜주세요",
@@ -2965,7 +2966,6 @@
     "{done}/{goal} phút · còn khoảng {left} phút": "{done}/{goal}분 · 약 {left}분 남음",
     "{d}/100 · {b}": "{d}/100 · {b}",
     "{m} câu mới · {d} câu đến hạn · {t} câu tổng cộng": "{m}개의 새 문장 · {d}개의 필수 문장 · 총 {t}개의 문장",
-    "{ngu} · sóng học tập": "{ngu} · 학습파",
     "{n} bài": "{n} 기사",
     "{n} câu": "{n} 문장",
     "{n} lượt": "{n}턴",
@@ -3269,6 +3269,8 @@
     "🔥×": "🔥×"
   },
   "ja": {
+    "Hãy cập nhật mã Apps Script mới nhất để đồng bộ tất cả các tính năng.": "すべての機能を同期するには、Apps Script のコードを最新版に更新してください。",
+    "URL Apps Script chung (…/exec)": "共通の Apps Script URL（…/exec）",
     "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "採点後にチャイムと応援の声を流す。ノートではシロが表示言語で話します。",
     "Xem lại Shiro ăn mừng": "シロのお祝いをもう一度見る",
     " Chuỗi {n} ngày đang chờ bạn.": "{n} 日連続の記録が待っています。",

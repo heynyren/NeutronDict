@@ -4969,8 +4969,6 @@ function veNgu() {
   $("grammar").style.display = "none";
   $("jlpt").style.display = NGU === "ja" ? "" : "none";
   if (NGU !== "ja" && ($("viewGrammar").classList.contains("show") || $("viewJlpt").classList.contains("show"))) moMan("list");
-  const sb = $("brandSub");
-  if (sb) sb.textContent = T2("{ngu} · sóng học tập", { ngu: NGU === "zh" ? T("Trung – Việt") : NGU === "ja" ? T("Nhật – Việt") : T("Anh – Việt") });
   // Hướng dẫn đọc IPA chỉ có nghĩa với tiếng Anh.
   const ipa = $("ipaGuide");
   if (ipa) ipa.style.display = NGU !== "en" ? "none" : "";
