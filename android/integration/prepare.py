@@ -470,17 +470,31 @@ for tag, values in json.loads((HERE / "locales.json").read_text()).items():
     assert values.keys() == RAKU_STRINGS.keys(), "Incomplete native locale: " + tag
     for key,value in values.items():
         RAKU_STRINGS[key][tag] = value
-RAKU_STRINGS.update({
+BIDIO_STRINGS = {
     "bidio_settings": {"vi":"Cài đặt video","en":"Video settings","ja":"動画の設定","ko":"동영상 설정","zh":"视频设置"},
     "bidio_colors": {"vi":"Màu phụ đề","en":"Caption colors","ja":"字幕の色","ko":"자막 색상","zh":"字幕颜色"},
     "bidio_colors_hint": {"vi":"Chữ, từ đang phát và nền phụ đề","en":"Text, active word and caption background","ja":"文字、再生中の単語、字幕の背景","ko":"텍스트, 재생 중인 단어 및 자막 배경","zh":"文字、当前单词和字幕背景"}
-})
+}
+
+for suffix, labels in {
+    "-es": ("Ajustes de vídeo", "Colores de subtítulos", "Texto, palabra activa y fondo de subtítulos"),
+    "-pt-rBR": ("Configurações de vídeo", "Cores das legendas", "Texto, palavra ativa e fundo das legendas"),
+    "-in": ("Setelan video", "Warna subtitel", "Teks, kata aktif, dan latar subtitel"),
+    **{suffix: [row[tag] for row in BIDIO_STRINGS.values()] for suffix, tag in
+       (("", "en"), ("-vi", "vi"), ("-ja", "ja"), ("-ko", "ko"), ("-zh-rCN", "zh"))}
+}.items():
+    resources = ET.Element("resources")
+    for key, label in zip(BIDIO_STRINGS, labels, strict=True):
+        ET.SubElement(resources, "string", {"name": key}).text = label
+    target = main / ("res/values" + suffix) / "strings_bidio.xml"
+    ET.ElementTree(resources).write(target, encoding="utf-8", xml_declaration=True)
+
 for suffix, language in (("", "en"), ("-vi", "vi"), ("-ja", "ja"), ("-ko", "ko"), ("-zh-rCN", "zh")):
     resources = ET.Element("resources")
     for key, translations in RAKU_STRINGS.items():
         item = ET.SubElement(resources, "string", {"name":key, "formatted":"false"})
         item.text = translations[language].replace("\\", "\\\\").replace("'", "\\'").replace('"', '\\"')
-    target = main / ("res/values" + suffix) / "strings_rakulang.xml"
+    target = main / ("res/values" + suffix) / "rakulang.xml"
     target.parent.mkdir(parents=True, exist_ok=True)
     ET.ElementTree(resources).write(target, encoding="utf-8", xml_declaration=True)
 
