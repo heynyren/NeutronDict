@@ -116,9 +116,13 @@ async function contextSource(info, tab) {
  *   Hán trơ như 丘 thì máy dịch hay nhận nhầm là tiếng Trung rồi trả về CHÍNH
  *   chữ ấy — và thế là mục sổ tay có "nghĩa" là đúng cái từ cần học.
  */
-async function translateToVi(text, tu) {
+async function targetFor(course){
+  const {settings}=await chrome.storage.local.get("settings");
+  return self.Ngu.code(self.Ngu.mother(settings,course==="zh-CN"?"zh":course));
+}
+async function translateSelection(text, tu) {
   // gtxTranslate đã gồm cả đường dự phòng Apps Script (xem dichTu).
-  try { return (await gtxTranslate(text, tu || "auto", "vi")) || ""; } catch (e) { return ""; }
+  try { return (await gtxTranslate(text, self.Ngu.code(tu) || "auto", await targetFor(tu))) || ""; } catch (e) { return ""; }
 }
 
 function flashBadge(txt, color) {
@@ -177,7 +181,7 @@ async function handleContextSave(info, tab) {
       // Một TỪ mà đường tra không ra gì thì máy dịch cũng vừa được hỏi trong lúc
       // tra (cùng câu hỏi, kể cả đường dự phòng) — hỏi lại chỉ bắt người dùng
       // chờ thêm một vòng timeout. Chỉ CÂU mới cần đi đường dịch riêng.
-      const vi = laTu ? "" : await translateToVi(ctx.sel, ngu).catch(() => "");
+      const vi = laTu ? "" : await translateSelection(ctx.sel, ngu).catch(() => "");
       // Máy dịch trả về ĐÚNG chữ vừa gửi tức là nó không dịch được gì. Lấy cái
       // đó làm nghĩa thì mục ấy vô dụng mà lại trông như đã xong — thà để trống
       // rồi tự điền, ít ra còn biết là đang thiếu.
@@ -188,6 +192,7 @@ async function handleContextSave(info, tab) {
       if (!laTu) entry.kind = "sent";
     }
 
+    entry.meaningLanguage=(await targetFor(ngu)).split("-")[0];
     await saveWord(entry, ngan);
     scheduleSync(ngu);
     await reportContextSave(src);
@@ -735,7 +740,7 @@ async function dichNguCanh(key) {
   if (!h) return "";
   if (h.dich) return h.dich;
   const tu = it.dict === "zhvi" ? "zh-CN" : (it.dict === "javi" || it.dict === "vija") ? "ja" : "en";
-  const dich = await dichChuoi(h.cau, tu, "vi");
+  const dich = await dichChuoi(h.cau, tu, await targetFor(tu));
   if (!dich || dich.trim() === h.cau.trim()) return "";
   return vaSau(async () => {
     const kho = (await chrome.storage.local.get("notebook")).notebook || {};
@@ -765,7 +770,7 @@ async function dichCauNghe(key) {
   if (it.cauNghe.dich) return it.cauNghe.dich;
   const tu = it.dict === "zhvi" ? "zh-CN" : (it.dict === "javi" || it.dict === "vija") ? "ja" : "en";
   const sourceVersion = it.cauNghe.ts;
-  const dich = await dichChuoi(cau, tu, "vi");
+  const dich = await dichChuoi(cau, tu, await targetFor(tu));
   if (!dich || dich.trim() === cau.trim()) return "";
   return vaSau(async () => {
     const kho = (await chrome.storage.local.get("notebook")).notebook || {};
@@ -988,7 +993,7 @@ async function gtxMot(host, params, enc, post, hanMs, huy) {
     throw e;
   }
   const data = await r.json();   // trang "Sorry…" của Google là HTML -> ném ở đây
-  if (!Array.isArray(data) || !Array.isArray(data[0])) throw new Error("gtx: dữ liệu lạ");
+  if (!Array.isArray(data) || !Array.isArray(data[0]) || !gtxMain(data)) throw new Error("gtx: dữ liệu lạ");
   return data;
 }
 
@@ -1146,7 +1151,7 @@ function dichTu(text, from, to, nhanh) {
     };
     gtxData(from, to, q, nhanh).then((data) => {
       thang({ main: gtxMain(data), senses: gtxSenses(data), data, qua: "gtx" });
-    }, (e) => { loi = e; gtxHong = true; batAs(); kiemHet(); });
+    }).catch((e) => { loi = e; gtxHong = true; batAs(); kiemHet(); });
     if (gtxChet()) batAs(); else hen = setTimeout(batAs, DO_TRE_AS);
   });
 }
@@ -1364,7 +1369,7 @@ async function themDoc(entries, soDuocGoiMang) {
    * Đây đúng là lỗi tôi từng mắc ở phần IPA và đã sửa; chỗ này sót lại.
    */
   await Promise.all(ds.map(async (e, i) => {
-    const r = await docKana(e.word, e.reading, i < n);
+    const r = await docKana(e.word, e.reading, i < n).catch(()=>null);
     if (r) { e.reading = r.doc; if (r.suy) e.docSuy = 1; else delete e.docSuy; }
   }));
   return ds;
@@ -1505,7 +1510,7 @@ async function cauNgheVaSau(key, e, dict, nhanh) {
  */
 async function nghiaVaSau(key, word, dict) {
   await new Promise((r) => setTimeout(r, 3000));
-  const vi = String(await dichChuoi(word, dict === "zhvi" ? "zh-CN" : dict === "javi" ? "ja" : "en", "vi") || "").trim();
+  const vi = String(await dichChuoi(word, dict === "zhvi" ? "zh-CN" : dict === "javi" ? "ja" : "en", await targetFor(self.Ngu.nguCuaKhoa(dict+":"))) || "").trim();
   if (!vi || vi === String(word).trim()) return;
   const ghi = await vaSau(async () => {
     const nb = (await chrome.storage.local.get("notebook")).notebook || {};
@@ -1706,7 +1711,10 @@ async function lookupAuto(word) {
 async function handleLookup(rawWord, dict, chiHanTu) {
   const word = (rawWord || "").trim();
   if (!word) return { ok: false, error: "Chưa có từ" };
-  const key = dict + ":" + word;
+  const course=self.Ngu.nguCuaKhoa(dict+":") || (dict==="jvi"?"ja":"en");
+  const {settings}=await chrome.storage.local.get("settings");
+  const native=self.Ngu.mother(settings,course);
+  const key = (native==="vi"?"":native+">")+dict+":"+word;
 
   // Hán tự chỉ có nghĩa ở phía tiếng Nhật; bên tiếng Anh thì bỏ qua hẳn cho nhẹ.
   const laJa = (dict === "javi" || dict === "kanji");
@@ -1727,21 +1735,32 @@ async function handleLookup(rawWord, dict, chiHanTu) {
   const now = Date.now();
   if (hit && (now - (hit.ts || 0) < CACHE_TTL)) {
     const kC = ks(), nb = await nbP;
-    const eC = await tronGoi(hit.entries, word, dict);
+    const eC = native==="vi"?await tronGoi(hit.entries, word, dict):hit.entries;
     return {
       ok: true, word, dict, entries: eC, kanji: kC,
       saved: savedKeys(eC, dict, nb), savedKanji: savedKanji(kC, nb), cached: true
     };
   }
 
-  const entries = (dict === "auto") ? await lookupAuto(word) : await lookupEntry(word, dict);
+  let entries;
+  if(native==="vi")entries=(dict==="auto")?await lookupAuto(word):await lookupEntry(word,dict);
+  else {
+    const reverse=dict.startsWith("vi");
+    const {from,to}=self.Ngu.pair(course,native,dict);
+    const data=await dichTu(word,from,to);
+    const study=reverse?data.main:word;
+    let reading=gtxRomaji(data.data,reverse?2:3);
+    if(course==="ja")reading=self.Kana.docSan(study)||self.Kana.tuRomajiCum(reading)||reading;
+    entries=data.main?[{word:study,reading,means:[reverse?word:data.main],
+      meaningLanguage:native,dict:self.Ngu.nganChinh(course)}]:[];
+  }
   if (entries.length) {
     c[key] = { entries, ts: now };
     trimCache(c);
     demTra.ghi();
   }
   const kR = ks(), nb = await nbP;
-  const eR = await tronGoi(entries, word, dict);
+  const eR = native==="vi"?await tronGoi(entries, word, dict):entries;
   return {
     ok: true, word, dict, entries: eR, kanji: kR,
     saved: savedKeys(eR, dict, nb), savedKanji: savedKanji(kR, nb)
@@ -1811,7 +1830,11 @@ function tomTat(en) { return self.Muc.banCuaBan(en); }
 function savedKeys(entries, dict, nb) {
   const out = {};
   (entries || []).forEach((e) => {
-    const t = tomTat(nb[(e.dict || dict) + ":" + e.word]);
+    const item=nb[(e.dict || dict) + ":" + e.word];
+    const t = tomTat(item);
+    if(t && (item?.meaningLanguage||"vi")!==(e.meaningLanguage||"vi")){
+      out[e.word]={saved:t.saved,note:t.note};return;
+    }
     if (t) out[e.word] = t;
   });
   return out;
@@ -1911,10 +1934,16 @@ async function handleTranslateMany(rawTexts, from, to) {
 }
 
 /** Câu này đã lưu vào sổ tay chưa — và bạn đã sửa lại bản dịch của nó chưa. */
-async function daLuuCau(text) {
+async function daLuuCau(text, target, translated) {
   try {
     const { notebook } = await chrome.storage.local.get("notebook");
-    return tomTat((notebook || {})[self.Ngu.nganChinh(await nguHienTai()) + ":" + text]);
+    const course=await nguHienTai();
+    const study=target===self.Ngu.code(course)&&translated?translated:text;
+    const entry=(notebook||{})[self.Ngu.nganChinh(course)+":"+study];
+    if(!entry)return null;
+    const saved=tomTat(entry);
+    if(saved && self.Ngu.code(entry.meaningLanguage||"vi")!==await targetFor(course))return {saved:saved.saved,note:saved.note};
+    return saved;
   } catch (e) { return null; }
 }
 
@@ -1939,6 +1968,7 @@ async function saveWord(entry, dict) {
   if (entry.pos && entry.pos.length) e.pos = entry.pos;      // định nghĩa/ví dụ tiếng Anh
   if (entry.audio) e.audio = entry.audio;                     // link phát âm
   if (entry.kanji) e.kanji = entry.kanji;                     // on/kun/số nét/JLPT/bộ thủ
+  if(entry.meaningLanguage)e.meaningLanguage=entry.meaningLanguage;
   if (entry.kind) e.kind = entry.kind;                        // "sent" = câu đã dịch
   if (entry.src && entry.src.url) e.src = entry.src;          // nguồn: {url, title, sel}
   // Lần lưu này có mang theo bản sửa tay (sửa ngay trong popup) hay không.
@@ -2187,7 +2217,7 @@ async function handleTranslate(rawText, from, to) {
 
   const key = f + ">" + t + ":" + text;
   const hit = fresh(key);
-  if (hit) return { ok: true, text: hit.v, target: t, cached: true, saved: await daLuuCau(t === "zh-CN" ? hit.v : text) };
+  if (hit) return { ok: true, text: hit.v, target: t, cached: true, saved: await daLuuCau(text,t,hit.v) };
 
   // Hai đường chạy đua (xem dichTu), lấy cái ĐẦU TIÊN ra kết quả:
   //   1) gtx của Google (xoay vòng cổng)   2) máy chủ Apps Script của người dùng
@@ -2202,7 +2232,7 @@ async function handleTranslate(rawText, from, to) {
 
   store(key, out, t);
   demDich.ghi();
-  return { ok: true, text: out, target: t, saved: await daLuuCau(t === "zh-CN" ? out : text) };
+  return { ok: true, text: out, target: t, saved: await daLuuCau(text,t,out) };
 }
 
 // ==== Đồng bộ Google Drive qua Apps Script ====

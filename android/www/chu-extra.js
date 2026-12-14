@@ -2,6 +2,8 @@
 (function(g){
   const more={
   "en": {
+    "Tiếng mẹ đẻ": "Native language",
+    "Theo ngôn ngữ giao diện": "Use interface language",
     "Hãy cập nhật mã Apps Script mới nhất để đồng bộ tất cả các tính năng.": "Update your Apps Script code to the latest version to sync all features.",
     "URL Apps Script chung (…/exec)": "Shared Apps Script URL (…/exec)",
     "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "Play a chime and spoken feedback after grading. In Notebook, Shiro speaks the interface language.",
@@ -295,6 +297,8 @@
     "🔥×": "🔥×"
   },
   "zh": {
+    "Tiếng mẹ đẻ": "母语",
+    "Theo ngôn ngữ giao diện": "跟随界面语言",
     "Hãy cập nhật mã Apps Script mới nhất để đồng bộ tất cả các tính năng.": "请将 Apps Script 代码更新到最新版本，以同步所有功能。",
     "URL Apps Script chung (…/exec)": "共用 Apps Script 网址（…/exec）",
     "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "评分后播放提示音和鼓励语。在笔记本中，Shiro 会使用界面语言。",
@@ -366,7 +370,7 @@
     "9合目 · Sát đỉnh": "9合目·接近巅峰",
     "Ahoy! Mình là Shiro, gấu trắng lặn của Okinawa. Dưới đáy biển có một viên ngọc trai khổng lồ, ai tìm được sẽ đỗ JLPT N2!": "哎哟！我是冲绳的潜水白熊白熊。海底有一颗巨大的珍珠，谁找到了它，谁就能通过JLPT N2！",
     "Android có thể trì hoãn cập nhật để tiết kiệm pin. Mỗi nguồn cung cấp số lượng bài khác nhau.": "Android 可能会延迟更新以节省电量。每个来源提供不同数量的文章。",
-    "Anh": "你",
+    "Anh": "英语",
     "Anh – Việt": "英语 – 越南语",
     "Anh–Việt": "英语 – 越南语",
     "Anh→Việt": "英语→越南语",
@@ -1044,7 +1048,7 @@
     "Nhập nghĩa cho sát chuyên ngành…": "输入与专业密切相关的含义...",
     "Nhập số ngày từ 1 đến 3650.": "输入 1 到 3650 之间的天数。",
     "Nhập từ cần tra…": "输入要查询的单词…",
-    "Nhật": "日本",
+    "Nhật": "日语",
     "Nhật ký câu chuyện": "故事日记",
     "Nhật – Việt": "日语 – 越南语",
     "Nhật–Việt": "日语 – 越南语",
@@ -1204,7 +1208,7 @@
     "Tra từ chưa phản hồi. Kiểm tra mạng và thử lại.": "查找未回答的单词。检查网络并重试。",
     "Trang này không được phép dùng micro.": "该页面不允许使用麦克风。",
     "Trang đã đóng để giải phóng bộ nhớ. Hãy mở lại bài.": "页面关闭以释放内存。请重新打开文章。",
-    "Trung": "特隆",
+    "Trung": "中文",
     "Trung – Việt": "中文 – 越南语",
     "Trung–Việt": "中文-越南语",
     "Trung→Việt": "中 → 越",
@@ -1782,6 +1786,8 @@
     "🔥×": "🔥×"
   },
   "ko": {
+    "Tiếng mẹ đẻ": "모국어",
+    "Theo ngôn ngữ giao diện": "화면 언어와 동일",
     "Hãy cập nhật mã Apps Script mới nhất để đồng bộ tất cả các tính năng.": "모든 기능을 동기화하려면 Apps Script 코드를 최신 버전으로 업데이트하세요.",
     "URL Apps Script chung (…/exec)": "공용 Apps Script URL (…/exec)",
     "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "채점 후 종소리와 응원 음성을 재생합니다. 노트에서 시로는 화면에 설정된 언어로 말해요.",
@@ -1853,7 +1859,7 @@
     "9合目 · Sát đỉnh": "9합目 · 정상에 가깝다",
     "Ahoy! Mình là Shiro, gấu trắng lặn của Okinawa. Dưới đáy biển có một viên ngọc trai khổng lồ, ai tìm được sẽ đỗ JLPT N2!": "어이! 저는 다이빙하는 오키나와의 백곰 시로입니다. 바다 밑바닥에는 거대한 진주가 있는데, 그것을 찾는 사람은 누구나 JLPT N2에 합격할 것입니다!",
     "Android có thể trì hoãn cập nhật để tiết kiệm pin. Mỗi nguồn cung cấp số lượng bài khác nhau.": "Android는 배터리 절약을 위해 업데이트를 지연할 수 있습니다. 각 소스는 서로 다른 수의 기사를 제공합니다.",
-    "Anh": "당신",
+    "Anh": "영어",
     "Anh – Việt": "영어 – 베트남어",
     "Anh–Việt": "영어 – 베트남어",
     "Anh→Việt": "영어→베트남어",
@@ -2531,7 +2537,7 @@
     "Nhập nghĩa cho sát chuyên ngành…": "직업에 밀접하게 의미를 입력하십시오 ...",
     "Nhập số ngày từ 1 đến 3650.": "1부터 3650까지의 일 수를 입력합니다.",
     "Nhập từ cần tra…": "검색할 단어 입력…",
-    "Nhật": "일본",
+    "Nhật": "일본어",
     "Nhật ký câu chuyện": "스토리일기",
     "Nhật – Việt": "일본어 – 베트남어",
     "Nhật–Việt": "일본어 – 베트남어",
@@ -2691,7 +2697,7 @@
     "Tra từ chưa phản hồi. Kiểm tra mạng và thử lại.": "답이 없는 단어를 찾아보세요. 네트워크를 확인하고 다시 시도하세요.",
     "Trang này không được phép dùng micro.": "이 페이지에서는 마이크 사용이 허용되지 않습니다.",
     "Trang đã đóng để giải phóng bộ nhớ. Hãy mở lại bài.": "메모리를 확보하기 위해 페이지가 닫혔습니다. 기사를 다시 열어주세요.",
-    "Trung": "트룽",
+    "Trung": "중국어",
     "Trung – Việt": "중국어 – 베트남어",
     "Trung–Việt": "중국어–베트남어",
     "Trung→Việt": "중 → 베",
@@ -3269,6 +3275,8 @@
     "🔥×": "🔥×"
   },
   "ja": {
+    "Tiếng mẹ đẻ": "母語",
+    "Theo ngôn ngữ giao diện": "表示言語に合わせる",
     "Hãy cập nhật mã Apps Script mới nhất để đồng bộ tất cả các tính năng.": "すべての機能を同期するには、Apps Script のコードを最新版に更新してください。",
     "URL Apps Script chung (…/exec)": "共通の Apps Script URL（…/exec）",
     "Phát chuông và lời cổ vũ sau khi chấm bài. Trong Sổ tay, Shiro nói theo ngôn ngữ giao diện.": "採点後にチャイムと応援の声を流す。ノートではシロが表示言語で話します。",

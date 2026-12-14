@@ -17,6 +17,21 @@
   /** Nhãn hiện ra trên nút chuyển. */
   const TEN = { ja: "Nhật", en: "Anh", zh: "Trung" };
 
+  // The old *vi keys identify notebook shelves, never a hard-coded target.
+  const code = lang => lang==="zh" ? "zh-CN" : lang;
+  function mother(settings, course) {
+    const lang=settings?.motherTongue || settings?.chu;
+    return ["vi","en","ja","zh","ko"].includes(lang) && lang!==course ? lang : "vi";
+  }
+  function directions(course, native) {
+    return [[course+"vi",course,native],["vi"+course,native,course]].map(([key,from,to])=>
+      [key,from.toUpperCase()+" → "+to.toUpperCase(),from,to]);
+  }
+  function pair(course,native,dir) {
+    const row=directions(course,native)[dir?.startsWith("vi")?1:0];
+    return {from:code(row[2]),to:code(row[3]),label:row[1]};
+  }
+
   const cacNgu = ["en", "ja", "zh"];
   function tiep(n) { return cacNgu[(cacNgu.indexOf(n) + 1) % cacNgu.length]; }
   function tts(n) { return ({ en:"en-US", ja:"ja-JP", zh:"zh-CN" })[n] || "en-US"; }
@@ -219,7 +234,7 @@
   }
   goc.Ngu = {
     cauHinh, docCfg, hopHoc, goiChung, nhanCfg,
-    DS, NGAN, TEN, tiep, tts, traTrung,
+    mother, code, pair, directions, DS, NGAN, TEN, tiep, tts, traTrung,
     hopLe, tienTo, thuoc, nguCuaKhoa, locSo, boPhanKhac, tachHoc, donHuyHieuLac,
     nguCuaSo, locSoCon, ganNguChoSo,
     nganChinh: (ngu) => NGAN_CHINH[hopLe(ngu)],

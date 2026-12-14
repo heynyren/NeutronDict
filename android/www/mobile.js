@@ -105,7 +105,7 @@ window.Mobile = (() => {
   function language() {
     if(!ready) return;
     $("nguBtn").innerHTML=icon("swap");
-    $("nguBtn").append({en:"EN",ja:"日",zh:"中"}[NGU]);
+    $("nguBtn").append(T(Ngu.ten(NGU)));
     $("nguBtn").setAttribute("aria-label",$("nguBtn").title);
     $("dir").setAttribute("aria-label",T("Hướng dịch"));
     $("q").setAttribute("aria-label",$("q").placeholder);

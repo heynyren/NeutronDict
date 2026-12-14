@@ -69,7 +69,7 @@ try {
  await sw.evaluate(()=>{
    self.fetch=()=>Promise.reject(Error("Test: network disabled"));
    handleLookup=async(word,dict)=>({dict,entries:[{word,means:["nghĩa thử"]}],saved:{}});
-   docKana=async()=>null;translateToVi=async()=>"bản dịch thử";
+   docKana=async()=>null;translateSelection=async()=>"bản dịch thử";
  });
  // Select one word inside the real NeutronDict subtitle shadow root.
  await trong(`

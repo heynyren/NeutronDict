@@ -887,7 +887,7 @@
 
     if (laCau) {
       self.Song.gui(
-        { type: "TRANSLATE", text: text, from: S.ngu === "zh" ? "zh-CN" : nhat ? "ja" : "auto", to: nhat || S.ngu === "zh" ? "vi" : "" },
+        { type: "TRANSLATE", text: text, from: S.ngu==="en" && self.Ngu.mother(S,S.ngu)==="vi" ? "auto" : self.Ngu.code(S.ngu), to: self.Ngu.code(self.Ngu.mother(S,S.ngu)) },
         (res, loi) => {
         if (host !== cuaToi) return;
         veDich(kh.o.word, (loi || !res)

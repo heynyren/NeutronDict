@@ -127,7 +127,7 @@ function gtxLay(params, enc) {
       const h = hosts[ke++];
       dang++;
       httpGetJson(h + params + "&q=" + enc, { "User-Agent": GTX_UA }).then((data) => {
-        if (!Array.isArray(data) || !Array.isArray(data[0])) throw new Error("gtx: dữ liệu lạ");
+        if (!Array.isArray(data) || !Array.isArray(data[0]) || !gtxMain(data)) throw new Error("gtx: dữ liệu lạ");
         delete gtxXau[h];
         thoat(xong, data);
       }).catch((e) => {
@@ -232,7 +232,7 @@ function dichTu(text, from, to) {
     };
     gtxData(from, to, q).then((data) => {
       thang({ main: gtxMain(data), senses: gtxSenses(data), data });
-    }, (e) => { loi = e; gtxHong = true; batAs(); kiemHet(); });
+    }).catch((e) => { loi = e; gtxHong = true; batAs(); kiemHet(); });
     if (gtxChet()) batAs(); else hen = setTimeout(batAs, DO_TRE_AS);
   });
 }
@@ -1190,7 +1190,7 @@ async function rubyVaSau(key, word) {
 async function themDoc(entries, soDuocGoiMang) {
   const ds = entries || [];
   for (let i = 0; i < ds.length; i++) {
-    const r = await docKana(ds[i].word, ds[i].reading, i < (soDuocGoiMang || 0));
+    const r = await docKana(ds[i].word, ds[i].reading, i < (soDuocGoiMang || 0)).catch(()=>null);
     if (r) { ds[i].reading = r.doc; if (r.suy) ds[i].docSuy = 1; else delete ds[i].docSuy; }
   }
   return ds;
@@ -1642,12 +1642,6 @@ async function scheduleAdaptiveNotifications(allowPrompt=false) {
 /** Tên đọc được của từng thứ tiếng. Một chỗ, để nhãn ở mọi nơi giống nhau. */
 const TEN_NGU = { vi: "Tiếng Việt", ja: "Tiếng Nhật", en: "Tiếng Anh", zh: "Tiếng Trung" };
 
-const HUONG_NOI = {
-  en: [["envi", "Anh→Việt", "en", "vi"], ["vien", "Việt→Anh", "vi", "en"]],
-  zh: [["zhvi", "Trung→Việt", "zh", "vi"], ["vizh", "Việt→Trung", "vi", "zh"]],
-  ja: [["javi", "Nhật→Việt", "ja", "vi"], ["vija", "Việt→Nhật", "vi", "ja"]],
-};
-
 async function docDoanNoi() { return (await Store.get("luyenNoi")) || {}; }
 async function ghiDoanNoi(d) { await Store.set("luyenNoi", d); }
 
@@ -1659,7 +1653,7 @@ function veHuongNoi() {
   if (!sel) return;
   const cu = sel.value;
   sel.innerHTML = "";
-  (HUONG_NOI[NGU] || HUONG_NOI.en).forEach(([v, nhan]) => {
+  Ngu.directions(NGU,Learner.mother()).forEach(([v, nhan]) => {
     const o = document.createElement("option");
     o.value = v; o.textContent = T(nhan);
     sel.appendChild(o);
@@ -1706,14 +1700,6 @@ function suaTaiCho(oCu, giaTri, motDong, luu) {
   try { o.setSelectionRange(o.value.length, o.value.length); } catch (e) { /* input kiểu khác */ }
 }
 
-/** Khoá hướng dịch cho một cặp thứ tiếng. */
-function huongTu(tu, sang) {
-  for (const ds of Object.values(HUONG_NOI)) {
-    for (const [k, , a, b] of ds) if (a === tu && b === sang) return k;
-  }
-  return "";
-}
-
 /**
  * Sửa một mặt của đoạn, rồi DỊCH LẠI mặt kia cho khớp.
  *
@@ -1733,8 +1719,7 @@ async function suaMatDoan(id, mat, chuMoi) {
 
   let dich = "";
   try {
-    const h = huongTu(ngu, nguKia);
-    if (h) { const r = await translateText(chuMoi, h); dich = (r && r.text) || ""; }
+    dich=await gtxTranslate(chuMoi,Ngu.code(ngu),Ngu.code(nguKia));
   } catch (e) { dich = ""; }
 
   if (mat === "a") { x.goc = chuMoi; if (dich) x.dich = dich; }
@@ -1845,14 +1830,14 @@ async function themDoanNoi() {
   const chu = (oChu.value || "").trim();
   if (!chu) { bao.textContent = T("Hãy viết hoặc dán một đoạn đã."); return; }
 
-  const mo = (HUONG_NOI[NGU] || HUONG_NOI.en).find((x) => x[0] === $("spDir").value);
+  const mo = Ngu.directions(NGU,Learner.mother()).find((x) => x[0] === $("spDir").value);
   if (!mo) return;
-  const [huong, , tuNgu, sangNgu] = mo;
+  const [, , tuNgu, sangNgu] = mo;
 
   nut.disabled = true;
   bao.textContent = T("Đang dịch…");
   let ra = null;
-  try { ra = await translateText(chu, huong); } catch (e) { ra = null; }
+  try { ra = {text:await gtxTranslate(chu,Ngu.code(tuNgu),Ngu.code(sangNgu))}; } catch (e) { ra = null; }
   nut.disabled = false;
   if (!ra || !ra.text) { bao.textContent = T("Chưa dịch được — kiểm tra mạng rồi thử lại."); return; }
 
@@ -2194,7 +2179,9 @@ async function renderKanji(chars) {
 }
 
 
+let lookupRequest=0;
 async function runLookup(word, src) {
+  const request=++lookupRequest;
   currentSrc = (src && src.url) ? src : null;   // tra tay/dán -> không nguồn; chia sẻ -> có nguồn
   const w = (word || "").trim();
   if (!w) return;
@@ -2225,7 +2212,7 @@ async function runLookup(word, src) {
   trangThai($("result"), "spinner-gap", T("Đang tra “") + w + "”…");
   const direction = $("dir").value;
   const entries = Learner.custom() ? await Learner.lookupLocal(w,direction) : await lookup(w, direction);
-  if ($("q").value.trim() !== w || $("dir").value !== direction || $("lookupResults").hidden) return;
+  if (request!==lookupRequest || $("q").value.trim() !== w || $("dir").value !== direction || $("lookupResults").hidden) return;
   lastEntries = entries;
   $("tabDetail").disabled = !(entries[0] && ((entries[0].pos && entries[0].pos.length) || entries[0].reading));
   await renderWord(entries);
@@ -2351,7 +2338,7 @@ async function renderWord(entries) {
     const daCo = window.Muc.banCuaBan(nb[key]);
     // Đã sửa lần trước thì hiện thẳng bản của bạn, không hiện lại bản máy rồi
     // bắt bạn tự nhớ là mình đã hiệu đính.
-    const nghia = ((daCo && daCo.mEdit) ? (daCo.means || []) : (en.means || []))
+    const nghia = ((daCo && daCo.mEdit && (nb[key]?.meaningLanguage||"vi")===Learner.mother()) ? (daCo.means || []) : (en.means || []))
       .slice(0, 6).map(meanToStr);
 
     const left = el("div");
@@ -2573,15 +2560,18 @@ async function translateText(text, dir) {
 }
 
 async function showTranslate(text) {
+  const request=lookupRequest,direction=$("dir").value;
+  const stale=()=>request!==lookupRequest || $("dir").value!==direction || $("q").value.trim()!==text || $("lookupResults").hidden;
   const box = $("result");
   if (!text) { trangThai(box, "translate", T("Nhập hoặc dán đoạn cần dịch.")); return; }
   const srcSnap = (currentSrc && currentSrc.url) ? { url: currentSrc.url, title: currentSrc.title, sel: text } : null;
   trangThai(box, "spinner-gap", T("Đang dịch…"));
   try {
-    const res = await translateText(text, $("dir").value);
+    const res = await translateText(text, direction);
+    if(stale())return;
     const out = res.text;
-    const sangTrung = Learner.custom() ? res.target===Learner.code(NGU) : res.target === "zh-CN";
-    const engText = Learner.custom() ? (sangTrung ? out : text) : (res.target === "en" || sangTrung ? out : text);   // phần tiếng Anh để đọc
+    const toCourse = res.target===Learner.code(NGU);
+    const engText = toCourse ? out : text;
     box.className = "trbox";
     box.innerHTML = "";
 
@@ -2590,11 +2580,12 @@ async function showTranslate(text) {
     // Anh–Việt: lượt vá furigana lọc theo hướng nên không bao giờ với tới nó, và
     // câu ấy vĩnh viễn không có cách đọc.
     const huongCau = window.Ngu.nganChinh(NGU);
-    const cauLuu = sangTrung ? out : text;
+    const cauLuu = toCourse ? out : text;
     const key = huongCau + ":" + cauLuu;
     const nb0 = await getNB();
+    if(stale())return;
     const daCo = window.Muc.banCuaBan(nb0[key]);
-    const banDich = ((!sangTrung && daCo && daCo.mEdit) ? (daCo.means || []) : [out]).map(meanToStr);
+    const banDich = ((!toCourse && daCo && daCo.mEdit && (nb0[key]?.meaningLanguage||"vi")===Learner.mother()) ? (daCo.means || []) : [out]).map(meanToStr);
 
     const hd = el("div", "rowx between");
     hd.style.alignItems = "flex-start";
@@ -2613,7 +2604,7 @@ async function showTranslate(text) {
     const luuCau = async () => {
       const laMoi = await capNhat((nb) => {
         const oldS = nb[key];
-        const neS = { word: cauLuu, reading: "", means: [sangTrung ? text : out], dict: huongCau, kind: "sent", ts: Date.now() };
+        const neS = { word: cauLuu, meaningLanguage:Learner.mother(), reading: "", means: [toCourse ? text : out], dict: huongCau, kind: "sent", ts: Date.now() };
         if (srcSnap) neS.src = srcSnap;
         if (oldS && !oldS.del) {
           if (oldS.deck) neS.deck = oldS.deck;
@@ -2637,7 +2628,7 @@ async function showTranslate(text) {
       if (laMoi) mung(await theoDoi.ghiLuu(1));
       // Câu tiếng Nhật thì ghép furigana theo từng khúc chữ Hán. Chạy sau và
       // KHÔNG chờ: bấm Lưu thì phải lưu xong ngay.
-      if (huongCau === "javi") rubyVaSau(key, text).then(() => drawNotebook(), () => {});
+      if (huongCau === "javi") rubyVaSau(key, cauLuu).then(() => drawNotebook(), () => {});
       boiThem(key);           // câu ngữ cảnh + bản dịch, chạy ngầm
       syncSoon(); refreshNotifications();
       toast(T("Đã lưu — bấm Sửa nếu bản dịch chưa đúng chuyên ngành"));
@@ -2648,7 +2639,7 @@ async function showTranslate(text) {
     if (daCo && daCo.note) box.appendChild(khoiGhiChu(daCo.note));
     box.appendChild(el("div", "src", text));
   } catch (e) {
-    trangThai(box, "warning-circle", (e && e.message) || T("Không dịch được."));
+    if(!stale())trangThai(box, "warning-circle", (e && e.message) || T("Không dịch được."));
   }
 }
 
@@ -2925,17 +2916,10 @@ const HANTU = "__kanji__";   // sổ con ảo: chỉ những mục là MỘT ch�
 const DONGBANG = "__freeze__";   // sổ con ảo: những từ đã rút khỏi vòng ôn
 let curDeck = ALL;
 
-function dirLabel(d) {
+function dirLabel(d, language) {
   if (d === "kanji") return T("Hán tự");
-  if (d === "zhvi") return T("Trung→Việt");
-  if (d === "vizh") return T("Việt→Trung");
-  if (d === "javi") return T("Nhật→Việt");
-  if (d === "vija") return T("Việt→Nhật");
-  if (d === "vien") return T("Việt→Anh");
-  if (d === "envi") return T("Anh→Việt");
-  // Mục cũ không ghi hướng thì đoán theo ngăn đang mở — danh sách đằng nào cũng
-  // đã lọc theo đúng một ngôn ngữ rồi.
-  return laNhat() ? T("Nhật→Việt") : T("Anh→Việt");
+  const course=Ngu.nguCuaKhoa((d||"")+":")||NGU;
+  return Ngu.pair(course,language||Learner.mother(),d).label;
 }
 function deckName(decks, id) { const d = decks[id]; return d && !d.del ? d.name : null; }
 
@@ -3751,7 +3735,7 @@ function veHangNb(it, decks, activeDecks, now) {
   head.appendChild(cumGhiAm(it.key));
   head.appendChild(favButtons(it));
   head.appendChild(nutRutOn(it));
-  head.appendChild(el("span", "tag", dirLabel(it.dict)));
+  head.appendChild(el("span", "tag", dirLabel(it.dict,it.meaningLanguage)));
   if (it.mEdit) {
     const t = el("span", "tag edited");
     t.appendChild(ic("pencil-simple", { size: 12 }));
@@ -5444,7 +5428,7 @@ function veNgu() {
   if (!laNhat() && (manHienTai === "Grammar" || manHienTai === "Jlpt")) show("Notebook");
   $("ipaGuideBtn") && ($("ipaGuideBtn").style.display = NGU !== "en" ? "none" : "");
   const b = $("nguBtn");
-  b.textContent = NGU === "zh" ? "中→V" : laNhat() ? "日→V" : "EN→V";
+  b.textContent = T(Ngu.ten(NGU));
   b.title = T2("Đang tra {huong} — chạm để đổi", { huong: Learner.custom() ? Learner.pair() : NGU === "zh" ? T("Trung–Việt") : laNhat() ? T("Nhật–Việt") : T("Anh–Việt") });
   const sel = $("dir"), cu = sel.value;
   sel.innerHTML = "";

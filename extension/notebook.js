@@ -181,17 +181,10 @@ function fmtDate(ts) {
     return d.toLocaleDateString("vi-VN") + " " + d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
   } catch (e) { return ""; }
 }
-function dirLabel(d) {
+function dirLabel(d, language) {
   if (d === "kanji") return T("Hán tự");
-  if (d === "zhvi") return T("Trung→Việt");
-  if (d === "vizh") return T("Việt→Trung");
-  if (d === "javi") return T("Nhật→Việt");
-  if (d === "vija") return T("Việt→Nhật");
-  if (d === "vien") return T("Việt→Anh");
-  if (d === "envi") return T("Anh→Việt");
-  // Mục cũ không ghi hướng thì đoán theo ngăn đang mở — đằng nào danh sách cũng
-  // đã lọc theo đúng một ngôn ngữ rồi.
-  return NGU === "zh" ? T("Trung→Việt") : NGU === "ja" ? T("Nhật→Việt") : T("Anh→Việt");
+  const course=Ngu.nguCuaKhoa((d||"")+":")||NGU;
+  return Ngu.pair(course,language||studyMother(),d).label;
 }
 
 /* ==================================================================== */
@@ -2278,7 +2271,7 @@ function veHang(it, dks, now) {
 
   head.appendChild(favButtons(it));
   head.appendChild(nutRutOn(it));
-  head.appendChild(el("span", "tag", dirLabel(it.dict)));
+  head.appendChild(el("span", "tag", dirLabel(it.dict,it.meaningLanguage)));
   if (it.mEdit) {
     const t = el("span", "tag edited");
     t.appendChild(ic("pencil-simple", { size: 12 }));
@@ -3879,7 +3872,7 @@ function exportCsv() {
   const header = [T("Từ"), T("Phiên âm (IPA)"), T("Nghĩa"), T("Ghi chú"), T("Đã sửa"), T("Sổ"), "Hướng", T("Ngày lưu")];
   const rows = list.map((it) => [
     it.word, it.reading || "", (it.means || []).join("; "), it.note || "",
-    it.mEdit ? "x" : "", deckName(it.deck) || "", dirLabel(it.dict), fmtDate(it.ts)
+    it.mEdit ? "x" : "", deckName(it.deck) || "", dirLabel(it.dict,it.meaningLanguage), fmtDate(it.ts)
   ].map(csvCell).join(","));
   download("neutrondict-sotay-" + fileTag() + ".csv",
     "﻿" + header.map(csvCell).join(",") + "\n" + rows.join("\n"), "text/csv;charset=utf-8");
@@ -4336,12 +4329,6 @@ async function clearCache() {
 /** Tên đọc được của từng thứ tiếng. Một chỗ, để nhãn ở mọi nơi giống nhau. */
 const TEN_NGU = { vi: "Tiếng Việt", ja: "Tiếng Nhật", en: "Tiếng Anh", zh: "Tiếng Trung" };
 
-const HUONG_NOI = {
-  en: [["envi", "Anh→Việt", "en", "vi"], ["vien", "Việt→Anh", "vi", "en"]],
-  zh: [["zhvi", "Trung→Việt", "zh", "vi"], ["vizh", "Việt→Trung", "vi", "zh"]],
-  ja: [["javi", "Nhật→Việt", "ja", "vi"], ["vija", "Việt→Nhật", "vi", "ja"]],
-};
-
 async function docDoanNoi() {
   const { luyenNoi } = await chrome.storage.local.get("luyenNoi");
   return luyenNoi || {};
@@ -4356,7 +4343,7 @@ function veHuongNoi() {
   if (!sel) return;
   const cu = sel.value;
   sel.innerHTML = "";
-  (HUONG_NOI[NGU] || HUONG_NOI.en).forEach(([v, nhan]) => {
+  Ngu.directions(NGU,studyMother()).forEach(([v, nhan]) => {
     const o = document.createElement("option");
     o.value = v; o.textContent = T(nhan);
     sel.appendChild(o);
@@ -4424,7 +4411,7 @@ async function suaMatDoan(id, mat, chuMoi) {
   const nguKia = mat === "a" ? x.sangNgu : x.tuNgu;
 
   const dich = await new Promise((xong) => {
-    chrome.runtime.sendMessage({ type: "TRANSLATE", text: chuMoi, from: ngu, to: nguKia }, (res) => {
+    chrome.runtime.sendMessage({ type: "TRANSLATE", text: chuMoi, from: Ngu.code(ngu), to: Ngu.code(nguKia) }, (res) => {
       if (chrome.runtime.lastError || !res || res.ok === false) { xong(""); return; }
       xong(res.text || "");
     });
@@ -4540,13 +4527,13 @@ async function themDoanNoi() {
   if (!chu) { bao.textContent = T("Hãy viết hoặc dán một đoạn đã."); return; }
 
   const huong = $("spDir").value;
-  const mo = (HUONG_NOI[NGU] || HUONG_NOI.en).find((x) => x[0] === huong);
+  const mo = Ngu.directions(NGU,studyMother()).find((x) => x[0] === huong);
   if (!mo) return;
   const [, , tuNgu, sangNgu] = mo;
 
   nut.disabled = true;
   bao.textContent = T("Đang dịch…");
-  chrome.runtime.sendMessage({ type: "TRANSLATE", text: chu, from: tuNgu, to: sangNgu }, async (res) => {
+  chrome.runtime.sendMessage({ type: "TRANSLATE", text: chu, from: Ngu.code(tuNgu), to: Ngu.code(sangNgu) }, async (res) => {
     nut.disabled = false;
     if (chrome.runtime.lastError || !res || res.ok === false || !res.text) {
       bao.textContent = T("Chưa dịch được — kiểm tra mạng rồi thử lại.");
@@ -4698,7 +4685,7 @@ window.NguPhapUI.khoiTao({
   dichCau: (cau) => new Promise((giai) => {
     let xong = false;
     const tra = (text) => { if (!xong) { xong = true; giai(text || ""); } };
-    chrome.runtime.sendMessage({ type: "TRANSLATE", text: cau, from: "ja", to: "vi" }, (res) => {
+    chrome.runtime.sendMessage({ type: "TRANSLATE", text: cau, from: "ja", to: Ngu.code(studyMother()) }, (res) => {
       tra(chrome.runtime.lastError || !res || !res.ok ? "" : res.text);
     });
     setTimeout(() => tra(""), 10000);
@@ -4944,9 +4931,19 @@ async function veSoDo() {
  * chỉ đổi chữ trên màn hình. Một người Nhật học tiếng Việt vẫn có thể để giao
  * diện tiếng Nhật mà tra Việt–Anh.
  */
+let motherPreference="";
+const studyMother=()=>Ngu.mother({motherTongue:motherPreference,chu:Chu.dang()},NGU);
+$("motherTongue").addEventListener("change",async()=>{
+  const {settings}=await chrome.storage.local.get("settings");
+  motherPreference=$("motherTongue").value;
+  await chrome.storage.local.set({settings:{...settings,motherTongue:motherPreference}});
+  veNgu();veHuongNoi();await load();
+});
 async function napChu() {
   const { settings } = await chrome.storage.local.get("settings");
   const c = window.Chu.hopLe((settings || {}).chu);
+  motherPreference=settings?.motherTongue || "";
+  $("motherTongue").value=motherPreference;
   $("chuNgu").value = c;
   window.Chu.dat(c);
   return c;
@@ -4957,7 +4954,7 @@ $("chuNgu").addEventListener("change", async () => {
   await chrome.storage.local.set({ settings: Object.assign({}, settings || {}, { chu: c }) });
   window.Chu.dat(c);
   // Những chỗ do JS dựng ra không nằm trong lượt quét DOM, phải vẽ lại.
-  veNgu();
+  veNgu();veHuongNoi();
   await load();
 });
 
@@ -4972,7 +4969,7 @@ function veNgu() {
   // Hướng dẫn đọc IPA chỉ có nghĩa với tiếng Anh.
   const ipa = $("ipaGuide");
   if (ipa) ipa.style.display = NGU !== "en" ? "none" : "";
-  document.title = (NGU === "zh" ? T("Sổ tay Trung – Việt") : NGU === "ja" ? T("Sổ tay Nhật – Việt") : T("Sổ tay Anh – Việt")) + " · RaKuLanG";
+  document.title = T("Sổ tay RaKuLanG")+" · "+T(Ngu.ten(NGU));
 }
 
 async function doiNgu(ngu) {

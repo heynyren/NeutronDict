@@ -19,7 +19,7 @@ try{
  await assert.rejects(sw.evaluate(()=>analyzeSubtitleRows(new Array(9).fill({text:"x"}))));
  await sw.evaluate(async text=>{
    self.fetch=()=>Promise.reject(Error("Offline test"));
-   translateToVi=async()=>"Bản dịch";
+   translateSelection=async()=>"Bản dịch";
    await chrome.storage.local.set({settings:{ngu:"ja"},ytKho:{"posvideo|ja:auto":{ts:Date.now(),cau:[
     {s:text,t:1,tEnd:8,manh:[{a:0,b:2,t:1},{a:2,b:9,t:3},{a:9,b:text.length,t:5}]}
    ],dich:{0:"Tôi đọc sách. Nhưng anh ấy chạy nhanh."},tieuDe:"POS",kenh:"Test"}}});

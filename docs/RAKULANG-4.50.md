@@ -1,4 +1,12 @@
-# RaKuLanG 4.57.2
+# RaKuLanG 4.57.3
+
+## Dịch hai chiều
+
+Trên Android, chọn tiếng mẹ đẻ rồi chọn ngôn ngữ học. Trong extension, vào **Sổ tay → Cài đặt tra nhanh → Tiếng mẹ đẻ**. Mặc định extension dùng ngôn ngữ giao diện. Có thể chọn riêng tiếng mẹ đẻ nếu muốn dùng giao diện khác.
+
+Các nút **Anh**, **Trung**, **Nhật** chọn ngôn ngữ học. Trong popup, chọn chiều ở ô bên cạnh. Ví dụ, chọn **Nhật** rồi **VI → JA** để dịch từ hoặc câu tiếng Việt sang tiếng Nhật. Chọn **JA → VI** để dịch ngược lại. Các mục đã lưu và tiến độ vẫn nằm trong sổ của ngôn ngữ học.
+
+Trong **Đồng bộ Google Drive**, dùng một URL Apps Script chung. Khi có bản mới, hãy cập nhật mã và triển khai lại phiên bản web app để đồng bộ đầy đủ.
 
 ## Đi cùng Shiro
 

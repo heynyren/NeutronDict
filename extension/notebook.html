@@ -113,9 +113,9 @@
 
   <!-- Chuyển ngôn ngữ: đổi cả sổ tay, chỗ lưu lẫn cloud đang dùng. -->
   <div class="pagenav" id="nguNav">
-    <button id="nguEn" type="button" data-chu>Anh – Việt</button>
-    <button id="nguZh" type="button" data-chu>Trung – Việt</button>
-    <button id="nguJa" type="button" data-chu>Nhật – Việt</button>
+    <button id="nguEn" type="button" data-chu>Anh</button>
+    <button id="nguZh" type="button" data-chu>Trung</button>
+    <button id="nguJa" type="button" data-chu>Nhật</button>
   </div>
 
   <div class="pagenav">
@@ -204,6 +204,15 @@
         <div class="pastel-picker" role="radiogroup" aria-labelledby="pastelTitle"></div>
         <p id="pastelStatus" class="t-tiny muted" role="status" aria-live="polite"></p>
       </section>
+      <label class="field-label" for="motherTongue" data-chu>Tiếng mẹ đẻ</label>
+      <select id="motherTongue" style="width:100%">
+        <option value="" data-chu>Theo ngôn ngữ giao diện</option>
+        <option value="vi">Tiếng Việt</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+        <option value="zh">简体中文</option>
+        <option value="ko">한국어</option>
+      </select>
       <label class="field-label" for="chuNgu" data-chu>Ngôn ngữ giao diện</label>
       <select id="chuNgu" style="width:100%">
         <option value="vi">Tiếng Việt</option>
@@ -212,7 +221,6 @@
         <option value="zh">简体中文</option>
           <option value="ko">한국어</option>
         </select>
-      <span class="t-tiny faint" style="display:block;margin:4px 0 10px" data-chu>Chỉ đổi chữ trên màn hình. Chọn ngôn ngữ học ở phía trên.</span>
 
       <label class="check">
         <input type="checkbox" id="setInline">

@@ -15,24 +15,16 @@ const nguBtn = document.getElementById("nguBtn");
 let NGU = "en";
 
 /** Các hướng tra có nghĩa với từng ngôn ngữ. */
-const HUONG = {
-  en: [["auto", T("Tự động")], ["envi", T("Anh→Việt")], ["vien", T("Việt→Anh")]],
-  zh: [["zhvi", T("Trung→Việt")], ["vizh", T("Việt→Trung")]],
-  ja: [["javi", T("Nhật→Việt")], ["vija", T("Việt→Nhật")]]
-};
-
+let profile={};
 function veNgu() {
-  nguBtn.textContent = NGU === "zh" ? "中→V" : NGU === "ja" ? "日→V" : "EN→V";
-  nguBtn.title = T2("Đang tra {huong} — bấm để đổi", { huong: NGU === "zh" ? T("Trung–Việt") : NGU === "ja" ? T("Nhật–Việt") : T("Anh–Việt") });
-  const cu = dirEl.value;
-  dirEl.innerHTML = "";
-  HUONG[NGU].forEach(([v, t]) => {
-    const o = document.createElement("option");
-    o.value = v; o.textContent = T(t);
-    dirEl.appendChild(o);
-  });
-  if ([...dirEl.options].some((o) => o.value === cu)) dirEl.value = cu;
-  dirEl.style.display = HUONG[NGU].length > 1 ? "" : "none";
+  const native=Ngu.mother(profile,NGU);
+  nguBtn.textContent=T(Ngu.ten(NGU));
+  nguBtn.title=T2("Đang tra {huong} — bấm để đổi",{huong:Ngu.pair(NGU,native).label});
+  const cu=dirEl.value;
+  const options=Ngu.directions(NGU,native);
+  if(NGU==="en"&&native==="vi")options.unshift(["auto",T("Tự động")]);
+  dirEl.replaceChildren(...options.map(([value,label])=>new Option(label,value)));
+  if(options.some(([key])=>key===cu))dirEl.value=cu;
 
   // Những thứ chỉ có nghĩa với tiếng Anh thì sang tiếng Nhật phải biến mất:
   // tab "Chi tiết" là IPA/định nghĩa Anh, và "Hướng dẫn IPA" cũng vậy.
@@ -599,37 +591,24 @@ function doTranslate(raw, transEl) {
   const text = (raw || "").trim();
   if (!text) { trangThai(transEl, "translate", T("Nhập hoặc dán đoạn cần dịch.")); return; }
   const dir = dirEl.value;
-  // Ánh xạ ĐẦY ĐỦ từng hướng. Bản cũ đóng đinh from="en" cho mọi hướng không
-  // phải auto/vien — nên ở chế độ Nhật (hướng "javi") nó bảo Google dịch một
-  // CÂU TIẾNG NHẬT như thể là tiếng Anh, và Google trả lại nguyên câu. Đó đúng
-  // là "tra ở tab Dịch mà ra nguyên mẫu".
-  const HUONG_DICH = {
-    auto: { from: "auto", to: "" },
-    zhvi: { from: "zh-CN", to: "vi" }, vizh: { from: "vi", to: "zh-CN" },
-    envi: { from: "en", to: "vi" },
-    vien: { from: "vi", to: "en" },
-    javi: { from: "ja", to: "vi" },
-    vija: { from: "vi", to: "ja" },
-  };
-  const md = HUONG_DICH[dir] || { from: "auto", to: "" };
-  const from = md.from, to = md.to;
-  const tkey = dir + ":" + text;
+  const native=Ngu.mother(profile,NGU);
+  const {from,to}=dir==="auto"?{from:"auto",to:""}:Ngu.pair(NGU,native,dir);
+  const tkey=from+">"+to+":"+text;
   if (lastTranslated === tkey && transEl.querySelector(".tr")) return;
   trangThai(transEl, "spinner-gap", T("Đang dịch…"));
   const ms = dichSeq;
   chrome.runtime.sendMessage({ type: "TRANSLATE", text, from, to }, (res) => {
-    if (ms !== dichSeq) return;
+    if (ms !== dichSeq || qEl.value.trim()!==text || dirEl.value!==dir) return;
     if (chrome.runtime.lastError) { trangThai(transEl, "warning-circle", T2("Lỗi: {loi}", { loi: chrome.runtime.lastError.message })); return; }
     if (!res || !res.ok) { trangThai(transEl, "warning-circle", (res && res.error) || T("Không dịch được.")); return; }
     lastTranslated = tkey;
     transEl.className = "trbox";
     transEl.innerHTML = "";
-    // Phần tiếng Anh để phát âm: nếu bản dịch là tiếng Anh thì đọc bản dịch, ngược lại đọc câu gốc.
-    const engText = res.target === "en" || dir === "vizh" ? res.text : text;
-
-    const goc = [dir === "vizh" ? text : res.text];
-    const daCo = res.saved || null;
-    const muc = { word: dir === "vizh" ? res.text : text, reading: "", means: goc, kind: "sent" };
+    const reverse=res.target===Ngu.code(NGU);
+    const studyText=reverse?res.text:text;
+    const goc=[reverse?text:res.text];
+    const daCo=res.saved||null;
+    const muc={word:studyText, reading:"", means:goc, meaningLanguage:native, kind:"sent"};
     theSuaDuoc(transEl, {
       dl: {
         means: (daCo && daCo.mEdit ? (daCo.means || goc) : goc),
@@ -639,14 +618,14 @@ function doTranslate(raw, transEl) {
       },
       // Bản dịch chính LÀ phần sửa được, nên phần đầu thẻ chỉ có nút nghe.
       dau: (el) => {
-        const spk = nutLoa(engText, null);
+        const spk = nutLoa(studyText, null);
         spk.title = NGU === "zh" ? T("Nghe câu tiếng Trung") : NGU === "ja" ? T("Nghe câu tiếng Nhật") : T("Nghe câu tiếng Anh");
         el.appendChild(spk);
         el.appendChild(nutGemini(muc, daCo));
       },
       veNghia: (el, dl) => {
         const tr = document.createElement("div"); tr.className = "tr grow";
-        tr.textContent = dir === "vizh" ? res.text : dl.means.join(" / ");
+        tr.textContent = reverse ? res.text : dl.means.join(" / ");
         el.appendChild(tr);
       },
       phu: (el) => {
@@ -744,8 +723,10 @@ async function run(word) {
     doTranslate(w, resEl);
     return;
   }
-  trangThai(resEl, "spinner-gap", "Đang tra “" + w + "”…");
+  trangThai(resEl, "spinner-gap", T("Đang tra “") + w + "”…");
+  const request=dichSeq;
   const res = await lookup(w, dict);
+  if(request!==dichSeq||dict!==dirEl.value||qEl.value.trim()!==w)return;
   res.dict = dict;
   await renderWord(res);
 }
@@ -797,7 +778,8 @@ function gaiIcon() {
   });
 
   const { settings } = await chrome.storage.local.get("settings");
-  NGU = window.Ngu.hopLe((settings || {}).ngu);
+  profile=settings||{};
+  NGU = window.Ngu.hopLe(profile.ngu);
   veNgu();
   veChuoiNgay();
   const word = await getInitialWord();

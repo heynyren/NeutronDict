@@ -15,7 +15,7 @@ try{
  await sw.evaluate(async()=>{
    self.fetch=()=>Promise.reject(Error("Test: external network disabled"));
    handleLookup=async(word,dict)=>({dict:dict==="auto"?"javi":dict,entries:[{word,means:["nghĩa thử"],reading:""}],saved:{}});
-   docKana=async()=>null;translateToVi=async()=>"bản dịch thử";
+   docKana=async()=>null;translateSelection=async()=>"bản dịch thử";
    await chrome.storage.local.set({settings:{ngu:"ja",translate:false},notebook:{},hoc:{}});
  });
  await ctx.route("https://example.test/**",r=>r.fulfill({contentType:"text/html; charset=utf-8",body:`<!doctype html><title>Web context</title>

@@ -685,12 +685,15 @@
    * trả lời về — lúc đó bảng đã mang chữ tiếng Việt rồi. Đừng để chuyện hiện ra
    * đúng thứ tiếng phụ thuộc vào ai nhanh hơn ai.
    */
+  let subtitleMother="vi";
   const datChu = (st) => {
+    const previous=subtitleMother;
+    subtitleMother=self.Ngu.code(self.Ngu.mother(st,st?.ngu));
     if (!self.Chu) return;
     const cu = self.Chu.dang();
     const moi = self.Chu.hopLe((st || {}).chu);
     self.Chu.dat(moi, null);
-    if (moi !== cu && (S.v || S.host)) xemLai(true);
+    if ((moi !== cu || previous!==subtitleMother) && (S.v || S.host)) xemLai(true);
   };
   /*
    * Bảng phải ĐỢI lượt đọc cài đặt đầu tiên rồi mới dựng.
@@ -1410,7 +1413,7 @@
     const veNutNgu = () => {
       nutNgu.textContent = "";
       const t = document.createElement("span");
-      t.textContent = NGU === "zh" ? T("Trung – Việt") : NGU === "ja" ? T("Nhật – Việt") : T("Anh – Việt");
+      t.textContent = T(self.Ngu.ten(NGU));
       nutNgu.appendChild(t);
       nutNgu.title = T2("Đang lưu vào sổ tiếng {ngu} — bấm để đổi",
         { ngu: T(self.Ngu.ten(NGU)) });
@@ -2255,7 +2258,7 @@
     ids.forEach((i) => S.dich.set(i, ""));      // giữ chỗ, khỏi gửi trùng
     const current = S.cau;
     const texts = ids.map((i) => S.cau[i].s.trim());
-    self.Song.gui({ type: "TRANSLATE_MANY", texts: texts, from: nguNguon(), to: "vi" }, (res) => {
+    self.Song.gui({ type: "TRANSLATE_MANY", texts: texts, from: nguNguon(), to: subtitleMother }, (res) => {
       if (current !== S.cau) return;
       const ra = (res && res.ok) ? (res.texts || []) : [];
       let truot = 0;
@@ -2365,7 +2368,7 @@
     // Lưu kèm luôn bản dịch: một câu trần trụi nằm trong sổ tay thì đến lúc ôn
     // lại chẳng có gì để lật ra cả.
     if (S.dich.get(i)) { gui(S.dich.get(i)); return; }
-    self.Song.gui({ type: "TRANSLATE", text: c.s, from: nguNguon(), to: "vi" }, (res) => {
+    self.Song.gui({ type: "TRANSLATE", text: c.s, from: nguNguon(), to: subtitleMother }, (res) => {
       gui((!chrome.runtime.lastError && res && res.ok) ? res.text : "");
     });
   }
