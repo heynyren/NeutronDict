@@ -1,4 +1,4 @@
-# RaKuLanG 4.55.0
+# RaKuLanG 4.55.1
 
 ## Hỏi Shiro về nội dung đang xem
 
@@ -10,7 +10,7 @@ Chạm vào gấu để mở chat. Kéo gấu sang chỗ khác khi cần đọc 
 - **Đọc báo** ưu tiên chữ được chọn, sau đó đến đoạn đang hiện. Nếu không tìm được đoạn phù hợp, Shiro dùng tiêu đề. Danh sách tin dùng tiêu đề gần giữa màn hình.
 - **YouTube** ưu tiên phụ đề hiện tại. Khi chưa có câu phụ đề, Shiro có thể dùng tiêu đề video. Shiro không tự nghe âm thanh hay xem hình ảnh video.
 - **JLPT và Luyện nói** dùng đề hoặc câu đang học. Khi không có đoạn phù hợp, bạn vẫn có thể hỏi bằng cách nhập câu hỏi. Trong buổi ôn thẻ, tiếp tục chạm vào Shiro ngay cạnh lời cổ vũ.
-- **Chrome và Edge** có Shiro trong popup, trang Sổ tay và trên trang YouTube hoặc trang bài viết được nhận diện khi tiện ích được phép chạy. Trên trang web, nút gấu mở cửa sổ riêng của tiện ích. Chỉ nhập khóa trong trang của tiện ích. Nội dung mới sẽ thay đoạn trích cũ khi bạn chạm Shiro lần nữa.
+- **Chrome và Edge** có Shiro trong popup, trên thẻ tra từ khi bôi đen văn bản trên web, trong trang Sổ tay và trên trang YouTube hoặc trang bài viết được nhận diện khi tiện ích được phép chạy. Trên trang web, nút gấu mở cửa sổ riêng của tiện ích. Chỉ nhập khóa trong trang của tiện ích. Nội dung mới sẽ thay đoạn trích cũ khi bạn chạm Shiro lần nữa.
 - **Android** cần bản tích hợp để dùng trình đọc báo và YouTube. Các màn này dùng cấu hình AI đã xác thực của ứng dụng. Shiro chỉ nhận đoạn văn bản khi bạn chạm và gửi sau khi bạn bấm Gửi. Không có quyền điều khiển ứng dụng.
 
 ## Thiết lập và học ngoại tuyến

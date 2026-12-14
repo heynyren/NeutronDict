@@ -350,7 +350,7 @@
   }
 
   /** Dựng khung tab. Trả về { o, nut, moTab } — `o` là các ô nội dung. */
-  function dungKhung(box, coDich) {
+  function dungKhung(box, coDich, lookup) {
     box.textContent = "";
     const panes = {};
     const nut = {};
@@ -382,6 +382,21 @@
     // cái luôn rỗng.
     if (laNhat()) them("kanji", T("Hán tự"), "text-aa");
     else them("detail", T("Chi tiết"), "article");
+
+    if (/^https?:$/.test(location.protocol) && chrome.runtime?.getURL) {
+      const ask = document.createElement("button");
+      ask.className = "ask-shiro";
+      ask.type = "button";
+      ask.title = ({vi:"Hỏi Shiro",en:"Ask Shiro",ja:"シロに聞く",zh:"问问 Shiro",ko:"시로에게 물어보기"})[self.Chu?.dang()] || "Shiro";
+      ask.setAttribute("aria-label", ask.title);
+      const sheet = chrome.runtime.getURL("jlpt/shiro-n4-small.webp");
+      ask.style.cssText = 'flex:0 0 34px;height:34px;padding:0;background:white url("'+sheet+'") 0 0/800% 800% no-repeat';
+      ask.onclick = e => {
+        e.stopPropagation();
+        if (e.isTrusted) chrome.runtime.sendMessage({type:"SHIRO_PAGE", text:lookup.slice(0,900), video:false}).catch(()=>{});
+      };
+      tabs.appendChild(ask);
+    }
 
     function moTab(id) {
       if (!panes[id]) return;
@@ -821,7 +836,7 @@
     if (nguonNgoai) { const c=self.CauNghe.nguCanh(nguonNgoai,text); if(c)nguonNgoai.cau=c.cau; }
     const box = ensureHost(x, y);
     const coDich = S.translate !== false && text.length <= (S.maxSent || 400);
-    const kh = dungKhung(box, coDich);
+    const kh = dungKhung(box, coDich, text);
     const cuaToi = host;   // popup có thể bị đóng và mở lại trước khi mạng trả về
 
     const nhat = laNhat();
