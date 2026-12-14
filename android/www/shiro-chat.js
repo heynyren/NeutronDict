@@ -106,7 +106,12 @@
   }
   function minimize(){
     $("Key").value="";
-    if(dialog.open)dialog.close();
+    if(dialog.open){
+      dialog.close();
+      // Chrome restores focus synchronously, but emits "close" on a later frame.
+      // Return Space to the study card before another key can reopen the chat.
+      if(trigger && document.activeElement===trigger)trigger.blur();
+    }
   }
   function bind(card){
     minimize();clear();
@@ -233,8 +238,7 @@
       if(e.target===$("Key")){e.preventDefault();connect();}
     }
   });
-  dialog.addEventListener("cancel",()=>{$("Key").value="";});
-  dialog.addEventListener("close",()=>{if(trigger && document.activeElement===trigger)trigger.blur();});
+  dialog.addEventListener("cancel",e=>{e.preventDefault();minimize();});
   $("Close").onclick=minimize;
   $("Clear").onclick=()=>{clear();configure(active);};
   $("Settings").onclick=$("Activate").onclick=settings;

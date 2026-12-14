@@ -84,12 +84,14 @@ await page.locator("#stShiro .st-mascot").click();
 await page.locator("#scLocal").waitFor();
 await page.locator("#scKey").fill("fake-test-data");
 await page.keyboard.press("Escape");
-await page.locator("#shiroChat").waitFor({state:"hidden"});
+await page.keyboard.press("Space");
+soat("Space ngay sau Esc trở lại thẻ, không mở lại chat",
+  await page.evaluate(()=>!document.getElementById("shiroChat").open && !document.activeElement.closest(".st-mascot")));
 soat("Esc chỉ đóng chat, xóa khóa chưa nhập xong và giữ nguyên buổi học",
   await page.locator("#studyOverlay").isVisible() && await page.locator("#scKey").inputValue()==="" && (await trang()).ls===0);
 console.log("Vuốt ngắn");
 {
-  await page.keyboard.press("Space"); await cho(150);
+  await cho(150);
   const t0 = await trang();
   await keo(30); await nha(); await cho(350);
   const t1 = await trang();
