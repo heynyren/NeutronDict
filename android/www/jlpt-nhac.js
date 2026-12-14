@@ -1,15 +1,4 @@
-/**
- * Nhạc nền theo chủ đề từng màn của chế độ "Ôn thi JLPT" — TỰ SINH bằng WebAudio, không có file âm thanh nào
- * (app không phình thêm, không dính bản quyền).
- *
- *   N3 · Phú Sĩ  : thang âm miyako-bushi (Nhật cổ), tiếng gảy kiểu đàn koto chậm rãi, nền gió núi.
- *   N2 · Okinawa : thang âm Ryukyu (do–mi–fa–sol–si), tiếng gảy kiểu sanshin nhịp lắc nhẹ, nền sóng biển.
- *
- * Làn điệu sinh từ một hạt giống cố định nên MỖI LẦN MỞ là cùng một bài, lặp vô hạn. Nhẹ máy: một bộ hẹn giờ 200ms
- * xếp trước vài nốt, mỗi nốt 2–3 bộ dao động; tạm dừng hẳn khi tắt, khi ẩn tab hoặc khi rời chế độ.
- *
- * Chính sách tự phát của trình duyệt: chỉ gọi `bat()` ngay sau một cú bấm của người dùng (mở màn là một cú bấm).
- */
+/** Nhạc gốc JLPT, tổng hợp ngoại tuyến bằng Web Audio. Tắt khi rời màn. */
 (function (goc) {
   "use strict";
 
@@ -25,113 +14,186 @@
     };
   }
 
+  // Original 4/4 themes. Each group is a bar in eighth notes, "-" lets
+  // the previous string ring. Scale degrees 5 and a are the two upper tonics.
   const BAI = {
-    n3: {
-      bpm: 62, goc: 220.0, thang: [0, 1, 5, 7, 8], hat: 5101, xac: 0.5,
-      bass: [0, 5, 7, 0],                       // gốc các hợp âm (bậc của thang), mỗi hợp âm 16 nốt
-      gio: { tan: 900, q: 0.6, to: 0.05 }
+    n5: { // Kyoto, falling petals · yo
+      bpm: 104, goc: 146.83, thang: [0,2,5,7,9], swing: 0.05,
+      bass: [0,2,3,0, 0,2,3,0], beat: "D--k-dk-",
+      gio: {tan:1300, q:0.65, to:0.013},
+      a: "5-68-986 7-5-2-35 6-89-a98 5---3-46 5-68-986 7-5-7-9- 8-65-356 5-------",
+      b: "a-9-8656 7-9-a-c- b-a986-8 9---8-68 a-9-8656 7-57-97- 8-6-3568 5-------"
     },
-    n2: {
-      bpm: 78, goc: 196.0, thang: [0, 4, 5, 7, 11], hat: 8803, xac: 0.62,
-      bass: [0, 3, 2, 0],
-      gio: { tan: 420, q: 0.8, to: 0.07 }
+    n4: { // Snow at the village gate · hirajoshi
+      bpm: 84, goc: 174.61, thang: [0,2,3,7,8], swing: 0,
+      bass: [0,2,4,3, 0,4,3,0], beat: "D-----k-",
+      gio: {tan:1050, q:0.7, to:0.021},
+      a: "8---987- 7-65---7 9--8754- 3----356 8---987- 9-a--987 6--5356- 5-------",
+      b: "a--bc-a- 7---867- 9--a98-7 6-----78 a--bc-a- 9-8754-- 3-6-78-6 5-------"
+    },
+    n3: { // Fuji ascent · miyako-bushi
+      bpm: 92, goc: 164.81, thang: [0,1,5,7,8], swing: 0.02,
+      bass: [0,2,0,3, 0,4,3,0], beat: "D--d-kd-",
+      gio: {tan:860, q:0.65, to:0.026},
+      a: "5-5-678- 7--5323- 5-5-6789 8----873 5-5-678- 9-a-98-7 8-73-565 5-------",
+      b: "8--98-65 7-8-a-c- b-a-865- 8---7-35 8--98-65 9-a-98-7 8--73-36 5-------"
+    },
+    n2: { // Okinawa reef · Ryukyu
+      bpm: 112, goc: 196, thang: [0,4,5,7,11], swing: 0.14,
+      bass: [0,3,2,0, 0,3,2,0], beat: "D-k--dk-",
+      gio: {tan:420, q:0.8, to:0.04},
+      a: "5-68-685 3-48-763 7-57-8a8 6---5368 5-68-685 8-9-a-98 7-65-376 5-----34",
+      b: "a-8-6-58 9-a-98-6 7-8a-cba 8-6--568 a-8-6-58 9-a-9863 7-6-3576 5-------"
     }
   };
+
+  function soan(b, part = "a") {
+    return Array.from(b[part].replace(/ /g, ""), c => c === "-" ? -1 : parseInt(c, 16));
+  }
+  const tanSo = (b, vt) => b.goc * 2 ** (Math.floor(vt / 5) + b.thang[vt % 5] / 12);
 
   let ctx = null, chinh = null, hoiAm = null, tiengGio = null;
   let hen = 0, dang = null, buoc = 0, tiep = 0, bai = null, giaiDieu = [];
   let an = false;
 
-  const moMay = () => {
-    if (ctx) return ctx;
-    const C = goc.AudioContext || goc.webkitAudioContext;
-    if (!C) return null;
-    try { ctx = new C(); } catch (e) { return null; }
+  function moMay() {
+    if (!ctx) {
+      const C = goc.AudioContext || goc.webkitAudioContext;
+      if (!C) return null;
+      try { ctx = new C(); } catch { return null; }
+    }
+    return ctx;
+  }
+
+  // Give each score its own output. Fading a level also fades its queued
+  // notes and delay tail, even if the next level starts immediately.
+  function mix(b) {
     chinh = ctx.createGain(); chinh.gain.value = 0;
-    // Vang nhẹ: một đường trễ có hồi tiếp, đã lọc trầm — đủ để tiếng gảy "ngân" như trong phòng.
-    const tre = ctx.createDelay(1.0); tre.delayTime.value = 0.34;
-    const hoi = ctx.createGain(); hoi.gain.value = 0.34;
-    const loc = ctx.createBiquadFilter(); loc.type = "lowpass"; loc.frequency.value = 2400;
-    const ra = ctx.createGain(); ra.gain.value = 0.42;
-    hoiAm = ctx.createGain(); hoiAm.gain.value = 1;
+    hoiAm = ctx.createGain();
+    const tre = ctx.createDelay(1);
+    tre.delayTime.value = 45 / b.bpm;
+    const hoi = ctx.createGain(); hoi.gain.value = 0.22;
+    const loc = ctx.createBiquadFilter(); loc.type = "lowpass"; loc.frequency.value = 1950;
+    const ra = ctx.createGain(); ra.gain.value = 0.18;
     hoiAm.connect(chinh);
     hoiAm.connect(tre); tre.connect(loc); loc.connect(hoi); hoi.connect(tre); loc.connect(ra); ra.connect(chinh);
     chinh.connect(ctx.destination);
-    return ctx;
-  };
-
-  /** Tiếng gảy dây: tam giác + bồi âm quãng tám, tắt dần theo hàm mũ. */
-  function gay(f, t, to, dai, ki) {
-    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), l = ctx.createBiquadFilter();
-    o.type = ki === "sanshin" ? "sawtooth" : "triangle"; o2.type = "sine";
-    o.frequency.value = f; o2.frequency.value = f * 2;
-    l.type = "lowpass"; l.frequency.setValueAtTime(ki === "sanshin" ? 3200 : 4200, t);
-    l.frequency.exponentialRampToValueAtTime(700, t + dai);
-    const g2 = ctx.createGain(); g2.gain.value = 0.25;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(to, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dai);
-    o.connect(l); o2.connect(g2); g2.connect(l); l.connect(g); g.connect(hoiAm);
-    o.start(t); o2.start(t); o.stop(t + dai + 0.05); o2.stop(t + dai + 0.05);
   }
 
-  /** Nền ngân dài: hai sin lệch nhẹ nhau, vào chậm ra chậm. */
-  function nen(f, t, dai, to) {
-    [-1, 1].forEach((d) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = "sine"; o.frequency.value = f; o.detune.value = d * 5;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(to, t + dai * 0.4);
-      g.gain.linearRampToValueAtTime(0.0001, t + dai);
-      o.connect(g); g.connect(hoiAm);
-      o.start(t); o.stop(t + dai + 0.05);
+  function pan(node, x) {
+    if (!ctx.createStereoPanner || !x) { node.connect(hoiAm); return; }
+    const stereo = ctx.createStereoPanner();
+    stereo.pan.value = x;
+    node.connect(stereo); stereo.connect(hoiAm);
+  }
+
+  // A plucked string loses its bright harmonics before the fundamental.
+  // The short upper pair gives the Okinawan sanshin a more percussive edge.
+  function gay(f, t, vol, length, side, bend = false) {
+    const out = ctx.createGain();
+    pan(out, side);
+    const island = dang === "n2";
+    const harmonics = island ? [1,.56,.45,.21,.12] : [1,.56,.24,.09];
+    harmonics.forEach((amount, i) => {
+      const osc = ctx.createOscillator(), amp = ctx.createGain();
+      const hz = f * (i + 1) * (1 + i * i * 0.00045);
+      const end = t + length / (1 + i * .85);
+      osc.frequency.setValueAtTime(hz * 1.006, t);
+      osc.frequency.linearRampToValueAtTime(hz, t + .032);
+      if (bend && i < 2) {
+        osc.frequency.linearRampToValueAtTime(hz * 1.042, t + .14);
+        osc.frequency.linearRampToValueAtTime(hz, t + .31);
+      }
+      amp.gain.setValueAtTime(.0001, t);
+      amp.gain.linearRampToValueAtTime(vol * amount, t + .005);
+      amp.gain.exponentialRampToValueAtTime(.0001, end);
+      osc.connect(amp); amp.connect(out);
+      osc.start(t); osc.stop(end + .02);
     });
   }
 
-  /** Dựng làn điệu 64 nốt tám: mỗi 8 nốt có một nốt chắc (thuộc hợp âm), còn lại đi bước nhỏ trong thang. */
-  function soan(b) {
-    const r = gieo(b.hat);
-    const n = b.thang.length, dem = [];
-    let vt = 2 * n;                       // vị trí trong hai quãng tám của thang âm
-    for (let i = 0; i < 64; i++) {
-      const manh = i % 8 === 0;
-      if (manh) { const goc = b.bass[((i / 16) | 0) % b.bass.length]; vt = n + goc + (r() < 0.5 ? 0 : 2); dem.push(vt); continue; }
-      if (r() > b.xac) { dem.push(-1); continue; }               // nghỉ
-      const buoc2 = [-2, -1, -1, 1, 1, 2][(r() * 6) | 0];
-      vt = Math.max(n - 2, Math.min(3 * n - 1, vt + buoc2));
-      dem.push(vt);
-    }
-    return dem;
+  // Bent entrance, sustained tone and a narrow late vibrato. A little air
+  // from the shared wind buffer follows the flute's envelope.
+  function sao(f, t, length, vol) {
+    const out = ctx.createGain(), osc = ctx.createOscillator();
+    out.gain.value = 0; // mute the continuous air source until this phrase starts
+    const vibrato = ctx.createOscillator(), depth = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(f * .947, t);
+    osc.frequency.linearRampToValueAtTime(f, t + .09);
+    vibrato.frequency.value = 5.1;
+    depth.gain.setValueAtTime(0,t);
+    depth.gain.linearRampToValueAtTime(f * .006, t + length * .7);
+    vibrato.connect(depth); depth.connect(osc.frequency);
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(vol, t + .11);
+    out.gain.linearRampToValueAtTime(vol * .8, t + length * .72);
+    out.gain.linearRampToValueAtTime(0, t + length);
+    const breath = ctx.createBiquadFilter();
+    breath.type = "bandpass"; breath.frequency.value = 1750; breath.Q.value = 1.5;
+    const air = tiengGio.s;
+    air.connect(breath); breath.connect(out);
+    osc.onended = () => air.disconnect(breath);
+    osc.connect(out); pan(out, .24);
+    for (const o of [osc, vibrato]) { o.start(t); o.stop(t + length + .02); }
   }
 
-  const tanSo = (b, vt) => {
-    const n = b.thang.length;
-    const oct = Math.floor(vt / n), bac = ((vt % n) + n) % n;
-    return b.goc * Math.pow(2, (b.thang[bac] + 12 * (oct - 1)) / 12) * 2;
-  };
+  function trong(t, kind, v) {
+    const rim = kind === "k";
+    const f = rim ? 680 : kind === "D" ? 77 : 113;
+    for (const ratio of [1, 1.52]) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      const end = t + (rim ? .085 : .62) / ratio;
+      osc.frequency.setValueAtTime(f * ratio * (rim ? 1.07 : 1.82), t);
+      osc.frequency.exponentialRampToValueAtTime(f * ratio, t + .054);
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(v * (ratio === 1 ? 1 : .38),t + .003);
+      g.gain.exponentialRampToValueAtTime(.0001,end);
+      osc.connect(g); g.connect(chinh); osc.start(t); osc.stop(end + .01);
+    }
+  }
 
   function xep() {
     if (!ctx || !bai) return;
-    const nhip = 60 / bai.bpm / 2;                                   // một nốt tám
-    while (tiep < ctx.currentTime + 0.9) {
-      const k = buoc % 64;
-      if (k % 16 === 0) {
-        const g = bai.bass[((k / 16) | 0) % bai.bass.length];
-        const f = tanSo(bai, bai.thang.length + g) / 2;
-        nen(f / 2, tiep, nhip * 17, 0.07);
-        nen(f * Math.pow(2, bai.thang[Math.min(2, bai.thang.length - 1)] / 12) / 2, tiep + 0.05, nhip * 17, 0.035);
+    const nhip = 30 / bai.bpm;
+    if (tiep < ctx.currentTime) tiep = ctx.currentTime + .02;
+    while (tiep < ctx.currentTime + .9) {
+      // A, B, a quieter A with flute, B with a final drum fill.
+      const section = Math.floor(buoc / 64) % 4;
+      const k = buoc % 64, bar = Math.floor(k / 8), step = k % 8;
+      const notes = giaiDieu[section % 2], vt = notes[k];
+      const t = tiep + (step % 2 ? bai.swing * nhip : 0);
+      const root = bai.bass[bar], f = tanSo(bai, root);
+      const quiet = section === 2 || bar === 7;
+      if (step === 0 || (step === 5 && !quiet && dang !== "n4")) {
+        gay(f / 2, t, step === 0 ? .16 : .075, nhip * (step === 0 ? 10 : 4), 0);
       }
-      const vt = giaiDieu[k];
+      if (step === 2 || step === 6 || (step === 3 && section % 2)) {
+        const arpeggio = step === 2 ? 0 : step === 3 ? 2 : 3;
+        gay(tanSo(bai, root + arpeggio), t + .012, .058, 1.45, -.36);
+      }
       if (vt >= 0) {
-        // N2: nhịp lắc (nốt tám lẻ trễ một chút) cho cảm giác biển chiều
-        const lac = dang === "n2" && k % 2 === 1 ? nhip * 0.16 : 0;
-        gay(tanSo(bai, vt), tiep + lac, k % 8 === 0 ? 0.2 : 0.13, k % 8 === 0 ? 2.6 : 1.5, dang === "n2" ? "sanshin" : "koto");
+        let span = 1;
+        while (k + span < notes.length && notes[k + span] < 0) span++;
+        const freq = tanSo(bai, vt);
+        const flute = (section === 2 || bar % 4 === 3 || (section === 1 && bar < 4));
+        if (flute && span >= 2) sao(freq, t, span * nhip * .95, .092);
+        const vol = (step === 0 ? .162 : .123) * (flute && span >= 2 ? .49 : 1);
+        if (bar % 4 === 0 && step === 0 && vt > 2)
+          gay(tanSo(bai, vt - 1), t - .055, .063, .38, -.18);
+        gay(freq, t, vol, (dang === "n2" ? .94 : 1.42) + span * .16, -.12, span >= 3);
       }
+      const hit = bai.beat[step];
+      if (hit !== "-" && (!quiet || step === 0)) {
+        const vol = hit === "D" ? .185 : hit === "k" ? .032 : .093;
+        trong(t, hit, vol * (dang === "n4" ? .52 : 1));
+      }
+      if (bar === 7 && section === 3 && step >= 5) trong(t,"d",.046 + (step - 5) * .026);
       tiep += nhip; buoc++;
     }
   }
 
-  /** Gió (N3) hoặc sóng (N2): tiếng ồn lọc thông dải, to nhỏ theo một nhịp rất chậm. */
+  /** Gió hoặc sóng: tiếng ồn lọc thông dải, to nhỏ theo một nhịp rất chậm. */
   function dungGio(b) {
     const dai = 2;
     const buf = ctx.createBuffer(1, ctx.sampleRate * dai, ctx.sampleRate);
@@ -160,16 +222,17 @@
   function bat(monId) {
     const b = BAI[monId];
     if (!b) { tat(); return; }
-    if (dang === monId && hen) { if (ctx && ctx.state === "suspended") ctx.resume(); return; }
+    if (dang === monId && hen) { if (ctx && ctx.state === "suspended" && !goc.document?.hidden) ctx.resume(); return; }
     const c = moMay();
     if (!c) return;
     tat(true);
     if (c.state === "suspended" && c.resume) { try { c.resume(); } catch (e) { /* chờ cú bấm sau */ } }
-    dang = monId; bai = b; giaiDieu = soan(b); buoc = 0; tiep = c.currentTime + 0.15;
+    dang = monId; bai = b; giaiDieu = [soan(b), soan(b, "b")]; buoc = 0; tiep = c.currentTime + 0.15;
+    mix(b);
     dungGio(b);
     chinh.gain.cancelScheduledValues(c.currentTime);
     chinh.gain.setValueAtTime(chinh.gain.value, c.currentTime);
-    chinh.gain.linearRampToValueAtTime(0.55, c.currentTime + 2);   // vào dần trong 2 giây
+    chinh.gain.linearRampToValueAtTime(0.52, c.currentTime + .28);
     xep();
     hen = setInterval(xep, 200);
   }
@@ -183,7 +246,11 @@
       const t = ctx.currentTime;
       chinh.gain.cancelScheduledValues(t);
       chinh.gain.setValueAtTime(chinh.gain.value, t);
-      chinh.gain.linearRampToValueAtTime(0, t + (ngay ? 0.02 : 0.5));
+      const previous = chinh;
+      const fade = ngay ? .12 : .5;
+      previous.gain.linearRampToValueAtTime(0, t + fade);
+      setTimeout(() => previous.disconnect(), (fade + .1) * 1000);
+      chinh = hoiAm = null;
     }
   }
 

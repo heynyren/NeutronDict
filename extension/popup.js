@@ -16,15 +16,16 @@ let NGU = "en";
 
 /** Các hướng tra có nghĩa với từng ngôn ngữ. */
 let profile={};
-function veNgu() {
+let direction;
+async function veNgu() {
   const native=Ngu.mother(profile,NGU);
   nguBtn.textContent=T(Ngu.ten(NGU));
   nguBtn.title=T2("Đang tra {huong} — bấm để đổi",{huong:Ngu.pair(NGU,native).label});
-  const cu=dirEl.value;
-  const options=Ngu.directions(NGU,native);
-  if(NGU==="en"&&native==="vi")options.unshift(["auto",T("Tự động")]);
-  dirEl.replaceChildren(...options.map(([value,label])=>new Option(label,value)));
-  if(options.some(([key])=>key===cu))dirEl.value=cu;
+  const current = LookupDirection.create(profile);
+  direction = current;
+  const mode = await current.read();
+  if (direction !== current) return;
+  current.fill(dirEl, mode);
 
   // Những thứ chỉ có nghĩa với tiếng Anh thì sang tiếng Nhật phải biến mất:
   // tab "Chi tiết" là IPA/định nghĩa Anh, và "Hướng dẫn IPA" cũng vậy.
@@ -37,10 +38,15 @@ function veNgu() {
 }
 
 async function doiNgu() {
-  NGU = window.Ngu.tiep(NGU);
-  const { settings } = await chrome.storage.local.get("settings");
-  await chrome.storage.local.set({ settings: Object.assign({}, settings || {}, { ngu: NGU }) });
-  veNgu();
+  nguBtn.disabled = dirEl.disabled = true;
+  dichSeq++;
+  try {
+    const { settings } = await chrome.storage.local.get("settings");
+    NGU = window.Ngu.tiep(NGU);
+    profile = { ...settings, ngu: NGU };
+    await chrome.storage.local.set({ settings: profile });
+    await veNgu();
+  } finally { nguBtn.disabled = dirEl.disabled = false; }
   veChuoiNgay();     // chuỗi ngày tính riêng từng ngôn ngữ, đổi bên là đổi số
   run(qEl.value);
 }
@@ -587,12 +593,11 @@ async function renderKanji(chars) {
 // ---- Dịch câu ----
 let lastTranslated = "";
 let dichSeq = 0;   // mỗi lượt tra mới huỷ kết quả dịch đang bay của lượt trước
-function doTranslate(raw, transEl) {
+function doTranslate(raw, transEl, {from, to}) {
   const text = (raw || "").trim();
   if (!text) { trangThai(transEl, "translate", T("Nhập hoặc dán đoạn cần dịch.")); return; }
   const dir = dirEl.value;
   const native=Ngu.mother(profile,NGU);
-  const {from,to}=dir==="auto"?{from:"auto",to:""}:Ngu.pair(NGU,native,dir);
   const tkey=from+">"+to+":"+text;
   if (lastTranslated === tkey && transEl.querySelector(".tr")) return;
   trangThai(transEl, "spinner-gap", T("Đang dịch…"));
@@ -688,7 +693,9 @@ function nutGemini(muc, daCo, loai, tienTo) {
  */
 async function run(word) {
   const w = (word || "").trim();
-  const dict = dirEl.value;
+  const mode = dirEl.value;
+  const status = document.getElementById("resolvedDir");
+  status.textContent = "";
   if (initialSrc && w !== String(initialSrc.sel || "").trim()) initialSrc = null;
   lastTranslated = "";
   dichSeq++;
@@ -714,20 +721,24 @@ async function run(word) {
 
   // Một ô cho cả từ lẫn câu (tab Dịch riêng đã bỏ — mọi thứ đều đi đường Google
   // Dịch): đoạn dài thì dịch cả đoạn, từ/cụm ngắn thì tra từ điển.
+  const request = dichSeq;
+  const resolved = await direction.resolve(w, mode);
+  const stale = () => request !== dichSeq || mode !== dirEl.value || qEl.value.trim() !== w;
+  if (stale()) return;
+  if (mode === "auto") status.textContent = resolved.label;
   const laCau = trongNhuCau(w);
   const nhanWord = tabWordEl.querySelector(".lb");
   if (nhanWord) nhanWord.textContent = laCau ? T("Dịch") : T("Từ vựng");
   if (laCau) {
     lastEntry = null;
     tabDetailEl.disabled = true;
-    doTranslate(w, resEl);
+    doTranslate(w, resEl, resolved);
     return;
   }
   trangThai(resEl, "spinner-gap", T("Đang tra “") + w + "”…");
-  const request=dichSeq;
-  const res = await lookup(w, dict);
-  if(request!==dichSeq||dict!==dirEl.value||qEl.value.trim()!==w)return;
-  res.dict = dict;
+  const res = await lookup(w, resolved.dict);
+  if (stale()) return;
+  res.dict = resolved.dict;
   await renderWord(res);
 }
 
@@ -739,7 +750,17 @@ function trongNhuCau(w) {
 // ---- Sự kiện ----
 goEl.addEventListener("click", () => run(qEl.value));
 qEl.addEventListener("keydown", (e) => { if (e.key === "Enter") run(qEl.value); });
-dirEl.addEventListener("change", () => run(qEl.value));
+dirEl.addEventListener("change", () => {
+  direction.save(dirEl.value);
+  run(qEl.value);
+});
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !direction || !changes[direction.key]) return;
+  const mode = direction.valid(changes[direction.key].newValue);
+  if (mode === dirEl.value || resEl.querySelector("textarea")) return;
+  dirEl.value = mode;
+  run(qEl.value);
+});
 nguBtn.addEventListener("click", doiNgu);
 tabWordEl.addEventListener("click", () => switchTab("word"));
 tabDetailEl.addEventListener("click", () => { if (!tabDetailEl.disabled) switchTab("detail"); });
@@ -780,7 +801,7 @@ function gaiIcon() {
   const { settings } = await chrome.storage.local.get("settings");
   profile=settings||{};
   NGU = window.Ngu.hopLe(profile.ngu);
-  veNgu();
+  await veNgu();
   veChuoiNgay();
   const word = await getInitialWord();
   if (word) qEl.value = word;

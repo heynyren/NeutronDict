@@ -181,7 +181,7 @@
   function veNutNhac() {
     if (!nutNhac) return;
     const bat = td.nhac !== false;
-    nutNhac.hidden = !["n2", "n3"].includes(monId) || !(NH && NH.kha());
+    nutNhac.hidden = !NH?.BAI?.[monId] || !NH.kha();
     nutNhac.classList.toggle("tat", !bat);
     nutNhac.innerHTML = icon("speaker-high", 22) + "<span class=\"jl-nhac-nt\">♪</span>";   // gạch chéo khi tắt do CSS vẽ (.tat::after)
     nutNhac.title = bat ? T("Tắt nhạc nền") : T("Bật nhạc nền");

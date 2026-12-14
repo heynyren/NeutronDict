@@ -33,13 +33,24 @@ let loi = null; try { NH.bat("n3"); NH.tat(); } catch (e) { loi = e; }
 soat("bật/tắt trên máy không có WebAudio không ném lỗi", !loi);
 
 console.log("\nLàn điệu");
+const themes = new Set();
+for (const id of ["n5","n4","n3","n2"]) {
+  const score = NH.BAI[id];
+  for (const part of ["a","b"]) {
+    const notes = NH.soan(score,part);
+    soat(id + " " + part + " có đủ 8 ô nhịp và nốt đầu ô", notes.length === 64 &&
+      notes.every((note,k) => Number.isInteger(note) && note >= (k%8 ? -1 : 0) && note <= 12));
+    themes.add(notes.join());
+  }
+}
+soat("Mỗi cấp có hai đoạn riêng", themes.size === 8);
 const a1 = NH.soan(NH.BAI.n3), a2 = NH.soan(NH.BAI.n3), b1 = NH.soan(NH.BAI.n2);
 soat("cùng màn → cùng làn điệu (mỗi lần mở là cùng một bài)", JSON.stringify(a1) === JSON.stringify(a2));
 soat("hai màn có hai bài khác nhau", JSON.stringify(a1) !== JSON.stringify(b1));
 soat("64 nốt tám, có cả nốt nghỉ lẫn nốt gảy", a1.length === 64 && a1.some((x) => x < 0) && a1.some((x) => x >= 0), a1.filter((x) => x >= 0).length + " nốt");
 soat("nốt đầu mỗi nhịp mạnh (8 nốt) luôn có tiếng", [0, 8, 16, 24, 32, 40, 48, 56].every((k) => a1[k] >= 0 && b1[k] >= 0));
 soat("N3 dùng thang miyako-bushi (5 âm), N2 thang Ryukyu (5 âm)", NH.BAI.n3.thang.length === 5 && NH.BAI.n2.thang.join() === "0,4,5,7,11" && NH.BAI.n3.thang.join() === "0,1,5,7,8");
-soat("nhịp N3 chậm hơn N2 (62 vs 78 bpm)", NH.BAI.n3.bpm < NH.BAI.n2.bpm);
+soat("nhịp N3 chậm hơn N2 (92 vs 112 bpm)", NH.BAI.n3.bpm < NH.BAI.n2.bpm);
 
 console.log("\nPhát / tắt (AudioContext giả)");
 globalThis.AudioContext = FakeCtx;
@@ -62,6 +73,12 @@ soat("tắt: không còn phát", !NH.dangPhat());
 const sau = dem.osc;
 await new Promise((r) => setTimeout(r, 700));
 soat("tắt rồi thì hết xếp nốt mới", dem.osc === sau, dem.osc + " / " + sau);
+for (const id of ["n5","n4"]) {
+  NH.bat(id);
+  soat(id + " có nhạc", NH.dangPhat());
+}
+NH.bat("kaiwa");
+soat("Luyện nói dừng nhạc nền", !NH.dangPhat());
 NH.bat("n1");
 soat("màn chưa có bài (N1) thì im lặng", !NH.dangPhat());
 NH.bat("n3"); NH.tat(); NH.tat();

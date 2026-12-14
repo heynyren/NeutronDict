@@ -66,7 +66,7 @@
 #shiroFollow::after {content:"•••";background:var(--accent);color:var(--surface);border-radius:9px 9px 9px 2px;font:700 11px/16px system-ui;position:absolute;bottom:0;right:-2px;padding:1px 4px;}
 @media(max-width:440px){#shiroFollow:not([hidden]) {right:8px;width:53px;height:53px}}
 @media(prefers-reduced-motion:no-preference) {
-  #shiroFollow .jl-shiro,.sc-face .jl-shiro { animation:shiro-x .4s steps(8,end) 8,shiro-y 3.2s steps(8,end) }
+  #shiroFollow .jl-shiro,.sc-face .jl-shiro { animation:shiro-x .64s steps(8,end) 8,shiro-y 5.12s steps(8,end) }
   #shiroFollow:hover .jl-shiro {animation-iteration-count:infinite}
 }
 .shiro-window #shiroChat {margin:auto;width:calc(100% - 12px);max-height:calc(100dvh - 14px)}

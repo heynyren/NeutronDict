@@ -74,8 +74,8 @@ import kotlin.math.roundToInt
     LaunchedEffect(outfit, taps, action, motion) {
         frame.intValue = 0
         if (motion) {
-            if (taps == 0) for (i in 0..63) { frame.intValue = i; delay(50) }
-            else if (action != null) repeat(72) { frame.intValue = it % 24 + 64; delay(50) }
+            if (taps == 0) for (i in 0..63) { frame.intValue = i; delay(80) }
+            else if (action != null) repeat(72) { frame.intValue = it % 24 + 64; delay(80) }
             frame.intValue = 0
         }
     }

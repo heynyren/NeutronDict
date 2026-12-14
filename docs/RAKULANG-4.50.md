@@ -1,4 +1,4 @@
-# RaKuLanG 4.57.4
+# RaKuLanG 4.57.5
 
 ## Dịch hai chiều
 
@@ -6,7 +6,15 @@ Trên Android, chọn tiếng mẹ đẻ rồi chọn ngôn ngữ học. Trong e
 
 Các nút **Anh**, **Trung**, **Nhật** chọn ngôn ngữ học. Trong popup, chọn chiều ở ô bên cạnh. Ví dụ, chọn **Nhật** rồi **VI → JA** để dịch từ hoặc câu tiếng Việt sang tiếng Nhật. Chọn **JA → VI** để dịch ngược lại. Các mục đã lưu và tiến độ vẫn nằm trong sổ của ngôn ngữ học.
 
+Trên máy tính, cả popup thanh công cụ và popup bôi đen đều mặc định **Tự động**. Chiều nhận diện hiện ngay trên thẻ. Nếu chọn thủ công, cả hai popup cùng nhớ lựa chọn trên trình duyệt này, riêng cho từng cặp ngôn ngữ. Chọn **Tự động** để bỏ cố định. Chữ Hán dùng chung hoặc từ rất ngắn có thể cần chọn tay.
+
 Trong **Đồng bộ Google Drive**, dùng một URL Apps Script chung. Khi có bản mới, hãy cập nhật mã và triển khai lại phiên bản web app để đồng bộ đầy đủ.
+
+## Nhạc nền JLPT
+
+[Nghe thử bốn bản nhạc](4.50/shiro-jlpt.mp3) theo thứ tự N5 Kyoto (0:00), N4 Làng tuyết (0:19), N3 Phú Sĩ (0:42) và N2 Okinawa (1:03). Nhạc chạy ngoại tuyến. Dùng nút loa để bật hoặc tắt. Phần luyện nói giữ yên lặng để nghe hội thoại.
+
+Shiro nhảy chậm hơn ở sổ tay và JLPT. Màn ăn mừng kéo dài khoảng 5,8 giây khi trả lời đúng và 9,6 giây khi qua chặng. Bạn có thể tiếp tục học ngay.
 
 ## Đi cùng Shiro
 

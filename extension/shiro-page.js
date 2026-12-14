@@ -19,9 +19,9 @@
     button::after{content:"•••";font:bold 11px/16px system-ui;background:#20546a;color:white;
       position:absolute;bottom:0;right:-2px;border-radius:9px 9px 9px 2px;padding:1px 4px}
     @media(prefers-reduced-motion:no-preference){
-      i{animation:x .4s steps(8,end) 8,y 3.2s steps(8,end)}
+      i{animation:x .64s steps(8,end) 8,y 5.12s steps(8,end)}
       button:hover i{animation-iteration-count:infinite}
-      button.party i{animation:x .4s steps(8,end) 8,y 3.2s steps(8,end),hop .64s ease-in-out 5}
+      button.party i{animation:x .64s steps(8,end) 8,y 5.12s steps(8,end),hop 1.024s ease-in-out 5}
       @keyframes hop{30%{transform:translateY(-11%) rotate(-11deg)}65%{transform:rotate(9deg)}}
     }
     @keyframes x{to{background-position-x:114.285714%}}

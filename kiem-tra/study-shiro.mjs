@@ -134,7 +134,7 @@ try {
   await p.waitForTimeout(400);
   await shot("right");
   assert.equal(await p.locator("#stShiro .jl-shiro").evaluate(el=>
-    Math.round(el.getAnimations().find(a=>a.animationName==="shiro-cheer-y").effect.getComputedTiming().activeDuration)),3600);
+    Math.round(el.getAnimations().find(a=>a.animationName==="shiro-cheer-y").effect.getComputedTiming().activeDuration)),5760);
   assert.equal(await p.locator("#scMessages").textContent(),"");
   assert.deepEqual(await p.evaluate(()=>heard.map(x=>x[1])),["ja"],"Shiro must not interrupt listening");
   await mood("study","n2");

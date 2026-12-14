@@ -28,7 +28,7 @@
      lượt quét data-chu nào chạm tới, nên chỉ cần Chu biết đang ở thứ tiếng nào
      là đủ — chữ đã đi qua T() hết rồi. */
   const datChu = (st) => { if (self.Chu) self.Chu.dat(self.Chu.hopLe((st || {}).chu), null); };
-  self.Song.doc("settings").then((r) => {
+  const settingsReady = self.Song.doc("settings").then((r) => {
     if (r && r.settings) S = Object.assign({}, DEFAULTS, r.settings);
     datChu(S);
   });
@@ -37,9 +37,12 @@
       S = Object.assign({}, DEFAULTS, ch.settings.newValue || {});
       datChu(S);
     }
+    if (area === "local" && syncDirection) syncDirection(ch);
   });
 
+  let syncDirection = null;
   function close() {
+    syncDirection = null;
     // Dấu "đang gõ" nằm trên chính thẻ chủ, nên bỏ thẻ chủ là dấu đi theo —
     // popup lần sau dựng thẻ mới, không mang theo dấu cũ.
     if (host) { host.remove(); host = null; root = null; boxEl = null; }
@@ -125,6 +128,11 @@
 
       /* Thanh tab — cùng kiểu với popup trên thanh công cụ, để bôi đen trên
          trang hay bấm biểu tượng cũng ra một thứ quen mắt. */
+      .lookup-direction { display:flex; align-items:center; justify-content:space-between;
+        font-size:12px; font-weight:600; color:var(--ink-2); margin:0 2px 8px; }
+      .lookup-direction select { font:inherit; cursor:pointer; border-radius:999px;
+        padding:5px 9px; color:var(--ink); background:var(--surface-2); border:1px solid var(--line); }
+      .lookup-direction output { color:var(--accent); margin-left:6px; }
       .tabs { display: flex; gap: 2px; background: var(--surface-2); border-radius: 999px;
         padding: 3px; margin-bottom: 10px; }
       .tabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -742,16 +750,18 @@
   }
 
   /* ---------- tab Dịch ---------- */
-  function veDich(pane, res, text) {
+  function veDich(pane, res, text, direction) {
     pane.textContent = "";
     if (!res || !res.ok) {
       pane.appendChild(trangThai((res && res.error) || T("Không dịch được."), "warning-circle"));
       return;
     }
-    const engText = res.target === "en" ? res.text : text;   // phần tiếng Anh để đọc
-    const goc = [res.text];
+    const { course, native } = direction;
+    const reverse = res.target === Ngu.code(course);
+    const studyText = reverse ? res.text : text;
+    const goc = [reverse ? text : res.text];
     const daCo = res.saved || null;
-    const muc = { word: text, reading: "", means: goc, kind: "sent", src: pageSrc(text) };
+    const muc = { word: studyText, reading: "", means: goc, meaningLanguage: native, kind: "sent", src: pageSrc(text) };
     const dl0 = {
       means: (daCo && daCo.mEdit ? daCo.means : goc),
       note: (daCo && daCo.note) || "",
@@ -762,19 +772,21 @@
       dl: dl0,
       // Bản dịch chính LÀ phần sửa được, nên phần đầu thẻ chỉ có nút nghe.
       dau: (el) => {
-        const spk = nutLoa(engText, null);
-        spk.title = T("Nghe câu tiếng Anh");
+        const spk = nutLoa(studyText, null);
+        spk.title = course === "ja" ? T("Nghe câu tiếng Nhật") : course === "zh" ? T("Nghe câu tiếng Trung") : T("Nghe câu tiếng Anh");
         el.appendChild(spk);
-        el.appendChild(nutGemini(muc, dl0, nganLuu(), false));
+        el.appendChild(nutGemini(muc, dl0, Ngu.nganChinh(course), false));
       },
       veNghia: (el, dl) => {
         const tr = document.createElement("div"); tr.className = "tr";
-        tr.textContent = dl.means.join(" / ");
+        tr.textContent = reverse ? res.text : dl.means.join(" / ");
         el.appendChild(tr);
       },
       phu: (el) => {
-        const s = document.createElement("div"); s.className = "src"; s.textContent = text;
-        el.appendChild(s);
+        const source = document.createElement("div"); source.className = "src"; source.textContent = text;
+        el.appendChild(source);
+        const s = reverse ? el.querySelector(".tr") : source;
+        if (!s) return;
         /*
          * Câu tiếng Nhật ở đây cũng phải có furigana.
          *
@@ -787,12 +799,12 @@
          * Canh không khớp thì để nguyên chữ trần — furigana đặt sai chỗ còn tệ
          * hơn không có.
          */
-        if (laNhat()) {
+        if (course === "ja") {
           if (!window.Kana) return;
-          self.Song.gui({ type: "RUBY_CAU", text: text }, (res) => {
+          self.Song.gui({ type: "RUBY_CAU", text: studyText }, (res) => {
             if (!res || !res.ok || !res.ruby || !res.ruby.length) return;
             if (!s.isConnected) return;               // popup đã đóng trước khi mạng về
-            const html = window.Kana.htmlRuby(text, res.ruby);
+            const html = window.Kana.htmlRuby(studyText, res.ruby);
             if (!html) return;
             s.innerHTML = html;
             s.classList.add("co-ruby");
@@ -808,8 +820,8 @@
          *
          * Từ nào từ điển không có IPA thì để trần, không bịa ra.
          */
-        if (S.ngu === "zh") return;
-        self.Song.gui({ type: "IPA_CAU", text: text }, (res) => {
+        if (course === "zh") return;
+        self.Song.gui({ type: "IPA_CAU", text: studyText }, (res) => {
           if (!res || !res.ok || !res.ipa || !res.ipa.length) return;
           if (!s.isConnected) return;
           if (!res.ipa.some((m) => m.r)) return;      // chẳng tra được chữ nào -> để nguyên
@@ -826,18 +838,50 @@
           s.classList.add("co-ruby");
         });
       },
-      gui: (moi, coSua, xong) => guiLuu(muc, nganLuu(), moi, coSua, goc, xong)
+      gui: (moi, coSua, xong) => guiLuu(muc, Ngu.nganChinh(course), moi, coSua, goc, xong)
     });
   }
 
   /* ---------- mở popup ---------- */
-  function moPopup(x, y, text, src) {
+  async function moPopup(x, y, text, src, preferred) {
     nguonNgoai = src || (self.WebContext && self.WebContext.capture()) || null;
     if (nguonNgoai) { const c=self.CauNghe.nguCanh(nguonNgoai,text); if(c)nguonNgoai.cau=c.cau; }
     const box = ensureHost(x, y);
+    const cuaToi = host;
+    await settingsReady;
+    if (host !== cuaToi) return;
+    const direction = LookupDirection.create(S);
+    const mode = preferred ?? await direction.read();
+    if (host !== cuaToi) return;
+    const row = document.createElement("div");
+    row.className = "lookup-direction";
+    const label = document.createElement("span");
+    label.textContent = T(Ngu.ten(direction.course));
+    const status = document.createElement("output");
+    label.appendChild(status);
+    const select = document.createElement("select");
+    direction.fill(select, mode);
+    row.append(label, select);
+    select.addEventListener("change", e => {
+      if (!e.isTrusted || soOSuaDangMo || host !== cuaToi) {
+        select.value = mode;
+        return;
+      }
+      direction.save(select.value);
+      moPopup(x, y, text, nguonNgoai, select.value);
+    });
+    syncDirection = changes => {
+      if (soOSuaDangMo) return;
+      if (changes.settings && LookupDirection.create(S).key !== direction.key) {
+        close();
+      } else if (changes[direction.key]) {
+        const next = direction.valid(changes[direction.key].newValue);
+        if (next !== mode) moPopup(x, y, text, nguonNgoai, next);
+      }
+    };
     const coDich = S.translate !== false && text.length <= (S.maxSent || 400);
     const kh = dungKhung(box, coDich, text);
-    const cuaToi = host;   // popup có thể bị đóng và mở lại trước khi mạng trả về
+    box.prepend(row);
 
     const nhat = laNhat();
     const quaDai = text.length > (S.maxLen || 40);
@@ -856,6 +900,9 @@
     if (nhat) kh.o.kanji.appendChild(trangThai(T("Đang đọc Hán tự…")));
     else kh.o.detail.appendChild(trangThai(T("Đang lấy chi tiết…")));
     kh.moTab("word");
+    const resolved = await direction.resolve(text, mode);
+    if (host !== cuaToi) return;
+    if (mode === "auto") status.textContent = resolved.label;
 
     // Đoạn dài thì tra nguyên đoạn như một từ chắc chắn rỗng. Bên tiếng Anh thì bỏ
     // hẳn; bên tiếng Nhật vẫn hỏi, chỉ bảo service worker bỏ qua phần từ điển —
@@ -866,7 +913,7 @@
       place(); requestAnimationFrame(place);
     } else {
       self.Song.gui(
-        { type: "LOOKUP", word: text, dict: S.ngu === "zh" ? "zhvi" : nhat ? "javi" : "auto", chiHanTu: nhat && quaDai },
+        { type: "LOOKUP", word: text, dict: resolved.dict, chiHanTu: nhat && quaDai },
         (res, loi) => {
           if (host !== cuaToi) return;
           const r = (loi || !res)
@@ -887,12 +934,12 @@
 
     if (laCau) {
       self.Song.gui(
-        { type: "TRANSLATE", text: text, from: S.ngu==="en" && self.Ngu.mother(S,S.ngu)==="vi" ? "auto" : self.Ngu.code(S.ngu), to: self.Ngu.code(self.Ngu.mother(S,S.ngu)) },
+        { type: "TRANSLATE", text: text, from: resolved.from, to: resolved.to },
         (res, loi) => {
         if (host !== cuaToi) return;
         veDich(kh.o.word, (loi || !res)
           ? { ok: false, error: (loi && loi.message) || T("Không dịch được") }
-          : res, text);
+          : res, text, direction);
         place(); requestAnimationFrame(place);
       });
     }

@@ -534,7 +534,7 @@ body.jlpt-toan .side { display: none; }
 .jl-nk-nv { width:27px; height:27px; }
 @media(prefers-reduced-motion:no-preference) {
   .jl-the-nv .jl-shiro,.jl-nv-canh .jl-shiro,.jl-ban-dong-hanh .jl-shiro,.jl-shiro-result .jl-shiro {
-    animation:shiro-x .4s steps(8,end) infinite,shiro-y 3.2s steps(8,end) infinite;
+    animation:shiro-x .64s steps(8,end) infinite,shiro-y 5.12s steps(8,end) infinite;
     animation-delay:var(--offset,0s);
   }
   .jl-the:nth-child(2) { --offset:-.8s; }
@@ -884,12 +884,12 @@ body.jlpt-toan .side { display: none; }
 .jl-win .jl-kq-tieu { font-size:clamp(20px,3vw,28px); overflow-wrap:anywhere; }
 .jl-win .jl-chay-nut { margin-top:4px; }
 .jl-act {
-  --size:clamp(56px,9vh,78px); --duration:1.2s; --glint:#ffd055;
+  --size:clamp(56px,9vh,78px); --duration:1.92s; --glint:#ffd055;
   position:relative; display:block; height:calc(var(--size) * 1.18);
   isolation:isolate; pointer-events:none; overflow:hidden;
 }
 .jl-finish {
-  --size:clamp(94px,20vh,170px); --duration:2s;
+  --size:clamp(94px,20vh,170px); --duration:3.2s;
   width:calc(100% + 2 * clamp(14px,2vw,26px)); height:calc(var(--size) * 1.29);
   margin-bottom:6px; flex:none;
 }
@@ -938,10 +938,10 @@ body.jlpt-toan .side { display: none; }
 .jl-spark:nth-child(3n) { --glint:#fff8bc; }
 @media (prefers-reduced-motion:no-preference) {
   .jl-cheer.jl-playing .jl-shiro {
-    animation:shiro-x .4s steps(8,end) 9, shiro-cheer-y 1.2s steps(3,end) 3;
+    animation:shiro-x .64s steps(8,end) 9, shiro-cheer-y 1.92s steps(3,end) 3;
   }
   .jl-finish.jl-playing .jl-shiro {
-    animation:shiro-x .4s steps(8,end) 15, shiro-win-y 2s steps(5,end) 3;
+    animation:shiro-x .64s steps(8,end) 15, shiro-win-y 3.2s steps(5,end) 3;
   }
   .jl-act.jl-playing .jl-motion { animation:var(--route) var(--duration) ease-in-out 3 alternate; }
   .jl-playing .jl-spark { animation:shiro-spark var(--duration) var(--delay) ease-out 3; }
@@ -991,7 +991,7 @@ body.jlpt-toan .side { display: none; }
 @media (prefers-reduced-motion:no-preference) {
   .jl-shiro.shiro-party[data-outfit] {
     background-image:var(--shiro-moves)!important;
-    animation:shiro-x .4s steps(8,end) 9,shiro-cheer-y 1.2s steps(3,end) 3,shiro-hop .6s ease-in-out 6!important;
+    animation:shiro-x .64s steps(8,end) 9,shiro-cheer-y 1.92s steps(3,end) 3,shiro-hop .96s ease-in-out 6!important;
     transform-origin:50% 92%;
   }
 }

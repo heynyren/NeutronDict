@@ -353,6 +353,7 @@ function world(T,canvas,id,last){
   const colors=sea?[0x30b7cc,0x07183e]:fuji?[0x566b9e,0xffb083]:snow?[0x7195c4,0x292856]:spring?[0xffc7ae,0xca819c]:[0x9e6898,0x312051];
   const startColor=new T.Color(colors[0]),endColor=new T.Color(colors[1]);
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+  const danceSeconds=5.76;
   let frame=0,previous=0,t=0,pos=0,goal=0,walking=0,angle=0,party=0,aim=0,look=0,cinema=false;
   let active=true,shown=true,first=true,force=true,ended=false,w=0,h=0;
   function drop(k){
@@ -405,7 +406,7 @@ function world(T,canvas,id,last){
     const dist=10+Math.max(0,.58-camera.aspect)*5;
     camera.position.set(off,2.26+(still?0:.026*sin(t*1.6)),z+dist);
     camera.lookAt(0,.75,z+1);
-    const running=sin(t*10.8),u=party>0?1-party/3.6:0;
+    const running=sin(t*10.8),u=party>0?1-party/danceSeconds:0;
     const hop=party>0?Math.pow(Math.abs(sin(PI*u*6)),1.3):0;
     angle+=(walking*PI-angle)*Math.min(1,dt*8);
     hero.position.set((cinema||camera.aspect>1.15?0:-Math.min(.9,camera.aspect*1.18))+.067*walking*running,
@@ -470,7 +471,7 @@ function world(T,canvas,id,last){
       if(first){first=false;pos=goal-(reduce.matches?0:.155);}
       refresh();
     },
-    dance(){party=3.6;refresh();},
+    dance(){party=danceSeconds;refresh();},
     turn(x){aim=Math.max(-2.6,Math.min(2.6,x));refresh();},
     pause(value){active=!value;refresh();},
     destroy(){

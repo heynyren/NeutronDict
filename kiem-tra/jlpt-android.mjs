@@ -78,6 +78,8 @@ try {
   const xR=await viTri(); await cho(480);
   soat("Rùa bơi qua bản đồ",Math.abs((await viTri())-xR)>1);
   await p.emulateMedia({reducedMotion:"reduce"});
+  await p.waitForFunction(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await p.waitForFunction(()=>getComputedStyle(document.querySelector(".ok-rua")).animationName==="none");
   soat("Giảm chuyển động dừng các sinh vật",await p.evaluate(()=>
     document.querySelector(".jl-dai-duong").getAnimations({subtree:true}).length===0));
   const beforeTrip=await p.evaluate(async()=>JSON.stringify(await Store.get("jlpt")));
@@ -158,9 +160,10 @@ try {
     const win=document.querySelector(".jl-kq .jl-finish");
     return win && getComputedStyle(win.querySelector(".jl-shiro")).animationName.includes("shiro-win-y") &&
       win.querySelector(".jl-shiro").getAnimations().some(a=>a.animationName==="shiro-win-y" &&
-        a.effect.getComputedTiming().activeDuration===6000) && JSON.stringify(JlptUI.trangThai().td)===saved;
+        Math.round(a.effect.getComputedTiming().activeDuration)===9600) && JSON.stringify(JlptUI.trangThai().td)===saved;
   },earned));
   await p.emulateMedia({reducedMotion:"reduce"});
+  await p.waitForFunction(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
   await p.waitForFunction(()=>getComputedStyle(document.querySelector(".jl-act-again")).display==="none");
   soat("Giảm chuyển động giữ tạo hình, tắt hiệu ứng và nút xem lại",await p.evaluate(()=>
     document.querySelector(".jl-finish").getAnimations({subtree:true}).length===0 &&

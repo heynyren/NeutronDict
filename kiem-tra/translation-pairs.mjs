@@ -33,7 +33,7 @@ try{
  for(const [lang,word] of [["vi","tài chính"],["ko","금융"],["zh","金融"],["en","finance"]]){
    await sw.evaluate(motherTongue=>chrome.storage.local.set({settings:{ngu:"ja",chu:"vi",motherTongue}}),lang);
    await p.goto(base+"/popup.html?profile="+lang);
-   await p.waitForFunction(()=>document.querySelector("#dir").value==="javi");
+   await p.waitForFunction(()=>document.querySelector("#dir").value==="auto");
    assert.equal(await p.locator("#nguBtn").innerText(),"Nhật");
    const search=async (q,dir)=>{
      await p.locator("#q").fill(q);
