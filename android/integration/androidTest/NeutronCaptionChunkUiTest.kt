@@ -24,6 +24,54 @@ import org.junit.Test
 
 class NeutronCaptionChunkUiTest {
     @get:Rule val compose=createComposeRule()
+    @Test fun bidioUsesHostPaletteAndOnlyVideoNavigation() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val old = NeutronPastelTheme.read(context)
+        NeutronPastelTheme.write(context, "mint")
+        var settings = 0
+        val tabs = BrowserTabs(listOf(
+            BrowserTab(1, "https://m.youtube.com/", "YouTube"),
+            BrowserTab(2, "https://m.youtube.com/results?search_query=kyoto", "京都の春 • Kyoto in spring"),
+        ), 2)
+        val rows = listOf(
+            SubtitleSegment(1,0,2200,"今朝は少し早く起きました。","Sáng nay tôi dậy sớm một chút."),
+            SubtitleSegment(2,2200,4500,"桜の木の下で会いましょう。","Hẹn gặp nhau dưới gốc anh đào nhé."),
+            SubtitleSegment(3,4500,8000,"一緒に川沿いを歩きませんか。","Mình cùng đi dạo ven sông nhé?"),
+        )
+        try {
+            compose.setContent { DualSubTheme(video = true) {
+                val colors = MaterialTheme.colorScheme
+                check(colors.primaryContainer.toArgb() == 0xFFB4E2CE.toInt() ||
+                    colors.primaryContainer.toArgb() == appThemeAccentColor("pastel_$old").toArgb())
+                AppNavigation(onSettings = { settings++ }, tabs = tabs) { menu ->
+                    Column(Modifier.fillMaxSize().background(colors.surface)) {
+                        BidioHeader(tabs.active!!.title, menu)
+                        Column(Modifier.padding(10.dp)) {
+                            rows.forEach { row ->
+                                CompactSubtitleCard(row, row.id == 2L, 1f, {}, originalColor = colors.onSurface,
+                                    translatedColor = colors.onSurfaceVariant, tapToLearnEnabled = false)
+                            }
+                        }
+                    }
+                }
+            } }
+            compose.onNodeWithText("Rakulang Bidio").assertIsDisplayed()
+            compose.onNodeWithTag("open_neutrondict").assertIsDisplayed()
+            compose.onNodeWithText(rows[1].originalText).assertIsDisplayed()
+            saveUiEvidence("bidio-captions")
+            compose.onNodeWithTag("navigation_menu_button").performClick()
+            compose.onNodeWithTag("bidio_settings").assertIsDisplayed()
+            compose.onNodeWithTag("open_tabs").assertIsDisplayed()
+            compose.onNodeWithTag("open_progress").assertDoesNotExist()
+            compose.onNodeWithTag("open_saved_words").assertDoesNotExist()
+            compose.onNodeWithTag("open_source_licenses").assertIsDisplayed()
+            saveUiEvidence("bidio-menu")
+            compose.onNodeWithTag("bidio_settings").performClick()
+            compose.waitForIdle()
+            compose.runOnIdle { assertEquals(1, settings) }
+        } finally { NeutronPastelTheme.write(context,old) }
+    }
+
     private fun grouped(light:Boolean) {
         val app=InstrumentationRegistry.getInstrumentation().targetContext
         assertEquals("neutron_launcher",app.resources.getResourceEntryName(app.applicationInfo.icon))
@@ -45,7 +93,7 @@ class NeutronCaptionChunkUiTest {
                 assertTrue("Caption accent must be readable on the light card",contrast>=4.5f)
             } else assertEquals(0xFF8BD4E6.toInt(),colors.primary.toArgb())
             Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp)) {
-                MediaTitle("Rakubidio", "YouTube", Modifier.fillMaxWidth())
+                MediaTitle(BIDIO, "YouTube", Modifier.fillMaxWidth())
                 Spacer(Modifier.height(16.dp))
                 CompactSubtitleCard(row,true,1f,{},activeWordIndex=active,
                     originalColor=MaterialTheme.colorScheme.onSurface,

@@ -34,6 +34,8 @@ class NeutronReaderPopupUiTest {
         compose.onNodeWithTag("shiro_companion").performClick()
         compose.waitUntil(10000) { compose.onAllNodesWithTag("shiro_preview").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("shiro_preview").assertTextEquals("春の朝です。")
+        compose.onNodeWithTag("shiro_dance").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("shiro_preview").assertTextEquals("春の朝です。")
         compose.runOnIdle { assertEquals(1,reads) }
     }
     private fun twoSteps(light:Boolean) {

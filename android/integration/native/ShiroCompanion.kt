@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.neutrondict.app.media.ShiroChat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
@@ -57,10 +59,33 @@ import kotlin.math.roundToInt
     var shift by remember { mutableStateOf(Offset.Zero) }
     val latestCapture by rememberUpdatedState(capture)
     val frame = remember { mutableIntStateOf(0) }
-    LaunchedEffect(outfit) {
-        if (android.os.Build.VERSION.SDK_INT < 26 || android.animation.ValueAnimator.areAnimatorsEnabled()) {
-            for (i in 0..63) { frame.intValue=i; delay(50) }
-            frame.intValue=0
+    var taps by remember { mutableIntStateOf(0) }
+    val danceLabel = tr("Shiro nhảy múa","Make Shiro dance","シロと踊る","让 Shiro 跳舞","시로와 춤추기")
+    val motion = android.os.Build.VERSION.SDK_INT < 26 || android.animation.ValueAnimator.areAnimatorsEnabled()
+    val action by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, outfit, taps > 0, motion) {
+        if (taps > 0 && motion) {
+            value = withContext(Dispatchers.IO) {
+                context.assets.open("public/jlpt/shiro-$outfit-actions.webp").use {
+                    BitmapFactory.decodeStream(it)?.asImageBitmap()
+                }
+            }
+        }
+    }
+    LaunchedEffect(outfit, taps, action, motion) {
+        frame.intValue = 0
+        if (motion) {
+            if (taps == 0) for (i in 0..63) { frame.intValue = i; delay(50) }
+            else if (action != null) repeat(72) { frame.intValue = it % 24 + 64; delay(50) }
+            frame.intValue = 0
+        }
+    }
+    @Composable fun pose(modifier: Modifier) {
+        Canvas(modifier) {
+            val f = frame.intValue
+            val image = if (f >= 64) action ?: sheet else sheet
+            val side = image.width / 8
+            drawImage(image, srcOffset = IntOffset(f % 8 * side, f % 64 / 8 * side), srcSize = IntSize(side, side),
+                dstSize = IntSize(size.width.toInt(), size.height.toInt()))
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(8.dp)) {
@@ -79,6 +104,7 @@ import kotlin.math.roundToInt
                         shift=bounded(base+shift+amount)-base
                     }
                 }.clickable {
+                    taps++
                     latestCapture { raw ->
                         val next=raw.replace(Regex("https?://\\S+",RegexOption.IGNORE_CASE),"")
                             .replace(Regex("\\s+")," ").trim().take(900)
@@ -89,12 +115,7 @@ import kotlin.math.roundToInt
                 },
             shape=CircleShape, shadowElevation=5.dp, color=MaterialTheme.colorScheme.surface,
         ) {
-            Canvas(Modifier.fillMaxSize().padding(2.dp)) {
-                val f=frame.intValue
-                val side=sheet.width/8
-                drawImage(sheet,srcOffset=IntOffset(f%8*side,f/8*side),srcSize=IntSize(side,side),
-                    dstSize=IntSize(size.width.toInt(),size.height.toInt()))
-            }
+            pose(Modifier.fillMaxSize().padding(2.dp))
         }
     }
     if (!open) return
@@ -121,6 +142,10 @@ import kotlin.math.roundToInt
                 shape=RoundedCornerShape(24.dp),tonalElevation=5.dp) {
                 Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
+                        IconButton(onClick = { taps++ }, modifier = Modifier.testTag("shiro_dance")
+                            .semantics { contentDescription = danceLabel }) {
+                            pose(Modifier.size(42.dp))
+                        }
                         Column(Modifier.weight(1f)) {
                             Text("Shiro",style=MaterialTheme.typography.titleLarge)
                             if (!model.isNullOrBlank()) Text(model.orEmpty(),style=MaterialTheme.typography.labelSmall,maxLines=1)

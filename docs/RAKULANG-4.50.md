@@ -1,4 +1,4 @@
-# RaKuLanG 4.55.2
+# RaKuLanG 4.56.0
 
 ## Hỏi Shiro về nội dung đang xem
 
@@ -33,7 +33,13 @@ Mở **Đọc báo**, chạm tin để đọc, bôi đen một từ để tra ho
 
 Trong bài, chạm **Dễ đọc** để trình bày lại nội dung thành từng đoạn. Nút **Bản gốc** tải lại trang của báo. Dùng **A−** và **A+** để chỉnh cỡ chữ. Dấu trang ở thanh dưới lưu văn bản để đọc ngoại tuyến. Trang cần đăng nhập, chứa ảnh và nội dung tương tác có thể hiển thị đầy đủ hơn ở bản gốc.
 
-Trong **YouTube**, tiêu đề tab đang mở nằm dưới tên Rakubidio. Chạm vào dòng phụ đề để phát lại, nhấn vào từ để tra khi đã bật chế độ học từ.
+### Rakulang Bidio
+
+Chạm **Rakulang Bidio** để mở YouTube. Nút mũi tên tạm dừng video và trở về RaKuLanG. Menu bên phải có các tab, cài đặt video và trợ lý AI. Cặp ngôn ngữ trong hồ sơ chính giúp chọn bản dịch và nhận diện tiếng đang học khi chế độ tự động cần gợi ý. Bạn vẫn có thể đổi phụ đề riêng cho video. Màu giao diện theo RaKuLanG, sáng tối theo hệ thống.
+
+Chạm một dòng để phát lại. Chạm một từ để tra hoặc lưu về Sổ tay khi đã bật chế độ học từ. Hãy ôn tập và xem tiến độ ở app chính. Dữ liệu cũ của trình phát vẫn được giữ trên máy.
+
+Chạm Shiro để mở chat hoặc chạm vào ảnh gấu trong chat để xem Shiro nhảy lại. Shiro ăn mừng khi trả lời đúng trong 3,6 giây và khi qua chặng trong 6 giây. Bạn có thể học tiếp ngay.
 
 Ảnh màn hình dưới đây dùng tiêu đề và nguồn tin giả lập để kiểm thử.
 

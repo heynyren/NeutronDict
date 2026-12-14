@@ -50,7 +50,7 @@
   dialog.setAttribute("aria-labelledby","scTitle");
   dialog.innerHTML=`
     <div class="sc-head">
-      <span class="sc-face" aria-hidden="true"></span>
+      <button type="button" id="scDance" class="sc-face"></button>
       <div class="sc-title"><strong id="scTitle">Shiro</strong><small id="scModel"></small></div>
       <button type="button" id="scClear"></button><button type="button" id="scSettings"></button><button type="button" id="scClose"></button>
     </div>
@@ -84,6 +84,7 @@
   function label(node,key){node.title=t(key);node.setAttribute("aria-label",t(key));}
   function localize(){
     for (const node of dialog.querySelectorAll("[data-sc]")) node.textContent=t(node.dataset.sc);
+    $("Dance").setAttribute("aria-label",["Shiro nhảy múa","Make Shiro dance","シロと踊る","让 Shiro 跳舞","시로와 춤추기"][["vi","en","ja","zh","ko"].indexOf(language())]||"Shiro");
     if(trigger)label(trigger,"open");label($("Ask"),"ask");label($("Key"),"key");label($("Provider"),"provider");
     $("Ask").placeholder=t("ask");$("Key").placeholder=t("key");
     for(const [id,icon,key] of [["Send","arrow-right","send"],["Clear","trash","clear"],["Settings",native()?"gear-six":"arrow-counter-clockwise",native()?"setup":"forget"],["Close","arrow-down","close"]]){
@@ -150,6 +151,7 @@
     if(item)dungDongHo();
     if(!native())configure(connected);
     dialog.showModal();
+    g.JlptTheme.dance($("Dance"));
     if(native()){
       const token=epoch;
       $("Form").hidden=$("Setup").hidden=$("Clear").hidden=$("Settings").hidden=true;
@@ -229,7 +231,8 @@
       if(epoch===token){request=null;$("Ask").disabled=$("Send").disabled=false;}
     }
   }
-  trigger?.addEventListener("click",open);
+  $("Dance").onclick=()=>g.JlptTheme.dance($("Dance"));
+  trigger?.addEventListener("click",()=>{g.JlptTheme.dance(trigger);open();});
   trigger?.addEventListener("keydown",e=>e.stopPropagation());
   dialog.addEventListener("keydown",e=>{
     e.stopPropagation();

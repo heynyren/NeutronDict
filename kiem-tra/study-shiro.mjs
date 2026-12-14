@@ -75,6 +75,11 @@ try {
   const chat=p.locator("#shiroChat");
   await tap(pet);
   assert.ok(await p.locator("#scLocal").isVisible());
+  const dance=p.locator("#scDance .jl-shiro");
+  assert.ok(await dance.evaluate(el=>getComputedStyle(el).animationName.includes("shiro-hop")));
+  await tap("#scDance");
+  assert.equal(sent.length,0);
+  assert.equal(await p.evaluate(()=>session.done),0);
   await p.locator("#scKey").fill("fake-key-for-test");
   await tap("#scConnect");
   assert.equal(sent.length,0);
@@ -128,6 +133,8 @@ try {
   await p.waitForFunction(()=>theCardHienTai()?._d==="nghe");
   await p.waitForTimeout(400);
   await shot("right");
+  assert.equal(await p.locator("#stShiro .jl-shiro").evaluate(el=>
+    Math.round(el.getAnimations().find(a=>a.animationName==="shiro-cheer-y").effect.getComputedTiming().activeDuration)),3600);
   assert.equal(await p.locator("#scMessages").textContent(),"");
   assert.deepEqual(await p.evaluate(()=>heard.map(x=>x[1])),["ja"],"Shiro must not interrupt listening");
   await mood("study","n2");

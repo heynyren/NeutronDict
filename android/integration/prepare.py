@@ -71,27 +71,7 @@ patch(host, "  /** Phân loại intent:", """  @Override public void onResume() 
 
   /** Phân loại intent:""")
 
-# Full DualSub entry activity keeps its existing setContent and fullscreen behavior.
-# A drawer item returns to the notebook; no new toolbar covers the original UI.
 appui = dual / "ui/DualSubApp.kt"
-text = appui.read_text()
-# Find the actual drawer implementation separately when upstream changes.
-put(main / "assets/neutron/BUILD.txt", "RaKuLanG preview. App updates are distributed from the NeutronDict branch, not DualSub releases.")
-
-navigation = dual / "ui/AppNavigation.kt"
-patch(navigation, "    val drawer = rememberDrawerState(DrawerValue.Closed)", """    val context = androidx.compose.ui.platform.LocalContext.current
-    val drawer = rememberDrawerState(DrawerValue.Closed)""")
-patch(navigation, "                            Spacer(Modifier.height(8.dp))", """                            Spacer(Modifier.height(8.dp))
-                            NavigationDrawerItem(
-                                label = { Text(androidx.compose.ui.res.stringResource(com.kienhoang.dualsubreplay.R.string.rakulang_notebook)) },
-                                selected = false,
-                                modifier = Modifier.testTag("open_neutrondict"),
-                                onClick = {
-                                    com.kienhoang.dualsubreplay.playback.WebVideoBridge.send(com.kienhoang.dualsubreplay.playback.WebVideoCommand.Pause)
-                                    context.startActivity(android.content.Intent(context, com.neutrondict.app.MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
-                                    scope.launch { drawer.close() }
-                                },
-                            )""")
 
 # Preserve the source position when returning from a saved notebook entry.
 patch(dual / "ui/AppViewModel.kt",
@@ -147,15 +127,6 @@ ai_test_source, keyboard_inputs = re.subn(
 if keyboard_inputs != 12: raise RuntimeError("Upstream AI keyboard test inputs changed")
 ai_ui_test.write_text(ai_test_source)
 
-# An integrated APK must never offer an unrelated DualSub package update.
-updater = dual / "update/AppUpdater.kt"
-updater_text = updater.read_text()
-# Channel resolver already rejects custom IDs. Pin distribution links to this repository as well.
-updates = dual / "data/AppUpdates.kt"
-if updates.exists():
-    s = updates.read_text()
-    updates.write_text(s)
-
 # Convert npm plugin source into modern AGP modules. Keep the actual native sources/manifests/resources.
 modules = [
  ("capacitor-android", "@capacitor/android/capacitor", "com.getcapacitor"),
@@ -210,7 +181,8 @@ patch(root, '    id("com.android.application") version "9.4.1" apply false',
 patch(root, 'apply(from = "quality.gradle.kts")', '// Integration patches are validated in the NeutronDict workflow.')
 gradle = OUT / "app/build.gradle.kts"
 patch(gradle, 'applicationId = "com.kienhoang.dualsubreplay"', 'applicationId = if (providers.gradleProperty("rakulangCompanion").orNull == "true") "com.neutrondict.app.companion" else "com.neutrondict.app.preview"')
-patch(gradle, 'val appVersionName = "1.0.4"', 'val appVersionName = "1.0.4-neutrondict-preview"')
+version = json.loads((ANDROID / "package.json").read_text())["version"]
+patch(gradle, 'val appVersionName = "1.0.4"', f'val appVersionName = "{version}-preview"')
 extra = '\n'.join('    implementation(project(":' + name + '"))' for name,_,_ in modules)
 patch(gradle, "dependencies {", '''dependencies {
 ''' + extra + '''
@@ -312,13 +284,17 @@ patch(dual / "MainActivity.kt",
       "        super.onStop()",
       "        super.onStop()\n        if (!isChangingConfigurations) com.kienhoang.dualsubreplay.ui.NeutronPlayback.interruptStudy()")
 # Resolve the active row on tap. Never export cookies, URLs, or the entire transcript.
-patch(appui, "    if (showQuickSettings) {", """    if (!nativeDialogVisible && !NeutronPlayback.activeStudy()) {
-        ShiroCompanion("n2", state.activeVideoId.orEmpty(), state.resolvedSourceLanguage.orEmpty()) { show ->
-            val line = state.segments.getOrNull(state.currentIndex)
-            val title = NeutronPlayback.shiroTitle()
-            show(if (state.activeVideoId != null && line != null)
-                listOfNotNull(line.originalText, line.translatedText).joinToString(" · ")
-                else title)
+patch(appui, "            }\n        }\n    }\n    if (showQuickSettings) {", """
+                if (!nativeDialogVisible && !NeutronPlayback.activeStudy()) {
+                    ShiroCompanion("n2", state.activeVideoId.orEmpty(), state.resolvedSourceLanguage.orEmpty()) { show ->
+                        val line = state.segments.getOrNull(state.currentIndex)
+                        val title = NeutronPlayback.shiroTitle()
+                        show(if (state.activeVideoId != null && line != null)
+                            listOfNotNull(line.originalText, line.translatedText).joinToString(" · ")
+                            else title)
+                    }
+                }
+            }
         }
     }
     if (showQuickSettings) {""")
@@ -494,6 +470,11 @@ for tag, values in json.loads((HERE / "locales.json").read_text()).items():
     assert values.keys() == RAKU_STRINGS.keys(), "Incomplete native locale: " + tag
     for key,value in values.items():
         RAKU_STRINGS[key][tag] = value
+RAKU_STRINGS.update({
+    "bidio_settings": {"vi":"Cài đặt video","en":"Video settings","ja":"動画の設定","ko":"동영상 설정","zh":"视频设置"},
+    "bidio_colors": {"vi":"Màu phụ đề","en":"Caption colors","ja":"字幕の色","ko":"자막 색상","zh":"字幕颜色"},
+    "bidio_colors_hint": {"vi":"Chữ, từ đang phát và nền phụ đề","en":"Text, active word and caption background","ja":"文字、再生中の単語、字幕の背景","ko":"텍스트, 재생 중인 단어 및 자막 배경","zh":"文字、当前单词和字幕背景"}
+})
 for suffix, language in (("", "en"), ("-vi", "vi"), ("-ja", "ja"), ("-ko", "ko"), ("-zh-rCN", "zh")):
     resources = ET.Element("resources")
     for key, translations in RAKU_STRINGS.items():
@@ -504,8 +485,6 @@ for suffix, language in (("", "en"), ("-vi", "vi"), ("-ja", "ja"), ("-ko", "ko")
     ET.ElementTree(resources).write(target, encoding="utf-8", xml_declaration=True)
 
 # User-facing YouTube module branding. Keep package names and attribution assets intact.
-patch(navigation, 'Text("DualSub Replay", style = MaterialTheme.typography.titleLarge)',
-                  'Text("Rakubidio", style = MaterialTheme.typography.titleLarge)')
 footer = dual / "ui/DrawerFooter.kt"
 patch(footer, '    CheckForUpdatesRow(onOpen = { scope.launch { beforeOpen() } })\n', '')
 footer_text = footer.read_text()
@@ -545,13 +524,14 @@ for resource in OUT.glob("app/src/*/res/values*/*.xml"):
     document = ET.parse(resource)
     changed = False
     for item in document.getroot().findall("string"):
+        if item.get("name") == "navigation_license_summary": continue
         for node in item.iter():
             for field in ("text", "tail"):
                 original = getattr(node, field)
                 if not original: continue
                 value = original
                 for old in ("DualSub Replay", "DualSub-Replay", "DualSub"):
-                    value = value.replace(old, "Rakubidio")
+                    value = value.replace(old, "Rakulang Bidio")
                 if value != original:
                     setattr(node, field, value)
                     changed = True
@@ -619,20 +599,7 @@ patch(OUT / "app/src/test/java/com/kienhoang/dualsubreplay/data/SubtitleMergerTe
 "    @Test fun rowSplitInsideAnUntimedCueSeeksNearTheSpokenWord() {\n        val cues =\n            listOf(\n                RawCaptionCue(10_000, 13_500, \"how do we give it a realistic\"),\n                RawCaptionCue(12_000, 15_500, \"enough scenario so it doesn't\"),\n                RawCaptionCue(14_000, 17_000, \"think it's being tested?\"),\n            )\n        val rows = SubtitleMerger.splitLongSegments(SubtitleMerger.merge(cues))\n        val second = rows.first { it.originalText.startsWith(\"it doesn't\") }\n\n        // \"it\" is spoken inside the second cue (12–14 s); the display-time estimate put it after 14 s.\n        assertTrue(\"row starts at ${second.startMs}\", second.startMs in 12_000L until 14_000L)\n    }\n",
 "    @Test fun untimedCueLayoutNeverInventsSpeechAnchors() {\n        val cues = listOf(\n            RawCaptionCue(10_000, 13_500, \"how do we give it a realistic\"),\n            RawCaptionCue(12_000, 15_500, \"enough scenario so it doesn't\"),\n            RawCaptionCue(14_000, 17_000, \"think it's being tested?\"),\n        )\n        val rows = SubtitleMerger.splitLongSegments(SubtitleMerger.merge(cues))\n        assertTrue(rows.isNotEmpty())\n        assertEquals(cues.joinToString(\" \") { it.text }, rows.joinToString(\" \") { it.originalText })\n        assertTrue(rows.all { row -> cues.any { it.startMs == row.startMs } })\n        assertTrue(rows.none { it.originalText.startsWith(\"it doesn't\") })\n    }\n")
 
-# Native media surfaces. Keep the single persistent YouTube WebView and all controls.
-patch(appui, """                    menuButton()
-                    Spacer(Modifier.weight(1f))""", """                    menuButton()
-                    MediaTitle("Rakubidio", state.browserTabs.active?.let { browserTabName(it) } ?: "YouTube",
-                        Modifier.weight(1f))""")
-patch(navigation, 'modifier = Modifier.size(width = 72.dp, height = 48.dp)',
-                  'modifier = Modifier.size(width = 52.dp, height = 48.dp)')
-patch(navigation, 'label = { Text(androidx.compose.ui.res.stringResource(com.kienhoang.dualsubreplay.R.string.rakulang_notebook)) },',
-      '''icon = { Icon(androidx.compose.material.icons.Icons.Outlined.BookmarkBorder, contentDescription = null) },
-                                label = { Text(androidx.compose.ui.res.stringResource(com.kienhoang.dualsubreplay.R.string.rakulang_notebook)) },''')
-patch(navigation, 'import androidx.compose.material.icons.Icons\n',
-      'import androidx.compose.material.icons.Icons\nimport androidx.compose.material.icons.outlined.BookmarkBorder\n')
-patch(navigation, 'Text("Rakubidio", style = MaterialTheme.typography.titleLarge)',
-      'Text("Rakubidio", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)')
+# Video controls and captions. Keep the original player and WebView.
 patch(appui, '.shadow(18.dp, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)),',
       '.shadow(6.dp, RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)),')
 patch(appui, '''shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
@@ -684,3 +651,6 @@ patch(dual / "ui/AiAssistantPanel.kt", """                                if (ai
                                         }
                                     }
                                     AiComposer(""")
+
+from bidio import integrate
+integrate(dual, patch)

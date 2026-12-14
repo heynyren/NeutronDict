@@ -91,6 +91,7 @@
     pet.dataset.view=id;
     const value=e.detail && selection ? selection : excerpt(id);
     selection="";
+    g.JlptTheme.dance(pet);
     g.ShiroChat.contextual(id,value,pet.dataset.look,id==="viewJlpt"?"ja":typeof NGU==="string"?NGU:"");
   };
   g.addEventListener("resize",()=>{if(position && !pet.hidden)place(position.x,position.y);});

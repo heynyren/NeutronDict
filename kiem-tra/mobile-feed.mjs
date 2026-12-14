@@ -30,6 +30,7 @@ try{
  await p.goto("http://127.0.0.1:"+server.address().port+"/index.html");
  await p.waitForFunction(()=>window.NeutronReady);
  await p.waitForSelector(".word-photo");
+ assert.equal((await p.locator("#mediaYouTube").textContent()).trim(),"Rakulang Bidio");
  assert.equal(await p.locator("body>nav button:visible").count(),4);
  const cycle=async lang=>{
    await p.locator("#nguBtn").click();

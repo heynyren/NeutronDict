@@ -20,7 +20,13 @@ body>nav .i svg { width:25px;height:25px }
 body>nav button.active .i {animation:tap-in .27s ease-out}
 #mediaBar {gap:0;padding:0 6px 3px;flex-shrink:0;border-bottom:1px solid var(--hair)}
 #mediaBar .btn { background:var(--surface);border:0;color:var(--ink);gap:6px;box-shadow:none;padding:0 4px;min-height:42px;font-size:13px;letter-spacing:-.12px }
-#mediaBar svg {width:19px;height:19px}
+#mediaBar svg {width:19px;height:19px;flex:none}
+#mediaBar .btn {flex:1 0 auto}
+#mediaBar #mediaYouTube {font-weight:650}
+@media(max-width:379px) {
+  #mediaBar .btn {font-size:11.5px;gap:3px;padding:0 2px}
+  #mediaBar svg {width:17px;height:17px}
+}
 #scroller { background:var(--surface);scroll-padding-bottom:80px }
 #scroller>.view:not(#viewJlpt) { max-width:690px;margin-inline:auto }
 #scroller .view:not(#viewJlpt)>.card {box-shadow:none;border:1px solid var(--hair);border-radius:18px}

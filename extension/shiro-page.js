@@ -21,6 +21,8 @@
     @media(prefers-reduced-motion:no-preference){
       i{animation:x .4s steps(8,end) 8,y 3.2s steps(8,end)}
       button:hover i{animation-iteration-count:infinite}
+      button.party i{animation:x .4s steps(8,end) 8,y 3.2s steps(8,end),hop .64s ease-in-out 5}
+      @keyframes hop{30%{transform:translateY(-11%) rotate(-11deg)}65%{transform:rotate(9deg)}}
     }
     @keyframes x{to{background-position-x:114.285714%}}
     @keyframes y{to{background-position-y:114.285714%}}`;
@@ -86,6 +88,9 @@
   button.onclick=e=>{
     if(!e.isTrusted || drag && e.detail)return;
     e.stopPropagation();
+    button.classList.remove("party");
+    void button.offsetWidth;
+    button.classList.add("party");
     chrome.runtime.sendMessage({type:"SHIRO_PAGE",text:capture().trim().slice(0,900),video:youtube}).catch(()=>{});
   };
 })();

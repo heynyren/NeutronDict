@@ -408,5 +408,16 @@
     return '<div class="ok-tia"></div><div class="ok-boi">'+rua+'</div><div class="ok-dan"><div class="ok-nhom">'+dan+'</div></div><div class="ok-troi">'+sua+'</div>';
   }
 
-  goc.JlptTheme = { canhN45Full, MON, SAP_CO, mauChuong, canh, canhSapCo, nhanVat, sinhVatBien, tron };
+  // Purely visual. One finite dance per tap, independent of scoring and chat.
+  function dance(host) {
+    const bear=host?.querySelector(".jl-shiro[data-outfit]");
+    if(!bear || goc.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    bear.classList.remove("shiro-party");
+    void bear.offsetWidth;
+    bear.classList.add("shiro-party");
+    bear.onanimationend=e=>{
+      if(e.animationName==="shiro-hop"){bear.onanimationend=null;bear.classList.remove("shiro-party");}
+    };
+  }
+  goc.JlptTheme = { dance, canhN45Full, MON, SAP_CO, mauChuong, canh, canhSapCo, nhanVat, sinhVatBien, tron };
 })(typeof self !== "undefined" ? self : this);

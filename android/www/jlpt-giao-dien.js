@@ -807,7 +807,8 @@
     const o = overlay("jl-to");
     const p = el("div", "jl-to-hop");
     const title = el("div", "jl-to-ten jl-chao", tenChang(c));
-    const mascot = el("span", "jl-ban-dong-hanh");
+    const mascot = nut("jl-ban-dong-hanh", null, e=>{e.stopPropagation();TH.dance(mascot);});
+    mascot.setAttribute("aria-label",T("Xem lại Shiro ăn mừng"));
     mascot.innerHTML = TH.nhanVat(monId);
     title.prepend(mascot);
     p.appendChild(title);
@@ -853,7 +854,8 @@
     const bd = root.querySelector(".jl-bd");
     if (!ds.length || !bd) { if (xong) xong(); return; }
     const sk = el("div", "jl-thoai");
-    const nv = el("div", "jl-nv-canh");
+    const nv = nut("jl-nv-canh", null, e=>{e.stopPropagation();TH.dance(nv);});
+    nv.setAttribute("aria-label",T("Xem lại Shiro ăn mừng"));
     nv.innerHTML = TH.nhanVat(monId);
     nv.appendChild(el("div", "jl-nv-bong"));
     sk.appendChild(nv);

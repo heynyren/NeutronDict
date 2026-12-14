@@ -24,7 +24,7 @@
 .sc-head {display:flex;gap:4px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line-soft)}
 .sc-title {flex:1;min-width:0;padding-left:4px;font-size:17px;}
 #scModel {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--ink-2)}
-.sc-face {width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 2px #17313b1c)}
+#shiroChat button.sc-face {width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 2px #17313b1c)}
 #scSetup,#scForm {padding:12px 15px 15px}
 #scSetup p,#scForm small {font-size:12px;line-height:1.4;color:var(--ink-2)}
 #scSetup select,#scSetup input {display:block;box-sizing:border-box;font-size:16px;width:100%;background:var(--surface-2);padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}

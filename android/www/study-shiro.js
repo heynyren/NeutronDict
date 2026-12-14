@@ -123,7 +123,7 @@
       returning = setTimeout(() => {
         returning = null;
         if (prompt) paint(prompt);
-      }, 2400);
+      }, right ? 3800 : 2400);
     }
   }
 
