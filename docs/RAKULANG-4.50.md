@@ -1,4 +1,24 @@
-# RaKuLanG 4.56.0
+# RaKuLanG 4.57.0
+
+## Đi cùng Shiro
+
+Chọn **JLPT** khi học tiếng Nhật, mở một màn và chạm **Đi cùng Shiro** dưới tên chương. Dùng hai mũi tên để di chuyển, kéo ngang phong cảnh để nhìn quanh hoặc chạm Shiro để gấu nhảy. **Hỏi Shiro** đưa lời kể hiện tại vào ô xem trước trong chat. **Đến chặng học** đưa bạn về chương đang xem. Nút × đưa bạn về vị trí cũ.
+
+<img src="4.50/shiro-gate.png" width="200" alt="Cổng làng"> <img src="4.50/shiro-fox.png" width="200" alt="Cáo ở rừng thông"> <img src="4.50/shiro-bridge.png" width="200" alt="Cầu qua suối"> <img src="4.50/shiro-festival.png" width="200" alt="Lễ hội mùa đông">
+
+| Màn | Chuyến đi | Số điểm |
+| --- | --- | ---: |
+| N5 | Theo cánh hoa tìm chiếc quạt của bà ở Kyoto | 6 |
+| N4 | Mang lửa qua làng tuyết để thắp đèn lễ hội | 6 |
+| N3 | Lên Phú Sĩ tìm chín trang Bình Minh Thư cùng quạ Kuro | 10 |
+| N2 | Lặn tìm nhật ký và lần theo tín hiệu của ông Umi | 10 |
+| Luyện nói | Hỏi hàng xóm ở Osaka để nấu lại món của bố | 9 |
+
+Bạn có thể xem trước cả hành trình. Chỉ kết quả học mới làm thay đổi tiến độ, số sao và điều kiện dự thi. Cảnh 3D dùng WebGL 2 và được đóng gói sẵn để xem ngoại tuyến. Máy thiếu WebGL 2 dùng tranh minh họa. Bật giảm chuyển động trong hệ điều hành để chuyển thẳng giữa các điểm.
+
+## Rakulang Bidio
+
+Trong bản Android tích hợp, mở Rakulang Bidio để xem video, tra phụ đề và hỏi AI. Nút quay về đưa bạn về RaKuLanG để quản lý sổ tay, tiến độ, ngôn ngữ và giao diện. Trong lúc ôn, chạm Shiro để xem lại điệu nhảy. Trả lời đúng và hoàn thành chặng sẽ có hai màn ăn mừng khác nhau.
 
 ## Hỏi Shiro về nội dung đang xem
 

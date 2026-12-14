@@ -1015,3 +1015,65 @@ body.jlpt-toan .side { display: none; }
   100% { transform:none; }
 }
 @keyframes shiro-breathe { 50% { transform:scale(1.01,.98); } }
+
+/* Shiro's journey. Map, dialogue and exploration share a renderer. */
+.jl-world { display:block;position:absolute;inset:0;width:100%;height:100%;z-index:16;opacity:0;pointer-events:none }
+.jl-world.ready {opacity:1}
+.jl-live .jl-gioi-lop,.jl-live>.jl-khi {visibility:hidden}
+.jl-live .jl-dai-duong {opacity:.35}
+.jl-live .jl-gioi-khung::after {content:"";position:absolute;inset:0;z-index:23;background:linear-gradient(90deg,#07153124,transparent 48%,#07153133);pointer-events:none}
+.jl-live.dang-thoai .jl-bd-trong {visibility:hidden;pointer-events:none}
+.jl-bd .jl-tour {
+  cursor:pointer;width:min(360px,88%);margin:6px auto 16px;display:grid;text-align:left;
+  border:1px solid #fffa;border-radius:18px;padding:12px 16px;gap:5px;
+  background:#0a1a33e8;color:white;font:550 14px/1.4 system-ui,sans-serif;
+  box-shadow:0 5px 15px #07152d29;
+}
+.jl-tour b {font-size:13px;color:#ffdb8c}
+.jl-tour:hover {background:#152d49}
+.jl-voyage {
+  padding:0; margin:auto; border:none;background:#172e4a;color:white;
+  width:min(100vw,1200px);height:100dvh;max-height:100dvh;max-width:100vw;
+  overflow:hidden;isolation:isolate;font-family:system-ui,sans-serif;box-sizing:border-box;
+}
+.jl-voyage::backdrop {background:#09142bea}
+.jl-voyage .jv-view,.jv-art {position:absolute;inset:0;overflow:hidden;touch-action:none}
+.jv-view {cursor:grab}
+.jv-view:active {cursor:grabbing}
+.jv-art svg {position:absolute;inset:0;width:100%;height:100%}
+.jv-art .jl-shiro {position:absolute;width:min(38vw,210px);height:min(38vw,210px);left:50%;top:51%;transform:translate(-50%,-50%)}
+.jv-view:has(.jl-world.ready) .jv-art {display:none}
+.jl-voyage .jv-top,.jl-voyage .jv-row,.jl-voyage .jv-controls {display:flex;align-items:center;gap:10px}
+.jl-voyage .jv-top {
+  position:absolute;inset:0 0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 34px;
+  background:linear-gradient(#051931c9,transparent);justify-content:space-between;color:white;
+  font-size:17px;line-height:1.2;letter-spacing:-.3px;
+}
+.jl-voyage section {
+  position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  width:min(560px,calc(100% - 24px));max-height:43%;overflow:auto;box-sizing:border-box;
+  color:#15303e;background:#fffffff5;border:1px solid white;border-radius:24px;
+  box-shadow:0 12px 45px #05143145;padding:14px 17px;
+}
+.jl-voyage button {
+  display:grid;place-items:center;flex:none;cursor:pointer;font:600 25px/1 system-ui;
+  border-radius:50%;border:none;min-width:44px;min-height:44px;padding:0;background:#e4eff4;color:#14344a
+}
+.jl-voyage .jv-pet {position:absolute;top:53%;left:50%;transform:translate(-50%,-45%);width:min(52vw,32vh);height:31%;background:transparent}
+.jl-voyage .jv-close {background:#142439c9;color:#fff}
+.jl-voyage .jv-map {flex:1 1 auto;background:#12354c;color:white;border-radius:99px;font-size:14px;padding:0 10px}
+.jl-voyage .jv-ask {font-size:13px;background:none;color:#19567a;margin-left:auto;min-height:32px}
+.jl-voyage button:disabled {opacity:.42;cursor:default}
+.jl-voyage .jv-row strong {font-size:18px;letter-spacing:-.42px}
+.jl-voyage .jv-row small {font-size:12px;color:#496373;font-variant-numeric:tabular-nums}
+.jl-voyage p {font:500 15px/1.42 system-ui;margin:4px 0 14px;text-align:start}
+@media(min-aspect-ratio:3/2) and (max-height:600px){
+ .jl-voyage section {left:auto;right:12px;transform:none;width:34%;max-height:74%}
+ .jl-voyage .jv-row {flex-wrap:wrap;gap:4px}
+ .jl-voyage p {font-size:13px}
+}
+.jl-voyage .jv-view {isolation:isolate;z-index:0}
+body:has(.jl-bd.dang-thoai) #shiroFollow {visibility:hidden}
+.jl-live.dang-thoai ~ .jl-thoai .jl-nv-canh {width:56px;height:56px;border-radius:50%;background:#d8e9fa;overflow:hidden}
+.jl-live.dang-thoai ~ .jl-thoai .jl-nv-ten {display:none}
+.jl-live.dang-thoai ~ .jl-thoai .jl-bong {min-height:0}

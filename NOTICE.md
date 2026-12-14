@@ -24,3 +24,8 @@ soạn từ kiến thức kỹ thuật phổ thông; sai chỗ nào thì sửa t
 trình do chủ dự án cung cấp (bộ giáo trình Gungun/Dũng Mori N3 và N2). Nội dung gốc của giáo trình thuộc quyền của chủ
 sở hữu tương ứng — kiểm tra quyền sử dụng trước khi phát hành rộng rãi. JMdict/KANJIDIC chỉ được dùng để KIỂM TRA chéo
 (loại mục trích sai), không chép dữ liệu của chúng vào hai tệp trên.
+
+## Three.js
+
+Các cảnh khám phá dùng [Three.js r170](https://github.com/mrdoob/three.js/tree/r170) (MIT).
+Bản phân phối nằm trong `jlpt/lib/three.js` cùng [giấy phép](extension/jlpt/lib/three-LICENSE.txt) trên cả Android và extension.

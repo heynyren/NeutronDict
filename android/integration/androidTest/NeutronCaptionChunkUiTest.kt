@@ -55,11 +55,12 @@ class NeutronCaptionChunkUiTest {
                     }
                 }
             } }
-            compose.onNodeWithText("Rakulang Bidio").assertIsDisplayed()
+            compose.onNodeWithTag("bidio_heading").assertTextEquals("Rakulang Bidio").assertIsDisplayed()
             compose.onNodeWithTag("open_neutrondict").assertIsDisplayed()
             compose.onNodeWithText(rows[1].originalText).assertIsDisplayed()
             saveUiEvidence("bidio-captions")
             compose.onNodeWithTag("navigation_menu_button").performClick()
+            compose.onNodeWithTag("bidio_drawer_heading").assertTextEquals("Rakulang Bidio").assertIsDisplayed()
             compose.onNodeWithTag("bidio_settings").assertIsDisplayed()
             compose.onNodeWithTag("open_tabs").assertIsDisplayed()
             compose.onNodeWithTag("open_progress").assertDoesNotExist()

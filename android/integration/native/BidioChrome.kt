@@ -52,7 +52,7 @@ internal fun BidioHeader(
                         .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
                 }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.rakulang_return)) }
                 Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                    Text(BIDIO, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    Text(BIDIO, Modifier.testTag("bidio_heading"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                         fontSize = 18.sp, letterSpacing = (-0.5).sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(title.ifBlank { "YouTube" }, style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -98,7 +98,7 @@ internal fun AppNavigation(
                         Icon(Icons.Default.PlayArrow, null, tint = colors.onPrimaryContainer, modifier = Modifier.size(26.dp))
                     }
                     Spacer(Modifier.width(12.dp))
-                    Text(BIDIO, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+                    Text(BIDIO, Modifier.weight(1f).testTag("bidio_drawer_heading"), style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold, fontSize = 19.sp, letterSpacing = (-0.5).sp)
                     IconButton({ dismiss() }, Modifier.testTag("close_navigation_menu")) {
                         Icon(Icons.Outlined.Close, stringResource(R.string.navigation_close_menu))

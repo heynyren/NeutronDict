@@ -216,6 +216,7 @@
 
   /** Gọi mỗi lần người dùng mở màn này (dữ liệu có thể vừa được đồng bộ từ máy khác). */
   async function lamMoi(chiKhiDoi) {
+    gioi?.journey?.pause(false);
     if (!A) return;
     const truoc = banGhi, dangGhi = luuDang > 0;
     const fresh = TD.chuan(await A.doc());
@@ -341,7 +342,7 @@
     }
     // Câu chuyện là file riêng (jlpt/truyen-<màn>.json); thiếu hoặc hỏng thì màn vẫn chơi được với lời thoại cũ.
     truyen = null;
-    // Only these courses ship a separate story; other courses use theme dialogue.
+    // Only these courses ship a separate story; other courses use the travel journal.
     if (id === "n2" || id === "n3") {
       try { const t = await A.taiMon("truyen-" + id); if (t && t.chang) truyen = t; } catch (e) { truyen = null; }
     }
@@ -356,7 +357,7 @@
     capNhatNhac();                          // vào màn là một cú bấm của người dùng nên được phép phát nhạc
     if (lanDau) {
       TD.monCua(td, id).thoai.batDau = 1; await luu();
-      thoai((truyen && truyen.batDau) || TH.MON[id].thoai.batDau, null, 0);
+      thoai(truyen?.batDau || [goc.ShiroVoyage.intro(id)], null, 0);
     }
   }
 
@@ -420,7 +421,7 @@
       u = K;
       for (let k = 0; k < K; k++) if (ac >= khoang[k][0] && ac <= khoang[k][1]) { u = k + (ac - khoang[k][0]) / Math.max(1, khoang[k][1] - khoang[k][0]); break; }
     }
-    if (monId === "n2") {
+    {
       // Giữ rạn san hô trong vùng nhìn thấy khi thanh tiêu đề cuộn lên.
       const top = Math.max(0, g.goc.getBoundingClientRect().top - vTop);
       const h = Math.max(1, Math.round(vCao - top)) + "px";
@@ -428,6 +429,7 @@
     }
     if (Math.abs(u - g.u) < 0.002) return;
     g.u = u;
+    g.journey?.move(u);
     if (monId === "n2") g.kh.style.setProperty("--sau", Math.min(1,u/(K-1)).toFixed(2));
     const op = g.lop.map((_, k) => (k === 0 ? 1 : Math.max(0, Math.min(1, (u - (k - 0.3)) / 0.6))));
     g.lop.forEach((l, k) => {
@@ -474,6 +476,7 @@
   }
 
   function dungGioi() {
+    gioi?.journey?.destroy();
     if (gioi && gioi.bo) gioi.bo();
     gioi = null;
   }
@@ -620,7 +623,7 @@
     o.classList.toggle("leo-len", !!th.leoLen);       // màn leo núi: chương 1 ở DƯỚI cùng, cuộn lên để leo
     o.appendChild(khiQuyen(th));
     const trong = el("div", "jl-bd-trong");
-    const secs = [];
+    const secs = [], progress = [];
     nhom.forEach((g, gi) => {
       const sec = el("section", "jl-chuong");
       sec.style.setProperty("--c1", g.mau[0]); sec.style.setProperty("--c2", g.mau[1]);
@@ -630,7 +633,11 @@
       const bang = el("div", "jl-ten-chuong");
       bang.appendChild(el("span", null, T(g.ten)));
       bang.appendChild(el("small", null, xongCh + "/" + g.ds.length));
+      progress.push(xongCh + "/" + g.ds.length + " " + T("chặng"));
       sec.appendChild(bang);
+      const tour=nut("jl-tour",null,()=>gioi?.journey?.open(gi));
+      tour.append(el("b",null,goc.ShiroVoyage.label()+"  ▸"),el("span",null,goc.ShiroVoyage.tale(monId,gi)));
+      sec.appendChild(tour);
 
       // Điện thoại: một đường rắn đi dọc. Máy tính: đường rắn đi ngang theo hàng, đảo chiều mỗi hàng, tận dụng cả bề rộng.
       const COT = 6, DONG = 138;
@@ -692,6 +699,8 @@
     });
     o.appendChild(trong);
     root.appendChild(o);
+    gioi.journey=goc.ShiroVoyage.create(o,gioi.kh,monId,nhom,T,
+      k=>CG.ve(monId,k,gioi.ti)+TH.nhanVat(monId),progress);
     batDauGioi(secs, !!th.leoLen);
     if (cuon) {
       const hien = o.querySelector(".jl-nut.hien");
@@ -908,7 +917,7 @@
     const kh = "c" + c.chuong;
     if (!truyen && c.chuong > 0 && c.loai !== "boss" && !o.thoai[kh] && TH.MON[monId].thoai.chuong[c.chuong]) {
       o.thoai[kh] = 1;
-      luu().then(() => thoai(TH.MON[monId].thoai.chuong[c.chuong], xuLy, c.chuong - 1));
+      luu().then(() => thoai(goc.ShiroVoyage.tale(monId,c.chuong-1), xuLy, c.chuong - 1));
     } else xuLy();
   }
 
@@ -1308,12 +1317,11 @@
 
   /** Câu chuyện sau chặng: nhặt đồ khi qua trùm chương, kết thúc khi qua trùm cuối. */
   async function sauChang(c, kq, lanDauQua) {
-    const th = TH.MON[monId];
     if (!lanDauQua) return;
     if (c.loai === "boss-chuong") {
-      thoai((truyen && truyen.xongChuong && truyen.xongChuong[c.chuong]) || th.thoai.xongChuong[c.chuong] || "", null, c.chuong - 1);
+      thoai((truyen && truyen.xongChuong && truyen.xongChuong[c.chuong]) || goc.ShiroVoyage.tale(monId,c.chuong), null, c.chuong - 1);
     } else if (c.loai === "boss") {
-      thoai((truyen && truyen.thang) || th.thoai.thang, null, -1);
+      thoai((truyen && truyen.thang) || goc.ShiroVoyage.tale(monId,mon.chuong.length), null, -1);
     }
   }
 
@@ -1344,6 +1352,7 @@
   /** Nút Quay lại của Android: đóng lớp trên cùng; trả true nếu đã xử lý. */
   function quayLai() {
     if (!root) return false;
+    if(root.querySelector(".jl-voyage[open]")){gioi?.journey?.close();return true;}
     const h = root.querySelector(".jl-hoi");
     if (h) { h.remove(); return true; }
     if (chay) { hoiThoat(); return true; }
@@ -1358,7 +1367,7 @@
   goc.JlptUI = {
     khoi, lamMoi, moMon, quayLai,
     /** Rời khỏi chế độ (đổi tab): dừng nhạc nền. Quay lại thì `lamMoi` bật tiếp. */
-    tamDung() { if (NH) NH.tat(); try { if (A && A.toanMan) A.toanMan(false); } catch (e) { /* tuỳ chọn */ } },
+    tamDung() { gioi?.journey?.pause(true); if (NH) NH.tat(); try { if (A && A.toanMan) A.toanMan(false); } catch (e) { /* tuỳ chọn */ } },
     /** Dùng trong test: chỉ số lựa chọn đúng của câu đang hiện. */
     dapAnDung() { return chay && chay.de[chay.iQ] ? chay.de[chay.iQ].dung : -1; },
     trangThai() { return { monId, soChang: chang.length, chay: !!chay, td }; }

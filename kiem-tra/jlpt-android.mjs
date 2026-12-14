@@ -80,6 +80,20 @@ try {
   await p.emulateMedia({reducedMotion:"reduce"});
   soat("Giảm chuyển động dừng các sinh vật",await p.evaluate(()=>
     document.querySelector(".jl-dai-duong").getAnimations({subtree:true}).length===0));
+  const beforeTrip=await p.evaluate(async()=>JSON.stringify(await Store.get("jlpt")));
+  await p.tap(".jl-tour");
+  await p.waitForSelector(".jl-voyage[open]");
+  const firstScene=await p.locator(".jl-voyage p").textContent();
+  await p.tap(".jv-next");
+  soat("Shiro đổi cảnh và lời kể, các nút không che chữ",await p.evaluate(first=>
+    document.querySelector(".jl-voyage p").textContent!==first &&
+    document.querySelector(".jl-voyage p").getBoundingClientRect().bottom <=
+    document.querySelector(".jv-controls").getBoundingClientRect().top,firstScene));
+  await p.tap(".jv-pet");
+  await p.tap(".jv-prev");
+  await p.tap(".jv-map");
+  soat("Khám phá không đổi tiến độ", !await p.$(".jl-voyage[open]") &&
+    beforeTrip===await p.evaluate(async()=>JSON.stringify(await Store.get("jlpt"))));
   await p.emulateMedia({reducedMotion:"no-preference"});
   await bamChang(p,".jl-nut.hien");
   await p.waitForSelector(".jl-thoai",{state:"detached"});
