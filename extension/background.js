@@ -328,10 +328,40 @@ async function tronGoi(entries, word, dict) {
   return self.ThuatNgu.tron(entries, word, ngu, bat);
 }
 
+// Only the private extension window can claim an excerpt. Its URL contains a
+// random handoff ID, never the user's selection. No writing excerpts to storage.
+let shiroWindow=null;
+const shiroPending=new Map();
+chrome.runtime.onConnect?.addListener(port=>{
+  if(!port.name.startsWith("shiro:"))return;
+  const token=port.name.slice(6);
+  const pending=shiroPending.get(token);
+  if(!pending || port.sender?.url?.split("#")[0]!==chrome.runtime.getURL("shiro.html"))return;
+  shiroPending.delete(token);
+  shiroWindow={port,id:port.sender.tab?.windowId};
+  port.onDisconnect.addListener(()=>{if(shiroWindow?.port===port)shiroWindow=null;});
+  port.postMessage(pending);
+});
+async function showPageShiro(msg, sender) {
+  if(sender.id!==chrome.runtime.id || !sender.tab || sender.frameId!==0 || !/^https?:/.test(sender.url))return;
+  const payload={scope:"web-"+sender.tab.id,video:!!msg.video,text:String(msg.text||"").slice(0,900)};
+  if(shiroWindow?.id!=null){
+    const win=shiroWindow;
+    try{await chrome.windows.update(win.id,{focused:true});win.port.postMessage(payload);return;}catch{}
+  }
+  const token=crypto.randomUUID();
+  shiroPending.set(token,payload);
+  setTimeout(()=>shiroPending.delete(token),15000);
+  try{
+    await chrome.windows.create({url:chrome.runtime.getURL("shiro.html#"+token),type:"popup",width:432,height:592,focused:true});
+  }catch{shiroPending.delete(token);}
+}
+
 // ==== Tin nhắn ====
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
+  if(msg.type==="SHIRO_PAGE"){showPageShiro(msg,sender).then(()=>sendResponse({ok:true}),()=>sendResponse({ok:false}));return true;}
   if(msg.type==="POS_IDLE") {
     if(sender.id===chrome.runtime.id && sender.url===chrome.runtime.getURL("pdf-offscreen.html") &&
        neutronOffscreenUsers===0 && Date.now()>=neutronPosWarmUntil) closeNeutronOffscreen();

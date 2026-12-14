@@ -55,3 +55,20 @@
 #shiroChat .sc-chips button {text-align:center}
 #shiroChat .sc-chips label {gap:4px}
 #scSetup {overflow-wrap:anywhere}
+#scExcerpt:not([hidden]) {font-size:14px;line-height:1.45;border-left:3px solid var(--accent-fill);padding:6px 10px;margin:8px 14px;background:var(--surface-2);border-radius:4px 12px 12px 4px;white-space:pre-wrap;overflow:auto;max-height:13dvh;min-height:30px;overflow-wrap:anywhere}
+#shiroFollow:not([hidden]) {
+  display:block; position:fixed; bottom:calc(85px + env(safe-area-inset-bottom)); right:12px;
+  width:62px;height:62px;z-index:259;border:1px solid var(--accent-line);border-radius:50%;
+  background:var(--surface);box-shadow:0 4px 16px #142d4830;
+  padding:2px;cursor:grab;touch-action:none;user-select:none;line-height:1;
+}
+#shiroFollow:active {cursor:grabbing}
+#shiroFollow::after {content:"•••";background:var(--accent);color:var(--surface);border-radius:9px 9px 9px 2px;font:700 11px/16px system-ui;position:absolute;bottom:0;right:-2px;padding:1px 4px;}
+@media(max-width:440px){#shiroFollow:not([hidden]) {right:8px;width:53px;height:53px}}
+@media(prefers-reduced-motion:no-preference) {
+  #shiroFollow .jl-shiro,.sc-face .jl-shiro { animation:shiro-x .4s steps(8,end) 8,shiro-y 3.2s steps(8,end) }
+  #shiroFollow:hover .jl-shiro {animation-iteration-count:infinite}
+}
+.shiro-window #shiroChat {margin:auto;width:calc(100% - 12px);max-height:calc(100dvh - 14px)}
+#shiroFollow[data-view="viewJlpt"]:not([hidden]) { bottom:calc(152px + env(safe-area-inset-bottom)); }
+#shiroFollow[data-view="popup"]:not([hidden]) { bottom:56px; }

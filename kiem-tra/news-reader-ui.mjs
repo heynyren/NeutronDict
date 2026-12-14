@@ -53,6 +53,11 @@ try{
  if(process.env.SNAPSHOT)await p.screenshot({path:"../sample-news.png"});
  console.log(await p.locator("#newsDialog").innerText().then(t=>t.slice(0,120)));
  assert.equal(await p.locator(".news-card").count(),6);
+ await p.locator("#newsDialog #shiroFollow").click();
+ await p.locator("#scExcerpt").waitFor({state:"visible"});
+ assert.ok(await p.evaluate(()=>dbNews.articles.some(a=>a.title===document.querySelector("#scExcerpt").textContent)));
+ await p.locator("#scClose").click();
+ assert.ok(await p.locator("#newsDialog").isVisible());
  assert.equal(await p.locator(".news-card:nth-child(2) .has-photo").count(),0);
  await p.click(".is-lead .news-title");
  assert.equal(await p.evaluate(()=>openedArticle),"https://example.org/0");

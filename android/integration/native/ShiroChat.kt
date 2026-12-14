@@ -13,7 +13,12 @@ object ShiroChat {
     private val http by lazy { AiHttpTransport() }
 
     @JvmStatic fun handle(activity: ComponentActivity, call: PluginCall) {
-        activity.lifecycleScope.launch(Dispatchers.IO) {
+        activity.lifecycleScope.launch { call.resolve(respond(activity, call.data)) }
+    }
+
+    // Same checked destination and text-only limits for the reader, video, and dictionary.
+    internal suspend fun respond(activity: ComponentActivity, data: org.json.JSONObject): JSObject =
+        withContext(Dispatchers.IO) {
             try {
                 val prefs = activity.getSharedPreferences(AI_SETTINGS_PREFERENCES, 0)
                 val current = readAiAssistantSettings(prefs)
@@ -26,26 +31,23 @@ object ShiroChat {
                 val setup = aiCheckedSetup(settings, provider)
                 val selected = saved.firstOrNull { it.checkedSetup == setup }
                 if (!settings.enabled || selected == null || chatCompletionsUrl(settings.baseUrlFor(provider)) == null) {
-                    call.resolve(JSObject().put("error", "setup"))
-                    return@launch
+                    return@withContext JSObject().put("error", "setup")
                 }
                 // Refuse a stale dialog if the destination changed in the full assistant.
                 val fingerprint = MessageDigest.getInstance("SHA-256")
                     .digest((provider.key + "\n" + setup + "\n" + selected.id).toByteArray())
                     .joinToString("") { "%02x".format(it) }
-                if (call.getBoolean("status", false) == true) {
+                if (data.optBoolean("status", false) == true) {
                     val result = JSObject()
                     result.put("provider", activity.getString(provider.labelRes))
                     result.put("model", settings.modelFor(provider))
                     result.put("destination", fingerprint)
-                    call.resolve(result)
-                    return@launch
+                    return@withContext result
                 }
-                if (call.getString("destination") != fingerprint) {
-                    call.resolve(JSObject().put("error", "setup"))
-                    return@launch
+                if (data.optString("destination") != fingerprint) {
+                    return@withContext JSObject().put("error", "setup")
                 }
-                val incoming = requireNotNull(call.data.optJSONArray("messages"))
+                val incoming = requireNotNull(data.optJSONArray("messages"))
                 require(incoming.length() in 2..10 && incoming.length() % 2 == 0)
                 val turns = (0 until incoming.length()).map { i ->
                     val role = when {
@@ -59,27 +61,25 @@ object ShiroChat {
                 }
                 val secret = keys.load(provider, selected.id) as? StoredAiKey.Found
                 if (secret == null) {
-                    call.resolve(JSObject().put("error", "setup"))
-                    return@launch
+                    return@withContext JSObject().put("error", "setup")
                 }
                 val reply = http.complete(AiChatRequest(
                     baseUrl = settings.baseUrlFor(provider), model = settings.modelFor(provider),
                     apiKey = secret.key, messages = turns, format = provider.format, timeoutMs = 60000L,
                 ))
                 val text = reply.text.replace(secret.key, "…").take(12000)
-                call.resolve(JSObject().put("text", text))
+                JSObject().put("text", text)
             } catch (e: AiChatException) {
                 val code = when (e.kind) {
                     AiErrorKind.NO_KEY, AiErrorKind.INVALID_KEY, AiErrorKind.KEY_UNREADABLE -> "setup"
                     AiErrorKind.RATE_LIMITED, AiErrorKind.NO_CREDIT -> "quota"
                     else -> "failed"
                 }
-                call.resolve(JSObject().put("error", code))
+                JSObject().put("error", code)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                call.resolve(JSObject().put("error", "failed"))
+                JSObject().put("error", "failed")
             }
         }
-    }
 }

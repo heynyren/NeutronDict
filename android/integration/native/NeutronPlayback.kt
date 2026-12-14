@@ -127,7 +127,11 @@ object NeutronPlayback {
         inFlight = false
     }
 
+    private var lastPage = WeakReference<WebView>(null)
+    fun shiroTitle(): String = lastPage.get()?.title.orEmpty().take(200)
+
     @JvmStatic fun apply(view: WebView) {
+        if (lastPage.get() !== view) lastPage = WeakReference(view)
         val task = study
         if (task != null) {
             applyStudy(view, task)

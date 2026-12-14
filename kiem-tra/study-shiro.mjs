@@ -4,7 +4,7 @@ import http from "node:http";
 import path from "node:path";
 import { chromium } from "/opt/node22/lib/node_modules/playwright/index.mjs";
 
-for (const file of ["study-shiro.js","study-shiro.css","study-grammar.js","shiro-chat.css","shiro-chat.js"]) {
+for (const file of ["study-shiro.js","study-shiro.css","study-grammar.js","shiro-chat.css","shiro-chat.js","shiro-follow.js"]) {
   assert.deepEqual(fs.readFileSync("extension/"+file), fs.readFileSync("android/www/"+file));
 }
 const root=path.resolve("android/www");
@@ -70,6 +70,7 @@ try {
       json:{choices:[{message:{content:answer}}]}});
   });
   const tap=id=>p.locator(id).click();
+  assert.ok(await p.locator("#shiroFollow").isHidden(),"single Shiro during study");
   const pet="#stShiro .st-mascot";
   const chat=p.locator("#shiroChat");
   await tap(pet);
@@ -168,6 +169,24 @@ try {
   assert.equal(await p.locator("#stShiro").evaluate(h=>h.getAnimations({subtree:true}).length),0);
   await p.evaluate(()=>{ketThucSom();Chu.dat("vi");});
   assert.ok(await p.locator("#stShiro").isHidden());
+  await tap("#navLookup");
+  await p.locator(".word-title").first().waitFor();
+  await tap("#shiroFollow");
+  assert.ok(await p.locator("#scWord").isChecked());
+  const preview=await p.locator("#scExcerpt").innerText();
+  assert.ok(preview.length>1);
+  await shot("follow-feed");
+  await p.locator("#scAsk").fill("Giải thích");
+  await tap("#scSend");
+  await p.waitForFunction(()=>document.querySelector("#scMessages").children.length===3);
+  assert.ok(sent[3].body.messages[1].content.includes(preview));
+  await tap("#scClose");
+  await tap("#navSettings");
+  await tap("#shiroFollow");
+  assert.ok(await p.locator("#scExcerpt").isHidden());
+  assert.ok(await p.locator("#scWord").isHidden());
+  assert.equal(await p.locator("#scMessages").locator("div").count(),1);
+  await tap("#scClose");
   assert.deepEqual(errors,[]);
   console.log("Notebook Shiro: visual feedback, audio priority, mute, languages and reduced motion OK");
 } finally { await b.close();server.close(); }

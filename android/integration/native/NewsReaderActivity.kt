@@ -226,6 +226,29 @@ class NewsReaderActivity : ComponentActivity() {
                 }, { readerText(true) })
             }
         }
+        ShiroCompanion("n4", currentUrl, language) { show ->
+            val generation = navigation
+            val selected = state?.optString("word").orEmpty()
+            if (selected.isNotBlank()) show(selected)
+            else page.evaluateJavascript("""(function(){
+                const chosen=String(window.getSelection()||'').trim();
+                if(chosen)return chosen.slice(0,900);
+                const body=document.querySelector('[itemprop="articleBody"],article,main') || document.body;
+                let best='',distance=Infinity;
+                for(const p of body.querySelectorAll('p,blockquote,h2,li,pre')){
+                  const r=p.getBoundingClientRect();
+                  if(!r.height||r.bottom<=0||r.top>=innerHeight||p.closest('nav,footer,form,aside,[contenteditable]'))continue;
+                  const d=Math.abs((r.top+r.bottom)/2-innerHeight*.45);
+                  if(d<distance&&p.innerText.trim()){distance=d;best=p.innerText.trim();}
+                }
+                return best.slice(0,900);
+            })()""") { raw ->
+                if (generation == navigation && !isFinishing && !isDestroyed) {
+                    val excerpt = runCatching { JSONTokener(raw).nextValue() as? String }.getOrNull()
+                    show(excerpt?.takeIf { it.isNotBlank() } ?: pageTitle)
+                }
+            }
+        }
         if (state != null) {
             val word = state.optString("word")
             val lang = state.optString("language", language).substringBefore('-').lowercase()

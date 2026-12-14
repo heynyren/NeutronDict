@@ -311,6 +311,17 @@ patch(dual / "ui/StudyPlayback.kt",
 patch(dual / "MainActivity.kt",
       "        super.onStop()",
       "        super.onStop()\n        if (!isChangingConfigurations) com.kienhoang.dualsubreplay.ui.NeutronPlayback.interruptStudy()")
+# Resolve the active row on tap. Never export cookies, URLs, or the entire transcript.
+patch(appui, "    if (showQuickSettings) {", """    if (!nativeDialogVisible && !NeutronPlayback.activeStudy()) {
+        ShiroCompanion("n2", state.activeVideoId.orEmpty(), state.resolvedSourceLanguage.orEmpty()) { show ->
+            val line = state.segments.getOrNull(state.currentIndex)
+            val title = NeutronPlayback.shiroTitle()
+            show(if (state.activeVideoId != null && line != null)
+                listOfNotNull(line.originalText, line.translatedText).joinToString(" · ")
+                else title)
+        }
+    }
+    if (showQuickSettings) {""")
 # Hide learning captions temporarily; do not change the user's saved settings.
 patch(dual / "ui/DualSubApp.kt",
       "val tracksVisible = state.showOriginal() || state.showTranslation()",

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RaKuLanG — Nhật, Anh, Trung – Việt",
-  "version": "4.54.0",
+  "version": "4.55.0",
   "description": "Tra từ Nhật, Anh, Trung trên web và PDF, học qua phụ đề, sổ tay, ôn tập SRS và luyện thi JLPT.",
   "permissions": [
     "contextMenus",
@@ -15,10 +15,6 @@
     "audioCapture",
     "unlimitedStorage",
     "offscreen"
-  ],
-  "optional_host_permissions": [
-    "https://generativelanguage.googleapis.com/*",
-    "https://openrouter.ai/*"
   ],
   "host_permissions": [
     "https://api.dictionaryapi.dev/*",
@@ -60,7 +56,8 @@
         "cat-cau.js",
         "hoi-gemini.js",
         "pos-core.js",
-        "phu-de.js"
+        "phu-de.js",
+        "shiro-page.js"
       ],
       "run_at": "document_idle"
     },
@@ -74,6 +71,9 @@
       "world": "MAIN",
       "run_at": "document_start"
     }
+  ],
+  "web_accessible_resources": [
+    {"resources":["jlpt/shiro-n2-small.webp","jlpt/shiro-n4-small.webp"],"matches":["https://*/*","http://*/*"]}
   ],
   "commands": {
     "_execute_action": {

@@ -72,6 +72,11 @@ try{
  assert.doesNotMatch(await p.evaluate(()=>window.assistant.context),/tự viết|srs|due/);
  await p.locator(".word-title").click();
  await p.waitForSelector("#result li");
+ await p.locator("#shiroFollow").tap();
+ await p.locator("#scExcerpt").waitFor();
+ assert.match(await p.locator("#scExcerpt").innerText(),/樱花/);
+ assert.doesNotMatch(await p.locator("#scExcerpt").innerText(),/tự viết|srs|due/);
+ await p.locator("#scClose").click();
  await p.locator("#result .ask-word").click();
  assert.match(await p.evaluate(()=>window.assistant.context),/tra thử/);
  assert.equal(await p.locator("#q").inputValue(),"樱花");

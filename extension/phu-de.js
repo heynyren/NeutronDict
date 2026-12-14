@@ -2540,6 +2540,16 @@
     if (r && typeof r.ytCoChu === "number" && CO_CHU[r.ytCoChu]) S.co = r.ytCoChu;
   });   // đọc được thì tốt, không thì dùng cỡ mặc định
 
+  // In the extension's isolated world only. Consult the same timed lines as the transcript panel.
+  globalThis.rakuShiroCaption = () => {
+    const player = video();
+    if (!player || !S.v || S.v !== maVideo() || dangQuangCao()) return "";
+    const i = timCau(player.currentTime);
+    const row = S.cau[i];
+    if (!row || player.currentTime - row.t > 15) return "";
+    return row.s;
+  };
+
   function maVideo() {
     if (location.pathname !== "/watch") return "";
     return new URLSearchParams(location.search).get("v") || "";

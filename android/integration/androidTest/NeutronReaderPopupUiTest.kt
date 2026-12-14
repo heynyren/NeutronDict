@@ -24,6 +24,18 @@ import org.junit.Test
 
 class NeutronReaderPopupUiTest {
     @get:Rule val compose=createComposeRule()
+    @Test fun shiroReadsOnlyOnTapAndShowsPreviewWithoutAKey() {
+        var reads=0
+        compose.setContent { DualSubTheme {
+            ShiroCompanion("n4","fixture","ja") { show -> reads++;show("春の朝です。 https://example.org/not-shared") }
+        } }
+        compose.onNodeWithTag("shiro_companion").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(0,reads) }
+        compose.onNodeWithTag("shiro_companion").performClick()
+        compose.waitUntil(10000) { compose.onAllNodesWithTag("shiro_preview").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("shiro_preview").assertTextEquals("春の朝です。")
+        compose.runOnIdle { assertEquals(1,reads) }
+    }
     private fun twoSteps(light:Boolean) {
         studyPreferences(InstrumentationRegistry.getInstrumentation().targetContext).edit()
             .putString(APP_COLOR_THEME_PREFERENCE,if(light)"light" else "deep_teal").commit()
