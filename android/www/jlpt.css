@@ -1097,3 +1097,4 @@ body:has(.jl-bd.dang-thoai) #shiroFollow {visibility:hidden}
 .jl-live.dang-thoai ~ .jl-thoai .jl-nv-canh {width:56px;height:56px;border-radius:50%;background:#d8e9fa;overflow:hidden}
 .jl-live.dang-thoai ~ .jl-thoai .jl-nv-ten {display:none}
 .jl-live.dang-thoai ~ .jl-thoai .jl-bong {min-height:0}
+.jl-world[hidden] {display:none}

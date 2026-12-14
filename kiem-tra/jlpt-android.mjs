@@ -134,6 +134,7 @@ try {
   await p.tap(".jl-to-nut .jl-btn:not(.chinh)");     // làm bài ngay
   await p.waitForSelector(".jl-lua, .jl-thoai");
   if (await p.$(".jl-thoai")) { await p.tap(".jl-thoai .jl-btn"); await p.waitForSelector(".jl-lua"); }   // lời thoại đầu chương
+  soat("Tạm dừng bản đồ dưới màn làm bài",await p.evaluate(()=>document.querySelector(".jl-world")?.hidden===true));
   soat("đang chơi: màn chơi phủ kín, thanh tab dưới không đè lên", await p.evaluate(() => { const r = document.querySelector(".jl-chay").getBoundingClientRect(); const nav = getComputedStyle(document.querySelector(".jl-chay")).zIndex; return r.height >= innerHeight - 2 && Number(nav) > 60; }));
   const tong = await p.evaluate(() => Number(document.querySelector(".jl-chay-tieu").textContent.split("/")[1]));
   for (let i = 0; i < tong; i++) {

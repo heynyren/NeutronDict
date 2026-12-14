@@ -139,7 +139,7 @@ function create(map,host,id,chapters,translate,art,progress){
   return {
     open,close,
     move(u){route=Math.max(0,Math.min(count-1,u-.12));if(!dlg.open)target();},
-    pause(v){asleep=v;renderer?.pause(v);},
+    pause(v){asleep=v;canvas.hidden=v;renderer?.pause(v);},
     destroy(){
       disposed=true;close();canvas.removeEventListener("webglcontextlost",lost);
       renderer?.destroy();canvas.remove();

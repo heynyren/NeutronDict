@@ -408,7 +408,7 @@ function world(T,canvas,id,last){
     const running=sin(t*10.8),u=party>0?1-party/3.6:0;
     const hop=party>0?Math.pow(Math.abs(sin(PI*u*6)),1.3):0;
     angle+=(walking*PI-angle)*Math.min(1,dt*8);
-    hero.position.set((cinema?0:-Math.min(.9,camera.aspect*1.18))+.067*walking*running,
+    hero.position.set((cinema||camera.aspect>1.15?0:-Math.min(.9,camera.aspect*1.18))+.067*walking*running,
       (sea?.59+.11*sin(t*1.8):.059)+hop*.45,z+dist-5.58);
     hero.rotation.y=angle+.135*sin(t*.9)+(party>0?PI*2*(u-sin(u*2*PI)/(2*PI)):0);
     hero.rotation.x=sea?.31+walking*.63:-.08;
@@ -454,7 +454,10 @@ function world(T,canvas,id,last){
     canvas.dataset.chapter=String(Math.round(pos));
     canvas.classList.add("ready");
     force=false;party=Math.max(0,party-dt);
-    if(!still)schedule();
+    // On slow devices let the map settle after walking. Drag, taps, and the full
+    // exploration view still animate, while reading text no longer burns GPU time.
+    const resting=!cinema&&quality<.7&&pos===goal&&walking<.001&&party===0;
+    if(!still&&!resting)schedule();
   }
   function refresh(){force=true;schedule();}
   const size=new ResizeObserver(refresh);size.observe(canvas);

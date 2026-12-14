@@ -1,4 +1,4 @@
-# RaKuLanG 4.57.0
+# RaKuLanG 4.57.1
 
 ## Đi cùng Shiro
 

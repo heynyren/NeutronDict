@@ -216,7 +216,7 @@
 
   /** Gọi mỗi lần người dùng mở màn này (dữ liệu có thể vừa được đồng bộ từ máy khác). */
   async function lamMoi(chiKhiDoi) {
-    gioi?.journey?.pause(false);
+    gioi?.journey?.pause(!!chay);
     if (!A) return;
     const truoc = banGhi, dangGhi = luuDang > 0;
     const fresh = TD.chuan(await A.doc());
@@ -225,7 +225,7 @@
     td = next;
     veNutNhac();
     // Chỉ gộp dữ liệu khi đang làm bài/đọc thoại; giữ nguyên câu và popup đang xem.
-    if (luuDang || chay || root.querySelector(".jl-thoai, .jl-lop")) return;
+    if (luuDang || chay || root.querySelector(".jl-thoai, .jl-lop, .jl-voyage[open]")) return;
     if (monId && mon && mon.uiLanguage !== goc.Chu?.dang()) return moMon(monId);
     if (monId && mon) { veBanDo(false); capNhatNhac(); } else veChonMan();
   }
@@ -922,6 +922,8 @@
   }
 
   function khungChay() {
+    // Keep the map mounted for returning learners, but stop its GPU loop under the lesson.
+    gioi?.journey?.pause(true);
     const o = el("div", "jl-chay" + (["kaiwa","n4","n5"].includes(monId) ? " jl-kaiwa" : ""));
     const th = TH.MON[monId];
     o.style.setProperty("--m1", th.mau[0]); o.style.setProperty("--m2", th.mau[1]);
