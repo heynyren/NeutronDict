@@ -1,0 +1,38 @@
+name: JLPT audio library
+on:
+  workflow_dispatch:
+    inputs:
+      n1:
+        description: Google Drive file ID of the N1 archive
+        required: true
+      n2:
+        description: Google Drive file ID of the N2 archive
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify both sources and all audio tracks
+        env:
+          N1: ${{ inputs.n1 }}
+          N2: ${{ inputs.n2 }}
+        run: python3 cong-cu/jlpt-bank/media.py "$RUNNER_TEMP/jlpt"
+      - name: Publish verified tracks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=jlpt-audio-v1
+          gh release view "$tag" >/dev/null || gh release create "$tag" --target "$GITHUB_SHA" --latest=false \
+            --title 'RaKuLanG · JLPT Audio 1' --notes 'N1 · N2 · Kaiwa. Audio for the RaKuLanG study library.'
+          cd "$RUNNER_TEMP/jlpt/tracks"
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > ../existing
+          for track in *; do
+            grep -Fxq "$track" ../existing || echo "$track"
+          done | xargs -r -n 16 gh release upload "$tag" -R "$GITHUB_REPOSITORY"
