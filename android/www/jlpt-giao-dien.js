@@ -258,6 +258,7 @@
     dau.appendChild(t);
     dau.appendChild(thongKe());
     o.appendChild(dau);
+    if (goc.JlptBank) o.appendChild(goc.JlptBank.entry());
 
     const ds = el("div", "jl-the-ds");
     let thuTu = 0;
@@ -1353,6 +1354,7 @@
 
   /** Nút Quay lại của Android: đóng lớp trên cùng; trả true nếu đã xử lý. */
   function quayLai() {
+    if (goc.JlptBank?.goBack()) return true;
     if (!root) return false;
     if(root.querySelector(".jl-voyage[open]")){gioi?.journey?.close();return true;}
     const h = root.querySelector(".jl-hoi");
@@ -1369,7 +1371,7 @@
   goc.JlptUI = {
     khoi, lamMoi, moMon, quayLai,
     /** Rời khỏi chế độ (đổi tab): dừng nhạc nền. Quay lại thì `lamMoi` bật tiếp. */
-    tamDung() { gioi?.journey?.pause(true); if (NH) NH.tat(); try { if (A && A.toanMan) A.toanMan(false); } catch (e) { /* tuỳ chọn */ } },
+    tamDung() { goc.JlptBank?.close(); gioi?.journey?.pause(true); if (NH) NH.tat(); try { if (A && A.toanMan) A.toanMan(false); } catch (e) { /* tuỳ chọn */ } },
     /** Dùng trong test: chỉ số lựa chọn đúng của câu đang hiện. */
     dapAnDung() { return chay && chay.de[chay.iQ] ? chay.de[chay.iQ].dung : -1; },
     trangThai() { return { monId, soChang: chang.length, chay: !!chay, td }; }

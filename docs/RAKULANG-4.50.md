@@ -1,4 +1,10 @@
-# RaKuLanG 4.57.5
+# RaKuLanG 4.58.0
+
+## Kho học liệu tiếng Nhật
+
+Trong **JLPT → Kho học liệu**, chọn đề N1 hoặc N2 rồi lọc theo **Chữ và từ vựng**, **Ngữ pháp**, **Đọc hiểu** hoặc **Nghe hiểu**. Bấm vào lựa chọn để kiểm tra đáp án. Bài luyện trong kho không thay đổi điểm hành trình. Dùng danh sách đầu tiên để chọn bài đọc, tra từ theo sách, mở hội thoại hoặc luyện nói.
+
+Chữ và hình ảnh có sẵn khi mất mạng. Để nghe ngoại tuyến, chọn ZIP gốc N1 hoặc N2 ở cuối màn hình cho phiên hiện tại. Khi có mạng, app có thể phát trực tiếp từ GitHub. Một số nội dung cần đối chiếu nguồn đã được đánh dấu trong bài.
 
 ## Dịch hai chiều
 

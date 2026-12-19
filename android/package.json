@@ -1,6 +1,6 @@
 {
   "name": "neutrondict-app",
-  "version": "4.57.5",
+  "version": "4.58.0",
   "description": "NeutronDict — tra từ Nhật, Anh, Trung – Việt, sổ tay và học SRS trên Android",
   "private": true,
   "scripts": {
