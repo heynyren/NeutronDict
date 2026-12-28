@@ -59,8 +59,7 @@ async function exam(p,name,read) {
  assert.deepEqual(await read("jlpt"),before);
  await primary.click();
  await p.locator(isAndroid?"#navNotebook":"#pageList").click();
- const section=p.locator("details").filter({hasText:unit.title}).first();
- await section.locator("summary").click();
+ const section=p.locator(".je-context").filter({hasText:unit.title}).first();
  await section.locator(".je-review").click();
  await p.locator(".je .je-correct").waitFor();
  await p.locator(".je .jb-nav button").click();

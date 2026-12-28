@@ -182,7 +182,12 @@
       if (modal !== view.dialog) return;
       const q = unit.questions.find(x=>x.id===record.id);
       renderQuestion(view.body,unit,q,true);
-      if (reveal) explain(view.body,record);
+      if (reveal) {
+        explain(view.body,record);
+        if (q.passage || unit.groups[q.group].supplement?.length) {
+          view.body.querySelector(".je-wrong").scrollIntoView({block:"center"});
+        }
+      }
       else view.footer.append(button(t("answer"),()=>{
         view.footer.replaceChildren();
         explain(view.body,record);
@@ -201,12 +206,13 @@
   }
   function context(container,it) {
     const record = it.jlptExam;
-    fold(container,t("details")+" · "+record.title,box=>{
-      box.classList.add("je-context");
-      if (record.context !== record.prompt) box.append(paragraph(record.context));
-      explain(box,record);
-      box.append(button(t("view"),()=>reviewQuestion(record,true),"je-review"));
-    });
+    const box = node("div","je-context");
+    box.append(node("small","",t("details")+" · "+record.title));
+    if (record.context !== record.prompt) box.append(paragraph(record.context));
+    if (record.translation) box.append(paragraph(record.translation));
+    box.append(node("p","je-wrong",t("picked")+" · "+record.picked));
+    box.append(button(t("view"),()=>reviewQuestion(record,true),"je-review"));
+    container.append(box);
   }
   async function open(saveExam) {
     const view = frame(t("title"));
