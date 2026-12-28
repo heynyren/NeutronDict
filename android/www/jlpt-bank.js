@@ -133,7 +133,7 @@
     if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("")!==c.sha256)throw Error(t("wrong"));
     return slice.slice(0,slice.size,c.track.endsWith(".m4a")?"audio/mp4":"audio/mpeg");
   }
-  function play(box,cid) {
+  function play(box,cid,segment) {
     if(!cid)return;
     const row=node("div","jb-play"),slot=node("span");
     const start=button("▶  "+t("play"),async()=>{
@@ -144,9 +144,11 @@
         const base=(await load("index")).media;
         if(ticket!==playId || !row.isConnected)return;
         const a=player=node("audio");a.controls=true;a.preload="metadata";
-        const from=local?0:c.start, to=local?null:c.end;
+        const baseTime=local?0:c.start;
+        const from=baseTime+(segment?.start || 0);
+        const to=segment?.end ? baseTime+segment.end : (local?null:c.end);
         const fragment=to?"#t="+from+","+to:"";
-        a.src=local?(objectURL=URL.createObjectURL(local)):base+c.track+"?bank=1"+fragment;
+        a.src=(local?(objectURL=URL.createObjectURL(local)):base+c.track+"?bank=1")+fragment;
         a.ontimeupdate=()=>{if(to && a.currentTime>=to)a.pause();};
         a.onplay=()=>{if(to && (a.currentTime<from-.08 || a.currentTime>=to-.03))a.currentTime=from;};
         slot.replaceChildren(a);
@@ -273,6 +275,24 @@
     }
     if(u.data)breakdown(box,u.data);
   }
+  function offlinePicker() {
+    const offline=node("div","jb-offline");
+    const pick=node("input");pick.type="file";pick.multiple=true;pick.accept=".zip";pick.hidden=true;
+    const status=node("span");
+    const offlineButton=button(t("offline"),()=>pick.click());
+    offline.append(offlineButton,pick,status);
+    pick.onchange=async()=>{
+      const info=await load("archives");
+      for(const file of pick.files) {
+        const key=Object.keys(info).find(k=>info[k].size===file.size);
+        if(!key){status.textContent=t("wrong");return;}
+        originals[key]=file;
+      }
+      status.textContent=Object.keys(originals).join(" · ").toUpperCase();
+    };
+    status.textContent=Object.keys(originals).join(" · ").toUpperCase();
+    return offline;
+  }
   function open() {
     close();
     const modal=dialog=node("dialog","jb");
@@ -294,21 +314,7 @@
     const book=selector([""],"words");book.hidden=true;
     const search=node("input");search.type="search";search.oninput=refresh;
     filters.append(search);
-    const offline=node("div","jb-offline");
-    const pick=node("input");pick.type="file";pick.multiple=true;pick.accept=".zip";pick.hidden=true;
-    const status=node("span");
-    const offlineButton=button(t("offline"),()=>pick.click());
-    offline.append(offlineButton,pick,status);
-    pick.onchange=async()=>{
-      const info=await load("archives");
-      for(const file of pick.files) {
-        const key=Object.keys(info).find(k=>info[k].size===file.size);
-        if(!key){status.textContent=t("wrong");return;}
-        originals[key]=file;
-      }
-      status.textContent=Object.keys(originals).join(" · ").toUpperCase();
-    };
-    status.textContent=Object.keys(originals).join(" · ").toUpperCase();
+    const offline=offlinePicker();
     let seq=0, currentKind, scroll=0;
     async function show(row) {
       const ticket=++seq;
@@ -369,5 +375,5 @@
     const text=node("span");text.append(node("strong","",t("library")),node("small","",t("caption")));
     b.append(node("b","","本"),text,node("span","","›"));return b;
   }
-  globalThis.JlptBank={list,load,findWords,quiz,open,close,goBack,entry};
+  globalThis.JlptBank={view:{t,node,button,paragraph,fold,img,play,stop,transcript,passage,offlinePicker},list,load,findWords,quiz,open,close,goBack,entry};
 })();

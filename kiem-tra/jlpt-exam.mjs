@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+
+const source = name => readFileSync("extension/"+name,"utf8");
+const read = name => JSON.parse(source("jlpt/bank/"+name+".json"));
+const app = vm.createContext({});
+for (const file of ["jlpt-exam.js","jlpt-bank.js","jlpt-giao-dien.js","jlpt-bank.css"]) {
+  assert.equal(source(file),readFileSync("android/www/"+file,"utf8"),file);
+}
+for (const file of ["jlpt-bank.js","jlpt-exam.js"]) vm.runInContext(source(file),app);
+const {grade,mistake,save} = app.JlptExam;
+const papers = read("index").items.filter(row=>row.kind==="exam");
+const keys = new Set();
+let skipped = 0;
+for (const row of papers) {
+  const paper = read(row.id);
+  const answers = Object.fromEntries(paper.questions.map(q=>[q.id,q.answer]));
+  const perfect = grade(paper,answers);
+  assert.equal(perfect.correct,perfect.questions.length);
+  assert.equal(perfect.wrong.length,0);
+  const empty = grade(paper,{});
+  assert.equal(empty.blank.length,perfect.correct);
+  assert.equal(empty.wrong.length,0);
+  skipped += paper.questions.length-perfect.correct;
+  const notebook = {};
+  for (const q of perfect.questions) {
+    const wrong = q.answer%q.options.length+1;
+    const record = mistake(paper,q,wrong);
+    assert.ok(record.prompt && record.context && record.answer!==record.picked,q.id);
+    assert.equal(save(notebook,[record]),1);
+    const key = "javi:jlpt-exam/"+q.id;
+    assert.ok(!keys.has(key));
+    keys.add(key);
+    const item = notebook[key];
+    assert.equal(item.jlptExam.paper,paper.id);
+    assert.ok(item.word.length && item.means.length);
+    item.note = "keep";
+    item.duong = {nhin:{lv:4}};
+    save(notebook,[record]);
+    assert.equal(notebook[key].note,"keep");
+    assert.equal(notebook[key].duong.nhin.lv,4);
+    notebook[key].del = true;
+    assert.equal(save(notebook,[record]),0);
+    assert.equal(notebook[key].del,true);
+  }
+  assert.equal(Object.keys(notebook).length,perfect.correct);
+}
+assert.equal(keys.size+skipped,6240);
+console.log(papers.length,"papers,",keys.size,"gradable questions,",skipped,"excluded.");

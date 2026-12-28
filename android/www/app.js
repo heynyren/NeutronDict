@@ -1986,6 +1986,7 @@ window.ChamVuot.nutQuayLai(() => {
   // Ảnh nằm trên cùng nên đóng trước tiên — nó mở được từ ngay trong phiếu sửa,
   // đóng phiếu trước thì ảnh vẫn phủ kín màn và người dùng vẫn kẹt.
   if (dongAnhXem()) return true;
+  if (window.JlptExam?.goBack()) return true;
   if (manHienTai === "Jlpt" && window.JlptUI && window.JlptUI.quayLai()) return true;
   /*
    * Có gì đang mở đè lên thì đóng cái đó trước, đúng như người ta mong đợi.
@@ -2044,6 +2045,11 @@ function moJlpt() {
       readN2Receipt: () => Store.get("n2GoalReceipt"),
       ghi: ghiTienDoJlpt,
       onWeak: luuTheYeuJlpt,
+      saveExam: async mistakes => {
+        const count = await capNhat(nb => window.JlptExam.save(nb, mistakes));
+        if (count) syncSoon();
+        return count;
+      },
       taiMon: course => window.JlptLanguage.read(course, async id => {
         const r = await fetch("jlpt/" + id + ".json");
         if (!r.ok) throw new Error("jlpt " + id);
@@ -3693,7 +3699,7 @@ function veLoNb(lai) {
 
 /** Dựng DOM cho MỘT mục sổ tay. */
 function veHangNb(it, decks, activeDecks, now) {
-  const row = el("div", "entry" + (it.kind === "sent" ? " sent" : "") + (it.dict === "kanji" ? " kanji" : "")
+  const row = el("div", "entry" + (it.kind === "sent" || it.jlptExam ? " sent" : "") + (it.dict === "kanji" ? " kanji" : "")
     + (chonNb.has(it.key) ? " chon" : ""));
   row.dataset.key = it.key;
   // Ô chọn thay cho nút xoá từng mục: tích một hoặc nhiều từ rồi xoá một lượt.
@@ -3757,6 +3763,7 @@ function veHangNb(it, decks, activeDecks, now) {
   // Ngữ cảnh + bản dịch NGAY SAU nghĩa.
   const ngc = khoiNguCanh(it, false);
   if (ngc) body.appendChild(ngc);
+  if (it.jlptExam) window.JlptExam.context(body, it);
   if (coGhiChu(it)) body.appendChild(khoiGhiChu((it.note || "").trim(), it.hoiAi));
   if (it.anh && it.anh.length) {
     const hangAnh = el("div", "anh-hang");
@@ -4576,8 +4583,9 @@ function showCard(giuLat, xem) {
   if (laDien) veBaiDien(it, de);
 
   veTienTrinh(it);
-  $("stCard").className = "studycard" + (it.kind === "sent" ? " sent" : "") + (it.dict === "kanji" ? " kanji" : "");
+  $("stCard").className = "studycard" + (it.kind === "sent" || it.jlptExam ? " sent" : "") + (it.dict === "kanji" ? " kanji" : "");
   $("stWord").textContent = it.word;
+  if (it.jlptExam) window.JlptExam.reviewButton($("stWord"), it);
   $("stWord").className = "cw" + (laNhat() ? " ja" : "");
   renderStudyFav(it);
 
@@ -4925,6 +4933,7 @@ function revealCard() {
     const ngc = khoiNguCanh(it, true);
     if (ngc) $("stMean").appendChild(ngc);
   }
+  if (it.jlptExam) window.JlptExam.context($("stMean"), it);
   // Ghi chú riêng chỉ hiện SAU khi lật thẻ — nó thường chứa luôn đáp án.
   $("stMyNote").innerHTML = "";
   if (coGhiChu(it)) $("stMyNote").appendChild(khoiGhiChu((it.note || "").trim(), it.hoiAi));

@@ -13,6 +13,87 @@ const server=createServer((req,res)=>{
 });await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const ctx=await chromium.launchPersistentContext(profile,{headless:true,channel:"chromium",viewport:{width:1280,height:900},args:["--disable-extensions-except="+extension,"--load-extension="+extension]});
 let browser;
+async function exam(p,name,read) {
+ const isAndroid=name==="android";
+ const level=isAndroid?"N1":"N2";
+ const before=await read("jlpt");
+ p.on("dialog",dialog=>dialog.accept());
+ const enter=()=>p.locator(".je-entry").click();
+ const choose=p.locator(".je .jb-option");
+ const primary=p.locator(".je-footer .je-primary");
+ await enter();
+ await p.locator(".je-levels button",{hasText:level}).click();
+ assert.equal(await p.locator(".je-paper option").count(),isAndroid?28:32);
+ const paper=await p.locator(".je-paper").inputValue();
+ const unit=JSON.parse(readFileSync(join(extension,"jlpt/bank",paper+".json")));
+ const [first,second]=unit.questions;
+ await primary.click();
+ await choose.first().waitFor();
+ await choose.nth(first.answer%first.options.length).click();
+ await p.locator(".je-footer button").nth(1).click();
+ await choose.nth(second.answer%second.options.length).click();
+ await choose.nth(second.answer-1).click();
+ assert.equal(await p.locator(".je .jb-good,.je .jb-bad,.je .jb-card summary").count(),0);
+ await p.locator(".je .jb-nav button").click();
+ await enter();
+ await primary.click();
+ await p.locator(".je .jb-option[aria-pressed=true]").waitFor();
+ assert.equal(await choose.nth(second.answer-1).getAttribute("aria-pressed"),"true");
+ await primary.click();
+ await p.locator(".je .jb-offline").waitFor();
+ await primary.click();
+ await p.locator(".je-media .jb-play").waitFor();
+ const listening=unit.questions.find(q=>q.skill==="listening");
+ await choose.nth(listening.answer%listening.options.length).click();
+ await primary.click();
+ await p.locator(".je-score").waitFor();
+ await p.waitForFunction(()=>!localStorage.getItem("rakulang.jlpt.exam.v1"));
+ const nb=await read("notebook");
+ assert.equal(Object.keys(nb).filter(k=>k.startsWith("javi:jlpt-exam/")).length,2);
+ for (const q of [first,listening]) {
+  const record=nb["javi:jlpt-exam/"+q.id].jlptExam;
+  assert.equal(record.paper,paper);
+  assert.equal(record.prompt,q.prompt.replaceAll("**","").trim());
+  assert.notEqual(record.answer,record.picked);
+ }
+ assert.deepEqual(await read("jlpt"),before);
+ await primary.click();
+ await p.locator(isAndroid?"#navNotebook":"#pageList").click();
+ const section=p.locator("details").filter({hasText:unit.title}).first();
+ await section.locator("summary").click();
+ await section.locator(".je-review").click();
+ await p.locator(".je .je-correct").waitFor();
+ await p.locator(".je .jb-nav button").click();
+ // Resume after time runs out, then simulate a transient failed notebook write.
+ await p.locator(isAndroid?"#navJlpt":"#jlpt").click();
+ await p.evaluate(({paper,id,pick})=>{
+   localStorage.setItem("rakulang.jlpt.exam.v1",JSON.stringify({
+     id:paper,part:0,deadline:Date.now()-1,pos:0,answers:{[id]:pick}
+   }));
+ },{paper,id:first.id,pick:first.answer%first.options.length+1});
+ await enter();
+ await p.locator(".je .jb-offline").waitFor();
+ await primary.click();
+ await p.locator(".je-media .jb-play").waitFor();
+ await p.locator(".je .jb-nav button").click();
+ await p.evaluate(()=>{
+   const key="rakulang.jlpt.exam.v1";
+   const draft=JSON.parse(localStorage.getItem(key));
+   draft.deadline=Date.now()-1;
+   localStorage.setItem(key,JSON.stringify(draft));
+   const save=JlptExam.save;
+   JlptExam.save=()=>{JlptExam.save=save;throw Error("simulated write failure");};
+ });
+ await enter();
+ await p.locator(".je-score").waitFor();
+ await primary.waitFor();
+ assert.ok(await p.evaluate(()=>localStorage.getItem("rakulang.jlpt.exam.v1")));
+ await primary.click();
+ await p.waitForFunction(()=>!localStorage.getItem("rakulang.jlpt.exam.v1"));
+ assert.equal(Object.keys(await read("notebook")).filter(k=>k.startsWith("javi:jlpt-exam/")).length,2);
+ await primary.click();
+ console.log(name,level,"exam notebook, timeout, retry OK");
+}
 async function exercise(p,name,open,read){
  const errors=[];
  p.setDefaultTimeout(12500);
@@ -76,6 +157,7 @@ async function exercise(p,name,open,read){
  assert.equal(await p.evaluate(()=>JlptUI.quayLai()),true);
  assert.equal(await p.locator("dialog.jb").count(),0);
  assert.deepEqual(await read("jlpt"),before);
+ await exam(p,name,read);
  assert.deepEqual(errors,[]);
  console.log(name,"bank OK");
 }

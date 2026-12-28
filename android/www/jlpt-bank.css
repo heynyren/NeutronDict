@@ -1,8 +1,8 @@
-.jb-entry,.jb button,.jb select,.jb input { font:inherit; color:inherit; cursor:pointer; border:0; }
-.jb-entry { width:100%; display:flex; text-align:left; align-items:center; gap:13px; padding:13px 16px; background:var(--surface-2); border-radius:19px; }
-.jb-entry b { background:var(--accent); color:var(--surface); display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:14px; font-size:22px; }
-.jb-entry small,.jb small { display:block; font-size:13px; color:var(--ink-2); }
-.jb-entry span:last-child { font-size:25px; margin-left:auto; }
+:is(.jb-entry,.je-entry),.jb button,.jb select,.jb input { font:inherit; color:inherit; cursor:pointer; border:0; }
+:is(.jb-entry,.je-entry) { width:100%; display:flex; text-align:left; align-items:center; gap:13px; padding:13px 16px; background:var(--surface-2); border-radius:19px; }
+:is(.jb-entry,.je-entry) b { background:var(--accent); color:var(--surface); display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:14px; font-size:22px; }
+:is(.jb-entry,.je-entry) small,.jb small { display:block; font-size:13px; color:var(--ink-2); }
+:is(.jb-entry,.je-entry) span:last-child { font-size:25px; margin-left:auto; }
 .jb { padding:0; border:1px solid var(--line); background:var(--surface); color:var(--ink); width:min(730px,96vw); max-width:none; height:88dvh; border-radius:22px; overflow:hidden; font:15px/1.55 system-ui,sans-serif; }
 .jb[open] { display:flex; flex-direction:column; }
 .jb::backdrop { background:rgba(8,23,38,.56); }
@@ -12,7 +12,7 @@
 .jb h2 { font-size:18px; margin:0; flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .jb h3 { margin:16px 0 8px; font-size:15px; color:var(--accent); }
 .jb button,.jb select,.jb input { border-radius:12px; padding:9px 12px; background:var(--surface-2); min-height:40px; }
-.jb button:not(:disabled):hover,.jb-entry:hover { background:var(--accent-soft); }
+.jb button:not(:disabled):hover,:is(.jb-entry,.je-entry):hover { background:var(--accent-soft); }
 .jb-nav button:last-child { font-size:23px; line-height:1; }
 .jb-filters { flex-wrap:wrap; padding:5px 14px 12px; }
 .jb-filters>* { flex:1; min-width:0; font-size:14px; padding:8px; }
@@ -51,3 +51,33 @@
 .jb-scroll th { position:sticky; top:0; background:var(--accent); color:white; }
 .jb-scroll td:first-child { min-width:10ch; }
 .jb details details { margin-inline-start:12px; }
+
+/* Timed papers and linked notebook reviews. */
+.je-entry { margin:12px 0 8px; }
+.je-entry b { font-family:serif; }
+.je .je-levels,.je-footer { display:flex; gap:8px; }
+.je .je-levels { margin:12px 0; }
+.je .je-levels button,.je-footer button { flex:1; font-weight:650; }
+.je .je-paper { width:100%; }
+.je .je-clock { font:650 19px/1.3 system-ui; font-variant-numeric:tabular-nums; color:var(--accent); }
+.je .je-score { font-size:23px; }
+.je .je-footer { padding:10px 14px; border-top:1px solid var(--line); }
+.je .je-footer button { padding:8px 4px; font-size:14px; }
+.je button:disabled { opacity:.45; cursor:default; }
+.je button.je-primary,.je button.je-primary:hover,.je button[aria-pressed=true],.je button[aria-pressed=true]:hover {
+  background:var(--accent); color:var(--surface);
+}
+.je .je-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(43px,1fr)); gap:5px; }
+.je .je-grid button { padding:5px; }
+.je .je-grid .je-done { color:var(--accent); font-weight:750; background:var(--accent-soft); }
+.je .je-grid [aria-current=true] { outline:2px solid var(--accent); outline-offset:-2px; }
+.je .je-sheet { margin:0 0 8px; }
+.je .je-media { position:sticky; top:0; background:var(--surface); z-index:1; }
+.je .jb-option { box-sizing:border-box; }
+.je .jb-card { font-size:17px; }
+.je-review { display:block; border:1px solid var(--line); border-radius:12px; padding:8px 12px; font:600 14px/1.4 system-ui; background:var(--surface-2); color:var(--accent); cursor:pointer; margin:8px 0; }
+.studycard .je-review { margin-inline:auto; }
+.je-context { overflow-wrap:anywhere; }
+.je-context p { white-space:pre-wrap; line-height:1.6; }
+.je-correct { color:var(--accent); font-weight:650; }
+.je-wrong { color:var(--ink-2); }
