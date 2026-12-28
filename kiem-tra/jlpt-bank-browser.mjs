@@ -59,6 +59,9 @@ async function exam(p,name,read) {
  await p.locator(".je-audio").waitFor();
  assert.equal(await p.locator(".je .jb-play").count(),0);
  const listening=unit.questions.find(q=>q.skill==="listening");
+ const spoken=unit.questions.filter(q=>q.skill==="listening").findIndex(q=>q.group==="l4");
+ assert.equal(await cards.nth(spoken).locator(".jb-option p").count(),0);
+ assert.ok((await cards.nth(spoken).locator(".je-prompt p").textContent()).length<10);
  if(process.env.EXAM_LIVE) {
    const queue=await p.evaluate(async id=>JlptExam.playlist(await JlptBank.load(id),await JlptBank.load("clips")),paper);
    const clips=await p.evaluate(()=>JlptBank.load("clips"));
@@ -110,7 +113,13 @@ async function exam(p,name,read) {
  await primary.click();
  await p.locator(isAndroid?"#navNotebook":"#pageList").click();
  const section=p.locator(".je-context").filter({hasText:unit.title}).first();
- await section.locator(".je-review").click();
+ await section.locator(".je-retry").click();
+ await p.locator(".je .je-choices button").first().waitFor();
+ assert.equal(await p.locator(".je .je-correct").count(),0);
+ await p.locator(".je .je-choices button").first().click();
+ await p.locator(".je .je-correct").first().waitFor();
+ await p.locator(".je .jb-nav button").click();
+ await section.locator(".je-review:not(.je-retry)").click();
  await p.locator(".je .je-correct").waitFor();
  await p.locator(".je .jb-nav button").click();
  // Resume after time runs out, then simulate a transient failed notebook write.

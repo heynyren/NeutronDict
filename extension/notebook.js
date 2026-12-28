@@ -2263,7 +2263,7 @@ function veHang(it, dks, now) {
 
   const spk = nutIcon("speaker-high", T("Phát âm"), "", 17);
   spk.addEventListener("click", () => speak(it.word, it.audio));
-  head.appendChild(spk);
+  if (it.jlptExam?.skill!=="listening") head.appendChild(spk);
 
   // Ghi âm nằm NGAY CẠNH nút phát âm: nghe mẫu rồi đọc lại là một mạch, tách
   // hai nút ra hai chỗ thì mỗi vòng đọc theo lại phải đi tìm.
@@ -2291,7 +2291,7 @@ function veHang(it, dks, now) {
   body.appendChild(head);
 
   /* --- Hán Việt, nghĩa, ghi chú --- */
-  const hvStr = hanVietOf(it.word);
+  const hvStr = !it.jlptExam && hanVietOf(it.word);
   if (hvStr) body.appendChild(el("div", "hv", T2("Hán Việt: {am}", { am: hvStr })));
   if (it.dict === "kanji") {
     const meta = window.HanTu.META(it.kanji);
@@ -2549,7 +2549,7 @@ function veTienTrinh(it) {
   const dTu = window.Srs.diemTu(it);
   $("stProg").textContent =
     T2("Còn {n} mục · đã xong {xong}", { n: session.queue.length, xong: session.done })
-    + "\u3000·\u3000" + T(window.Srs.TEN_DUONG[it._d || "nhin"] || "")
+    + "\u3000·\u3000" + (it.jlptExam ? "JLPT · "+window.JlptExam.t(it.jlptExam.skill) : T(window.Srs.TEN_DUONG[it._d || "nhin"] || ""))
     + "\u3000·\u3000" + dTu.tong + "/100"
     // Không nói ra thì gặp một từ CHƯA tới hạn, người học tưởng app hỏi lặp.
     // Mốc là `_cum` chứ không phải `_som` nữa: thẻ này tới hạn của CHÍNH NÓ,
@@ -2943,7 +2943,13 @@ function showCard(giuLat, xem) {
 
   $("stCard").className = "studycard" + (it.kind === "sent" || it.jlptExam ? " sent" : "") + (it.dict === "kanji" ? " kanji" : "");
   $("stWord").textContent = it.word;
-  if (it.jlptExam) window.JlptExam.reviewButton($("stWord"), it);
+  $("stSpk").style.display = it.jlptExam?.skill==="listening" ? "none" : "";
+  const revealLabel = $("stReveal").querySelector(".lb");
+  if (revealLabel) revealLabel.textContent = it.jlptExam ? window.JlptExam.t("answer") : T("Hiện nghĩa");
+  if (it.jlptExam) {
+    if (it.jlptExam.skill==="listening") $("stWord").textContent = it.jlptExam.title;
+    window.JlptExam.reviewButton($("stWord"), it);
+  }
   $("stWord").className = "cw" + (NGU === "ja" ? " ja" : "");
   renderStudyFav(it);
 
@@ -3104,7 +3110,7 @@ function revealCard() {
     o.appendChild(dOng);
     if (!(it.cauNghe || {}).dich) xinDichCau(it, dOng);
   }
-  const hvS = hanVietOf(it.word);
+  const hvS = !it.jlptExam && hanVietOf(it.word);
   $("stRead").textContent = (it.reading || "") + (hvS ? ((it.reading ? "\u3000·\u3000" : "") + T2("Hán Việt: {am}", { am: hvS })) : "");
   // Lật thẻ một CÂU: cách đọc của nó là ruby trên chính câu ở mặt trước.
   const rbS = (it.ruby && it.ruby.length) ? window.Kana.htmlRuby(it.word, it.ruby) : "";
@@ -3129,7 +3135,10 @@ function revealCard() {
     const ngc = khoiNguCanh(it, true);
     if (ngc) $("stMean").appendChild(ngc);
   }
-  if (it.jlptExam) window.JlptExam.context($("stMean"), it);
+  if (it.jlptExam) {
+    $("stWord").textContent = it.jlptExam.prompt;
+    window.JlptExam.context($("stMean"), it);
+  }
   // Ghi chú riêng chỉ hiện SAU khi lật thẻ — nó thường chứa luôn đáp án.
   if (coGhiChu(it)) $("stMyNote").appendChild(khoiGhiChu((it.note || "").trim(), it.hoiAi));
   if (it.anh && it.anh.length) {
@@ -3742,6 +3751,7 @@ $("stGemini").addEventListener("click", () => { const it = theCardHienTai(); if 
 $("stEdit").addEventListener("click", () => { const it = theCardHienTai(); if (it) moSua(it, "trans"); });
 
 document.addEventListener("keydown", (e) => {
+  if (document.querySelector("dialog.je[open]")) return;
   if ($("editSheet").classList.contains("show")) {
     if (e.key === "Escape") dongSua();
     // Ctrl+Enter lưu: trong ô nhiều dòng, Enter phải là xuống dòng.
@@ -3772,6 +3782,7 @@ document.addEventListener("keydown", (e) => {
  */
 document.addEventListener("keyup", (e) => {
   if ($("shiroChat").open || e.target.closest?.(".st-mascot")) return;
+  if (document.querySelector("dialog.je[open]")) return;
   if (e.key !== " " || !ovl.classList.contains("show")) return;
   const t = e.target;
   if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;

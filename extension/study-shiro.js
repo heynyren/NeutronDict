@@ -7,6 +7,7 @@
   // One row per phrase, in the same order for every language. No notebook text is sent to TTS.
   const languages = ["vi", "en", "ja", "zh", "ko"];
   const lines = {
+    exam: [["Thử làm lại câu này trước khi xem đáp án nhé!", "Try this question again before checking the answer.", "答えを見る前に、もう一度解いてみよう！", "查看答案前再做一次吧！", "정답을 보기 전에 다시 풀어 봐요!"]],
     nhin: [
       ["Bạn nhớ nghĩa của từ này không?", "What does this word mean?", "この言葉の意味、覚えてる？", "还记得这个词的意思吗？", "이 단어의 뜻이 기억나요?"],
       ["Thử nhẩm nghĩa trước khi lật nhé!", "Think of the meaning before you flip!", "めくる前に意味を思い出してみよう！", "翻卡前，先想想词义吧！", "카드를 뒤집기 전에 뜻을 떠올려 봐요!"]
@@ -89,7 +90,7 @@
     const mode = Object.hasOwn(outfits, it._d) ? it._d : "nhin";
     if (mode === "nghe") quiet();
     toHeader();
-    prompt = { mode, mood: "study", look: outfits[mode], row: pick(review ? "review" : mode) };
+    prompt = { mode, mood: "study", look: outfits[mode], row: pick(review ? "review" : it.jlptExam ? "exam" : mode) };
     // The next flashcard may already be visible while Shiro cheers for the previous one.
     if (returning && !review) return;
     quiet();

@@ -36,6 +36,10 @@
     retry: "Thử lưu lại|Retry save|保存を再試行|重试保存|다시 저장",
     error: "Chưa lưu được câu sai|Could not save mistakes|間違えた問題を保存できません|错题保存失败|오답 저장 실패",
     draft: "Không lưu được bài đang làm. Hãy giữ trang này mở.|Could not save progress. Keep this page open.|途中経過を保存できません。画面を閉じないでください。|进度保存失败，请勿关闭页面。|진행 상태 저장 실패. 화면을 닫지 마세요.",
+    practice: "Làm lại câu này|Try again|もう一度解く|重做此题|다시 풀기",
+    lastPick: "Lần thi trước bạn chọn|Previous answer|前回の解答|上次选择|이전 답안",
+    feedback: "Lý do|Why|理由|原因|이유",
+    progress: "Đã trả lời|Answered|解答済み|已作答|답변 완료",
     view: "Xem lại đề|Review question|問題を確認|查看原题|문제 보기",
     details: "Ngữ cảnh câu sai|Question context|間違えた問題の文脈|错题上下文|오답 문맥",
     score: "Số câu đúng|Correct answers|正解数|答对题数|정답 수",
@@ -232,7 +236,8 @@
   }
   function answer(q, n) {
     const text = clean(q.options[n-1]);
-    return /^\d+[.)、．]/.test(text) || text === String(n) ? text : n+" · "+text;
+    const label = optionText(text,n-1);
+    return label ? n+" · "+label : String(n);
   }
   function grade(unit, answers) {
     const questions = unit.questions.filter(q=>!q.review);
@@ -295,34 +300,59 @@
     block.append(paragraph(p.ja));
     return block;
   }
-  function renderQuestion(box, unit, q) {
+  // The printed answer sheet does not include a transcript of spoken choices.
+  function spokenOnly(q) {
+    return q.skill==="listening" && (q.group==="l3" || q.group==="l4" ||
+      (q.group==="l5" && q.clip && !String(q.number).includes("-")));
+  }
+  function promptFor(q) {
+    if (q.skill!=="listening") return q.prompt.replace(/^\s*\d+[.．]\s+/,"");
+    return q.clip ? q.number+"番" : q.prompt;
+  }
+  function optionText(option,n) {
+    const text=option.replace(/^\s*[1-4][.)．、]\s*/,"");
+    return text===String(n+1)?"":text;
+  }
+  function renderQuestion(box, unit, q, attemptChoice) {
     const group = unit.groups[q.group];
     box.append(node("h3","",t(q.skill)+" · "+group.number+" / "+q.number));
     if (group.instruction) box.append(paragraph(group.instruction));
     if (group.detail) box.append(paragraph(group.detail));
     img(box,group.image);
     for (const p of [...(group.supplement || []), ...(q.passage ? [unit.passages[q.passage]] : [])]) {
-      passage(box,p);
+      if (attemptChoice) box.append(readingBlock(p));
+      else passage(box,p);
     }
-    box.append(paragraph(q.prompt));
+    box.append(paragraph(attemptChoice ? promptFor(q) : q.prompt));
     img(box,q.image);
     const audio = q.skill==="listening" ? listeningContext(group,q) : null;
     if (audio) play(box,q.clip || group.clip,audio);
     let previous;
+    const choices = node("div","je-choices");
+    if (attemptChoice && (spokenOnly(q) || q.options.every((o,i)=>!optionText(o,i)))) choices.classList.add("je-numbers");
+    box.append(choices);
     q.options.forEach((option,i)=>{
       const image = q.optionNotes?.[i]?.image;
-      if (image && image !== previous) img(box,image);
+      if (image && image !== previous) img(choices,image);
       previous = image;
-      const choice = node("div","jb-option");
-      choice.append(paragraph(option));
-      box.append(choice);
+      const choice = attemptChoice ? button("",()=>attemptChoice(i+1),"jb-option") : node("div","jb-option");
+      choice.append(node("span","je-bubble",String(i+1)));
+      const label = optionText(option,i);
+      if (label && !(attemptChoice && spokenOnly(q))) choice.append(paragraph(label));
+      choices.append(choice);
     });
+    if (attemptChoice) return;
     if (audio?.lines.length) transcript(box,{transcript:audio.lines});
     else if (audio) box.append(node("small","",t("missing")));
   }
-  function explain(box, record) {
-    box.append(node("p","je-wrong",t("picked")+" · "+record.picked),
-      node("p","je-correct",t("answer")+" · "+record.answer));
+  function explain(box, record, q, previous=false) {
+    if (!previous || answer(q,previous)!==record.picked) {
+      box.append(node("p","je-wrong",t(previous?"lastPick":"picked")+" · "+record.picked));
+    }
+    if (previous!==q.answer) box.append(node("p","je-correct",t("answer")+" · "+record.answer));
+    const index = previous && previous!==q.answer ? previous-1 : q.options.findIndex((_,i)=>answer(q,i+1)===record.picked);
+    const note = q.optionNotes?.[index]?.r;
+    if (note && note!==record.explanation) box.append(paragraph(t("feedback")+" · "+note));
     for (const text of [record.translation,record.explanation]) if (text) box.append(paragraph(text));
   }
   async function reviewQuestion(record, reveal) {
@@ -331,27 +361,35 @@
       const unit = await bank.load(record.paper);
       if (modal !== view.dialog) return;
       const q = unit.questions.find(x=>x.id===record.id);
-      renderQuestion(view.body,unit,q);
-      if (reveal) {
-        explain(view.body,record);
-        if (q.passage || unit.groups[q.group].supplement?.length) {
-          view.body.querySelector(".je-wrong").scrollIntoView({block:"center"});
+      function revealAnswer(pick) {
+        stop();
+        view.footer.replaceChildren();
+        view.body.replaceChildren();
+        renderQuestion(view.body,unit,q);
+        if (pick) {
+          const result = pick===q.answer ? "correct" : "wrong";
+          view.body.append(node("strong","je-"+result,t(result)+" · "+answer(q,pick)));
+        }
+        explain(view.body,record,q,pick);
+        view.footer.append(button(t("close"),close,"je-primary"));
+        if (pick || q.passage || unit.groups[q.group].supplement?.length) {
+          view.body.querySelector(".je-wrong,.je-correct").scrollIntoView({block:"center"});
         }
       }
-      else view.footer.append(button(t("answer"),()=>{
-        view.footer.replaceChildren();
-        explain(view.body,record);
-        view.body.querySelector(".je-wrong").scrollIntoView({block:"center"});
-      }));
+      if (reveal) revealAnswer();
+      else {
+        renderQuestion(view.body,unit,q,revealAnswer);
+        view.footer.append(button(t("reveal"),()=>revealAnswer()));
+      }
     } catch {
       view.body.textContent = t("error");
     }
   }
   function reviewButton(container,it) {
-    const b = button(t("view"),e=>{
+    const b = button(t("practice"),e=>{
       e.stopPropagation();
       reviewQuestion(it.jlptExam,false);
-    },"je-review");
+    },"je-review je-retry");
     container.append(b);
   }
   function context(container,it) {
@@ -361,7 +399,10 @@
     if (record.context !== record.prompt) box.append(paragraph(record.context));
     if (record.translation) box.append(paragraph(record.translation));
     box.append(node("p","je-wrong",t("picked")+" · "+record.picked));
-    box.append(button(t("view"),()=>reviewQuestion(record,true),"je-review"));
+    const actions = node("div","je-actions");
+    actions.append(button(t("view"),()=>reviewQuestion(record,true),"je-review"));
+    reviewButton(actions,it);
+    box.append(actions);
     container.append(box);
   }
   async function open(saveExam) {
@@ -428,6 +469,8 @@
       if (draft.remaining!=null) {
         body.insertBefore(paragraph(t(draft.part?"listening":"written")+" · "+t("left")+" "+formatTime(draft.remaining)),body.lastChild);
       }
+      const count = Object.keys(draft.answers).length;
+      body.insertBefore(paragraph(t("progress")+" · "+count),body.lastChild);
       if (draft.part===1) body.append(offlinePicker());
       footer.append(button(t("discard"),()=>{
         if (confirm(t("discardConfirm"))) {
@@ -508,7 +551,7 @@
           groupBox = node("section","je-group");
           const heading = node("div","je-instruction");
           heading.append(node("strong","",t(q.skill)+" · 問題 "+group.number));
-          if (group.instruction) heading.append(paragraph(group.instruction.replace(/^問題[0-9０-９]+\s*/, "")));
+          if (group.instruction) heading.append(paragraph(group.instruction.replace(/^問題[0-9０-９]+\s+(?=問題)/, "")));
           if (group.detail) heading.append(paragraph(group.detail));
           img(heading,group.image);
           groupBox.append(heading);
@@ -524,12 +567,13 @@
         card.tabIndex = -1;
         const prompt = node("div","je-prompt");
         prompt.append(node("span","je-number",String(i+1)),
-          paragraph(q.prompt.replace(/^\s*\d+[.．]\s+/,"")));
+          paragraph(promptFor(q)));
         card.append(prompt);
         img(card,q.image);
         const choices = node("div","je-choices");
-        const compact = q.options.every(o=>o.length<=13) && !q.optionNotes?.some(n=>n.image);
+        const compact = spokenOnly(q) || (q.options.every(o=>o.length<=13) && !q.optionNotes?.some(n=>n.image));
         if (compact) choices.classList.add("je-short");
+        if (spokenOnly(q) || q.options.every((o,n)=>!optionText(o,n))) choices.classList.add("je-numbers");
         const buttons = q.options.map((text,n)=>{
           const choice = button("",()=>{
             if (expired()) return;
@@ -543,9 +587,9 @@
             rememberPosition();
           },"jb-option");
           choice.setAttribute("aria-pressed",String(attempt.answers[q.id]===n+1));
-          const label = text.replace(/^\s*[1-4][.)．、]\s*/,"");
+          const label = spokenOnly(q) ? "" : optionText(text,n);
           choice.append(node("span","je-bubble",String(n+1)));
-          if (label!==String(n+1)) choice.append(paragraph(label));
+          if (label) choice.append(paragraph(label));
           img(choice,q.optionNotes?.[n]?.image);
           choices.append(choice);
           return choice;
@@ -680,17 +724,32 @@
       if (omitted) body.append(node("small","",t("omitted")+" · "+omitted));
       const status = node("p","",t("saving"));
       body.append(status);
+      const breakdown = node("div","je-breakdown");
+      for (const skill of ["moji","grammar","reading","listening"]) {
+        const items = questions.filter(q=>q.skill===skill);
+        const correct = items.filter(q=>attempt.answers[q.id]===q.answer).length;
+        const row = node("div");
+        row.append(node("span","",t(skill)),node("strong","",correct+"/"+items.length));
+        breakdown.append(row);
+      }
+      body.insertBefore(breakdown,status);
+      const unanswered = node("details","je-unanswered");
+      unanswered.append(node("summary","",t("blank")+" · "+blank.length));
       for (const q of [...wrong,...blank]) {
         const picked = attempt.answers[q.id];
-        fold(body,[picked?"✗":"–",t(q.skill),unit.groups[q.group].number+" / "+q.number,clean(q.prompt).slice(0,55)].join(" · "),box=>{
+        fold(picked?body:unanswered,[picked?"✗":"–",t(q.skill),unit.groups[q.group].number+" / "+q.number,clean(q.prompt).slice(0,55)].join(" · "),box=>{
           renderQuestion(box,unit,q);
-          if (picked) explain(box,mistake(unit,q,picked));
+          if (picked) {
+            const record = mistake(unit,q,picked);
+            explain(box,record,q);
+          }
           else {
             box.append(paragraph(t("answer")+" · "+answer(q,q.answer)));
             if (q.explanation) box.append(paragraph(q.explanation));
           }
         });
       }
+      if (blank.length) body.append(unanswered);
       try {
         const saved = mistakes.length ? await saveExam(mistakes) : 0;
         status.textContent = t("saved")+" · "+saved;
@@ -724,5 +783,5 @@
       body.textContent = bank.view.t("error");
     }
   }
-  globalThis.JlptExam = {entry,grade,playlist,mistake,save,context,reviewButton,goBack,close};
+  globalThis.JlptExam = {entry,grade,playlist,spokenOnly,t,mistake,save,context,reviewButton,goBack,close};
 })();

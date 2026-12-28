@@ -3735,7 +3735,7 @@ function veHangNb(it, decks, activeDecks, now) {
   }
   const spk = nutIcon("speaker-high", T("Phát âm"), "", 18);
   spk.addEventListener("click", () => speak(it.word, it.audio));
-  head.appendChild(spk);
+  if (it.jlptExam?.skill!=="listening") head.appendChild(spk);
   // Ghi âm nằm NGAY CẠNH nút phát âm: nghe mẫu rồi đọc lại là một mạch, tách
   // hai nút ra hai chỗ thì mỗi vòng đọc theo lại phải đi tìm.
   head.appendChild(cumGhiAm(it.key));
@@ -3753,7 +3753,7 @@ function veHangNb(it, decks, activeDecks, now) {
   head.appendChild(chipDiem(it, now));
   body.appendChild(head);
 
-  const hvS = hanVietOf(it.word);
+  const hvS = !it.jlptExam && hanVietOf(it.word);
   if (hvS) body.appendChild(el("div", "hv", T2("Hán Việt: {am}", { am: hvS })));
   if (it.dict === "kanji") {
     const km = window.HanTu.META(it.kanji);
@@ -4295,7 +4295,7 @@ function veTienTrinh(it) {
   const dTu = window.Srs.diemTu(it);
   $("stProg").textContent =
     T2("Còn {n} mục · đã xong {xong}", { n: session.queue.length, xong: session.done })
-    + "\u3000·\u3000" + T(window.Srs.TEN_DUONG[it._d || "nhin"] || "")
+    + "\u3000·\u3000" + (it.jlptExam ? "JLPT · "+window.JlptExam.t(it.jlptExam.skill) : T(window.Srs.TEN_DUONG[it._d || "nhin"] || ""))
     + "\u3000·\u3000" + dTu.tong + "/100"
     // Không nói ra thì gặp một từ CHƯA tới hạn, người học tưởng app hỏi lặp.
     // Mốc là `_cum` chứ không phải `_som` nữa: thẻ này tới hạn của CHÍNH NÓ,
@@ -4585,7 +4585,13 @@ function showCard(giuLat, xem) {
   veTienTrinh(it);
   $("stCard").className = "studycard" + (it.kind === "sent" || it.jlptExam ? " sent" : "") + (it.dict === "kanji" ? " kanji" : "");
   $("stWord").textContent = it.word;
-  if (it.jlptExam) window.JlptExam.reviewButton($("stWord"), it);
+  $("stSpk").style.display = it.jlptExam?.skill==="listening" ? "none" : "";
+  const revealLabel = $("stReveal").querySelector(".lb");
+  if (revealLabel) revealLabel.textContent = it.jlptExam ? window.JlptExam.t("answer") : T("Hiện nghĩa");
+  if (it.jlptExam) {
+    if (it.jlptExam.skill==="listening") $("stWord").textContent = it.jlptExam.title;
+    window.JlptExam.reviewButton($("stWord"), it);
+  }
   $("stWord").className = "cw" + (laNhat() ? " ja" : "");
   renderStudyFav(it);
 
@@ -4912,7 +4918,7 @@ function revealCard() {
     o.appendChild(el("div", "t-lead", (it.cauNghe || {}).cau || ""));
     if ((it.cauNghe || {}).dich) o.appendChild(el("div", "t-small muted", it.cauNghe.dich));
   }
-  const hvS = hanVietOf(it.word);
+  const hvS = !it.jlptExam && hanVietOf(it.word);
   $("stRead").textContent = (it.reading || "") + (hvS ? ((it.reading ? "\u3000·\u3000" : "") + T2("Hán Việt: {am}", { am: hvS })) : "");
   // Lật thẻ một CÂU: cách đọc của nó là ruby trên chính câu ở mặt trước.
   const rbS = (it.ruby && it.ruby.length && window.Kana) ? window.Kana.htmlRuby(it.word, it.ruby) : "";
@@ -4933,7 +4939,10 @@ function revealCard() {
     const ngc = khoiNguCanh(it, true);
     if (ngc) $("stMean").appendChild(ngc);
   }
-  if (it.jlptExam) window.JlptExam.context($("stMean"), it);
+  if (it.jlptExam) {
+    $("stWord").textContent = it.jlptExam.prompt;
+    window.JlptExam.context($("stMean"), it);
+  }
   // Ghi chú riêng chỉ hiện SAU khi lật thẻ — nó thường chứa luôn đáp án.
   $("stMyNote").innerHTML = "";
   if (coGhiChu(it)) $("stMyNote").appendChild(khoiGhiChu((it.note || "").trim(), it.hoiAi));

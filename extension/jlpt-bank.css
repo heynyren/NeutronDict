@@ -113,3 +113,13 @@
 .je-context p { white-space:pre-wrap; line-height:1.6; }
 .je-correct { color:var(--accent); font-weight:650; }
 .je-wrong { color:var(--ink-2); }
+
+.je .je-choices.je-numbers { display:flex; }
+.je .je-numbers .jb-option { flex:1; justify-content:center; min-height:44px; }
+.je .je-breakdown { display:grid; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:14px 0; }
+.je-breakdown div { display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between; background:var(--surface-2); padding:9px 12px; border-radius:12px; font-size:14px; }
+.je .jb-body details summary { min-height:44px; padding-block:7px; box-sizing:border-box; }
+.je .je-unanswered { margin-top:16px; border-top:1px solid var(--line); }
+.je-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.je-actions .je-review { margin-inline:0; }
+.je-retry { background:var(--accent-soft); }
