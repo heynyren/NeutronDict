@@ -11,10 +11,20 @@ for (const file of ["jlpt-exam.js","jlpt-bank.js","jlpt-giao-dien.js","jlpt-bank
 for (const file of ["jlpt-bank.js","jlpt-exam.js"]) vm.runInContext(source(file),app);
 const {grade,mistake,save} = app.JlptExam;
 const papers = read("index").items.filter(row=>row.kind==="exam");
+const clips = read("clips");
 const keys = new Set();
 let skipped = 0;
 for (const row of papers) {
   const paper = read(row.id);
+  const queue = app.JlptExam.playlist(paper,clips);
+  const spoken = paper.questions.filter(q=>q.skill==="listening" && !q.review);
+  const expected = new Set(spoken.flatMap(q=>{
+    const g = paper.groups[q.group];
+    return [g.intro,g.clip,q.clip].filter(Boolean);
+  }));
+  assert.deepEqual(Array.from(queue,x=>x.id),[...expected]);
+  assert.ok(queue.every(x=>x.seconds>0 && clips[x.id].track.startsWith(paper.id)));
+  assert.equal(queue.length,paper.level==="N1"?5:spoken.length+4);
   const answers = Object.fromEntries(paper.questions.map(q=>[q.id,q.answer]));
   const perfect = grade(paper,answers);
   assert.equal(perfect.correct,perfect.questions.length);

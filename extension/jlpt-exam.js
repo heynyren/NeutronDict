@@ -12,7 +12,14 @@
     resume: "Làm tiếp|Resume|再開|继续|계속",
     discard: "Bỏ lượt thi|Discard attempt|受験を取り消す|放弃本次考试|응시 취소",
     discardConfirm: "Xóa câu trả lời của lượt thi này?|Discard this attempt’s answers?|今回の解答を破棄しますか？|放弃本次作答？|이번 답안을 삭제할까요?",
-    hint: "Đồng hồ vẫn chạy khi bạn thoát. Câu trả lời sai sẽ vào sổ tay khi nộp bài.|The timer keeps running when you leave. Wrong answers go to your notebook on submission.|閉じても時間は進みます。提出時に間違えた問題をノートに保存します。|退出后继续计时，交卷时错题会存入笔记。|나가도 시간이 흐릅니다. 제출 시 틀린 문제를 노트에 저장합니다.",
+    hint: "Thoát đề hoặc chuyển ứng dụng để tạm dừng. Đáp án, vị trí và thời gian còn lại được lưu trên máy này. Câu sai sẽ vào sổ tay khi nộp bài.|Leaving pauses the exam. Answers, position and time left are saved on this device. Mistakes go to your notebook on submission.|画面を離れると一時停止し、解答・位置・残り時間をこの端末に保存します。提出時に間違えた問題をノートに保存します。|离开时暂停，并在本机保存答案、位置与剩余时间。交卷后错题存入笔记。|나가면 일시 정지되고 이 기기에 답안, 위치, 남은 시간이 저장됩니다. 제출 시 오답을 노트에 저장합니다.",
+    minimum: "ít nhất|at least|最低|至少|최소",
+    continuous: "Âm thanh tự phát liên tục theo thứ tự đề.|Audio plays continuously in exam order.|音声は問題順に連続再生されます。|音频按试题顺序连续播放。|문제 순서대로 연속 재생됩니다.",
+    left: "Còn lại|Time left|残り時間|剩余时间|남은 시간",
+    paused: "Đã tạm dừng|Paused|一時停止中|已暂停|일시 정지",
+    ended: "Đã phát hết bài nghe|Listening complete|再生終了|播放完毕|재생 완료",
+    wait: "Đang tải âm thanh…|Loading audio…|音声を読み込み中…|正在加载音频…|오디오 로딩 중…",
+    saveExit: "Lưu và thoát|Save and exit|保存して終了|保存并退出|저장 후 나가기",
     sheet: "Phiếu trả lời|Answer sheet|解答一覧|答题卡|답안지",
     finish: "Nộp bài|Submit exam|提出|交卷|제출",
     endPart: "Kết thúc phần viết|Finish written section|筆記を終了|结束笔试|필기 종료",
@@ -41,10 +48,148 @@
   }
   const minutes = {N2:[105,50], N1:[110,55]};
   const draftKey = "rakulang.jlpt.exam.v1";
-  let modal, timer, savePosition;
+  let modal, timer, savePosition, dispose;
+  const formatTime = ms=>{
+    const seconds = Math.max(0,Math.ceil(ms/1000));
+    return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+  };
+  // Packed MP3s follow archive order (1,10,11,2, ...), not paper order.
+  // N2 has separate instructions. N1 embeds them in each group's recording.
+  function playlist(unit,clips) {
+    const items = [];
+    const seen = new Set();
+    const questions = unit.questions.filter(q=>q.skill==="listening" && !q.review);
+    questions.forEach((q,index)=>{
+      const group = unit.groups[q.group];
+      for (const id of [group.intro,group.clip || q.clip]) {
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        const clip = clips[id];
+        const label = "問題 "+group.number+(id===q.clip?" · "+q.number:"");
+        items.push({id,index,label,seconds:clip.seconds});
+      }
+    });
+    return items;
+  }
+
+  function continuousAudio(bar,queue,state,checkpoint,setRunning,follow) {
+    const status = node("span"), audio = node("audio");
+    const retry = button("▶ "+t("play"),()=>start());
+    retry.hidden = true;
+    bar.append(status,audio,retry);
+    let src, objectURL, token = 0, raf, ready = false, ended = false;
+    const current = ()=>queue[state.index];
+    function release() {
+      ready = false;
+      cancelAnimationFrame(raf);
+      audio.onpause = audio.onended = audio.onplaying = audio.onwaiting = null;
+      audio.ontimeupdate = audio.onerror = audio.onseeked = null;
+      audio.pause();
+      if (objectURL) URL.revokeObjectURL(objectURL);
+      objectURL = null;
+    }
+    function sample() {
+      if (!ready || audio.seeking || !current()) return;
+      state.seconds = Math.max(0,audio.currentTime-src.start);
+    }
+    function next() {
+      if (!ready || ended) return;
+      ready = false;
+      state.index++;
+      state.seconds = 0;
+      checkpoint();
+      if (current() && current().index!==queue[state.index-1].index) follow(current().index);
+      start();
+    }
+    function update() {
+      if (!ready || audio.seeking) return;
+      sample();
+      if (src.end!=null && audio.currentTime>=src.end) next();
+      else status.textContent = current().label+" · "+formatTime(Math.floor(state.seconds)*1000);
+    }
+    function watch() {
+      cancelAnimationFrame(raf);
+      if (ready && !audio.paused && src.end!=null) {
+        raf = requestAnimationFrame(()=>{update(); watch();});
+      }
+    }
+    async function start() {
+      const ticket = ++token;
+      setRunning(false);
+      retry.hidden = true;
+      if (!current()) {
+        ended = true;
+        release();
+        status.textContent = t("ended");
+        setRunning(true);
+        return;
+      }
+      status.textContent = t("wait");
+      function fail(err) {
+        if (ticket!==token) return;
+        sample();
+        ++token;
+        release();
+        setRunning(false);
+        checkpoint();
+        status.textContent = err?.name==="NotAllowedError" ? t("paused") : t("audioError");
+        retry.hidden = false;
+      }
+      try {
+        const source = await bank.view.audioSource(current().id);
+        if (ticket!==token) return;
+        const from = source.start+state.seconds;
+        const same = source.url && src?.url===source.url && !audio.error && audio.readyState>0;
+        const adjacent = same && src.end===source.start && !audio.paused &&
+          Math.abs(audio.currentTime-from)<0.15;
+        if (!adjacent) release();
+        src = source;
+        audio.onerror = fail;
+        audio.onwaiting = ()=>{
+          if (audio.readyState<3) {
+            setRunning(false);
+            status.textContent=t("wait");
+          }
+        };
+        audio.onpause = ()=>{
+          if (audio.paused && !audio.ended && ready) {
+            sample();
+            setRunning(false);
+            checkpoint();
+            status.textContent = t("paused");
+            retry.hidden = false;
+          }
+        };
+        audio.onended = ()=>{ if (audio.ended) next(); };
+        audio.ontimeupdate = update;
+        audio.onplaying = ()=>{
+          if (ticket!==token) return;
+          retry.hidden = true;
+          ready = true;
+          setRunning(true);
+          update();
+          watch();
+        };
+        if (adjacent) { audio.onplaying(); return; }
+        if (!same) audio.src = source.url || (objectURL=URL.createObjectURL(source.blob));
+        audio.currentTime = from;
+        await audio.play();
+      } catch (e) { fail(e); }
+    }
+    start();
+    return {sample,close(){
+      ++token;
+      release();
+      audio.removeAttribute("src");
+      audio.load();
+    }};
+  }
+
   function close() {
     if (!modal) return;
     savePosition?.();
+    dispose?.();
+    dispose = null;
     savePosition = null;
     clearInterval(timer);
     stop();
@@ -229,7 +374,7 @@
     }
     window.addEventListener("storage",changed);
     dialog.addEventListener("close",()=>window.removeEventListener("storage",changed),{once:true});
-    let attempt, unit, busy = false;
+    let attempt, unit, rows, queue, busy = false;
     const notice = node("small","je-wrong");
     dialog.insertBefore(notice,footer);
     function persist() {
@@ -241,6 +386,9 @@
       }
     }
     function reset() {
+      dispose?.();
+      dispose = null;
+      dialog.querySelector(".je-audio")?.remove();
       savePosition = null;
       clearInterval(timer);
       stop();
@@ -264,7 +412,7 @@
         const list = rows.filter(x=>x.level===level).sort((a,b)=>b.title.localeCompare(a.title));
         papers.replaceChildren(...list.map(r=>new Option(r.title,r.id)));
         info.replaceChildren(...["written","listening"].map((k,i)=>
-          node("p","",t(k)+" · "+minutes[level][i]+" "+t("minutes"))));
+          node("p","",t(k)+" · "+(i?t("minimum")+" ":"")+minutes[level][i]+" "+t("minutes"))));
         start.disabled = !list.length;
       }
       for (const level of ["N2","N1"]) levels.append(button(level,()=>selectLevel(level)));
@@ -272,16 +420,39 @@
       body.append(levels,papers,info,paragraph(t("hint")),offlinePicker());
       footer.append(start);
     }
+    function resumeScreen(draft) {
+      reset();
+      heading.textContent = t("paused");
+      const row = rows.find(r=>r.id===draft.id);
+      body.append(node("h3","",row.level+" · "+row.title),paragraph(t("hint")));
+      if (draft.remaining!=null) {
+        body.insertBefore(paragraph(t(draft.part?"listening":"written")+" · "+t("left")+" "+formatTime(draft.remaining)),body.lastChild);
+      }
+      if (draft.part===1) body.append(offlinePicker());
+      footer.append(button(t("discard"),()=>{
+        if (confirm(t("discardConfirm"))) {
+          localStorage.removeItem(draftKey);
+          choose(rows);
+        }
+      }),button(t("resume"),()=>loadPaper(draft.id,draft),"je-primary"));
+    }
     async function loadPaper(id, draft) {
       reset();
       body.textContent = "…";
       try {
         unit = await bank.load(id);
+        const clips = await bank.load("clips");
+        queue = playlist(unit,clips);
         if (dialog !== modal) return;
-        attempt = draft || {id,answers:{},part:0,pos:0,deadline:Date.now()+minutes[unit.level][0]*60000};
+        attempt = draft || {id,answers:{},part:0,pos:0,remaining:minutes[unit.level][0]*60000};
+        // Import the deadline of a pre-pause attempt just once.
+        if (attempt.deadline != null) {
+          attempt.remaining = Math.max(0,attempt.deadline-Date.now());
+          delete attempt.deadline;
+        }
         heading.textContent = unit.level+" · "+unit.title;
         if (attempt.part===2) return results();
-        if (attempt.part===1 && !attempt.deadline) return breakTime();
+        if (attempt.part===1 && attempt.remaining==null) return breakTime();
         run();
       } catch {
         if (modal === dialog) body.textContent = t("error");
@@ -316,8 +487,12 @@
         rememberPosition();
       }
       function rememberPosition() {
-        if (attempt.deadline==null || modal!==dialog || !paper.isConnected) return;
+        if (!active()) return;
+        tick();
         attempt.scroll = body.scrollTop;
+        const top = body.getBoundingClientRect().top;
+        const at = anchors.findIndex(el=>el.getBoundingClientRect().bottom>top);
+        if (at>=0) attempt.anchor = {at,offset:top-anchors[at].getBoundingClientRect().top};
         persist();
       }
       let lastGroup, lastPassage, groupBox;
@@ -337,11 +512,6 @@
           if (group.detail) heading.append(paragraph(group.detail));
           img(heading,group.image);
           groupBox.append(heading);
-          if (group.clip) {
-            const media = node("div","je-media");
-            play(media,group.clip);
-            groupBox.append(media);
-          }
           for (const p of group.supplement || []) groupBox.append(readingBlock(p));
           paper.append(groupBox);
         }
@@ -357,7 +527,6 @@
           paragraph(q.prompt.replace(/^\s*\d+[.．]\s+/,"")));
         card.append(prompt);
         img(card,q.image);
-        if (q.clip) play(card,q.clip);
         const choices = node("div","je-choices");
         const compact = q.options.every(o=>o.length<=13) && !q.optionNotes?.some(n=>n.image);
         if (compact) choices.classList.add("je-short");
@@ -400,46 +569,102 @@
       updateCount();
       updateBlank();
 
-      savePosition = rememberPosition;
-      let pending;
-      body.onscroll = ()=>{
-        clearTimeout(pending);
-        pending = setTimeout(rememberPosition,180);
-      };
-      dialog.addEventListener("close",()=>clearTimeout(pending),{once:true});
+      const anchors = [...paper.querySelectorAll(".je-instruction,.je-reading,.je-question")];
+      const active = ()=>modal===dialog && paper.isConnected && !disposed;
+      let disposed = false, pending, player;
+      let running = attempt.part===0;
+      let last = performance.now();
+      function tick() {
+        const now = performance.now();
+        if (running) attempt.remaining = Math.max(0,attempt.remaining-(now-last));
+        last = now;
+        player?.sample();
+        clock.textContent = formatTime(attempt.remaining);
+      }
+      function setRunning(enabled) {
+        if (!active()) return;
+        tick();
+        running = enabled;
+      }
       function ask() {
         if (expired()) return;
         const left = section.length-answered.size;
         if (confirm(t("confirm")+"\n"+t("blank")+" · "+left)) finish();
       }
       function expired() {
-        if (modal!==dialog || attempt.deadline==null) return true;
-        const seconds = Math.ceil((attempt.deadline-Date.now())/1000);
-        if (seconds<=0) { finish(); return true; }
-        clock.textContent = Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+        if (!active()) return true;
+        tick();
+        if (attempt.remaining<=0) { finish(); return true; }
         return false;
       }
-      timer = setInterval(expired,1000);
-      if (!expired()) {
-        body.scrollTop = attempt.scroll || 0;
-        persist();
+      function pause() {
+        if (!active() || expired()) return;
+        rememberPosition();
+        resumeScreen(attempt);
       }
+      function visibility() { if (document.hidden) pause(); }
+      const exit = dialog.querySelector(".jb-nav button");
+      exit.title = t("saveExit");
+      exit.setAttribute("aria-label",exit.title);
+      savePosition = rememberPosition;
+      dispose = ()=>{
+        disposed = true;
+        clearTimeout(pending);
+        player?.close();
+        window.removeEventListener("pagehide",pause);
+        document.removeEventListener("visibilitychange",visibility);
+        exit.removeAttribute("title");
+        exit.setAttribute("aria-label",t("close"));
+      };
+      if (expired()) return;
+      window.addEventListener("pagehide",pause);
+      document.addEventListener("visibilitychange",visibility);
+      if (attempt.part===1) {
+        const bar = node("div","je-audio");
+        dialog.insertBefore(bar,sheet);
+        attempt.audio ||= {index:0,seconds:0};
+        player = continuousAudio(bar,queue,attempt.audio,rememberPosition,setRunning,i=>{
+          if (active() && !sheet.open) {
+            const target = blocks[i];
+            const {top,bottom} = body.getBoundingClientRect();
+            const rect = cards[i].getBoundingClientRect();
+            if (rect.top<top || rect.bottom>bottom) target.scrollIntoView({block:"start"});
+          }
+        });
+      }
+      const anchor = anchors[attempt.anchor?.at];
+      body.scrollTop = attempt.scroll || 0;
+      if (anchor) {
+        body.scrollTop += anchor.getBoundingClientRect().top-body.getBoundingClientRect().top+attempt.anchor.offset;
+      }
+      body.onscroll = ()=>{
+        clearTimeout(pending);
+        pending = setTimeout(rememberPosition,160);
+      };
+      timer = setInterval(()=>{ if (!expired()) persist(); },1000);
+      rememberPosition();
+      if (document.hidden) pause();
     }
     function finish() {
       attempt.part++;
       attempt.pos = 0;
       attempt.scroll = 0;
-      attempt.deadline = null;
+      delete attempt.anchor;
+      delete attempt.audio;
+      attempt.remaining = null;
       persist();
       if (attempt.part===1) breakTime();
       else results();
     }
     function breakTime() {
       reset();
+      // Some source recordings include more examples than the nominal time allows.
+      const duration = Math.max(minutes[unit.level][1]*60,Math.ceil(queue.reduce((n,c)=>n+c.seconds,0)));
       body.append(node("h3","",t("locked")),
-        paragraph(t("listening")+" · "+minutes[unit.level][1]+" "+t("minutes")),offlinePicker());
+        paragraph(t("listening")+" · "+formatTime(duration*1000)),
+        paragraph(t("continuous")),offlinePicker());
       footer.append(button(t("listen"),()=>{
-        attempt.deadline = Date.now()+minutes[unit.level][1]*60000;
+        attempt.remaining = duration*1000;
         run();
       },"je-primary"));
     }
@@ -478,27 +703,26 @@
       } finally { busy = false; }
     }
     try {
-      const rows = await bank.list({kind:"exam"});
+      rows = await bank.list({kind:"exam"});
       if (modal !== dialog) return;
       const raw = localStorage.getItem(draftKey);
       const draft = raw && JSON.parse(raw);
       if (draft && rows.some(r=>r.id===draft.id)) {
+        if (draft.deadline!=null && draft.deadline>Date.now()) {
+          draft.remaining = draft.deadline-Date.now();
+          delete draft.deadline;
+          attempt = draft;
+          persist();
+        }
         if (draft.part===2 || (draft.deadline && draft.deadline<=Date.now())) {
           await loadPaper(draft.id,draft);
           return;
         }
-        const row = rows.find(r=>r.id===draft.id);
-        body.append(node("h3","",row.level+" · "+row.title),paragraph(t("hint")));
-        footer.append(button(t("discard"),()=>{
-          if (confirm(t("discardConfirm"))) {
-            localStorage.removeItem(draftKey);
-            choose(rows);
-          }
-        }),button(t("resume"),()=>loadPaper(draft.id,draft),"je-primary"));
+        resumeScreen(draft);
       } else choose(rows);
     } catch {
       body.textContent = bank.view.t("error");
     }
   }
-  globalThis.JlptExam = {entry,grade,mistake,save,context,reviewButton,goBack,close};
+  globalThis.JlptExam = {entry,grade,playlist,mistake,save,context,reviewButton,goBack,close};
 })();

@@ -103,7 +103,8 @@
   .je .je-choices .jb-option { padding:9px; gap:7px; }
   .je .je-question { padding:18px 0; }
 }
-.je .je-media { position:sticky; top:0; background:var(--surface); z-index:1; }
+.je .je-audio { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 16px; background:var(--accent-soft); color:var(--accent); font-size:14px; font-weight:650; font-variant-numeric:tabular-nums; }
+.je .je-audio button { flex:none; }
 .je .jb-option { box-sizing:border-box; }
 .je .jb-card { font-size:17px; }
 .je-review { display:block; border:1px solid var(--line); border-radius:12px; padding:8px 12px; font:600 14px/1.4 system-ui; background:var(--surface-2); color:var(--accent); cursor:pointer; margin:8px 0; }

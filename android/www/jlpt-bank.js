@@ -133,22 +133,25 @@
     if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("")!==c.sha256)throw Error(t("wrong"));
     return slice.slice(0,slice.size,c.track.endsWith(".m4a")?"audio/mp4":"audio/mpeg");
   }
+  async function audioSource(cid) {
+    const clip=(await load("clips"))[cid], file=originals[clip.archive];
+    if(file) return {blob:await localAudio(file,clip),start:0};
+    const url=(await load("index")).media+clip.track+"?bank=1";
+    return {url,start:clip.start,end:clip.end};
+  }
   function play(box,cid,segment) {
     if(!cid)return;
     const row=node("div","jb-play"),slot=node("span");
     const start=button("▶  "+t("play"),async()=>{
       stop(); const ticket=playId;slot.textContent="…";
       try {
-        const c=(await load("clips"))[cid], file=originals[c.archive];
-        const local=file?await localAudio(file,c):null;
-        const base=(await load("index")).media;
+        const {blob, url, start:baseTime, end}=await audioSource(cid);
         if(ticket!==playId || !row.isConnected)return;
         const a=player=node("audio");a.controls=true;a.preload="metadata";
-        const baseTime=local?0:c.start;
         const from=baseTime+(segment?.start || 0);
-        const to=segment?.end ? baseTime+segment.end : (local?null:c.end);
+        const to=segment?.end ? baseTime+segment.end : end;
         const fragment=to?"#t="+from+","+to:"";
-        a.src=(local?(objectURL=URL.createObjectURL(local)):base+c.track+"?bank=1")+fragment;
+        a.src=(blob?(objectURL=URL.createObjectURL(blob)):url)+fragment;
         a.ontimeupdate=()=>{if(to && a.currentTime>=to)a.pause();};
         a.onplay=()=>{if(to && (a.currentTime<from-.08 || a.currentTime>=to-.03))a.currentTime=from;};
         slot.replaceChildren(a);
@@ -375,5 +378,5 @@
     const text=node("span");text.append(node("strong","",t("library")),node("small","",t("caption")));
     b.append(node("b","","本"),text,node("span","","›"));return b;
   }
-  globalThis.JlptBank={view:{t,node,button,paragraph,fold,img,play,stop,transcript,passage,offlinePicker},list,load,findWords,quiz,open,close,goBack,entry};
+  globalThis.JlptBank={view:{audioSource,t,node,button,paragraph,fold,img,play,stop,transcript,passage,offlinePicker},list,load,findWords,quiz,open,close,goBack,entry};
 })();
