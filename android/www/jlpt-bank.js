@@ -1,4 +1,4 @@
-// Read-only study library. No writes to the notebook, course scores or sync storage.
+// Library practice stays on this device, separate from timed exams, course scores and sync.
 (() => {
   "use strict";
   const root = "jlpt/bank/";
@@ -87,6 +87,8 @@
     lookup:"Từ, cách đọc hoặc nghĩa|Word, reading or meaning|単語・読み・意味|单词、读音或释义|단어, 읽기 또는 뜻",
     back:"Trở lại|Back|戻る|返回|뒤로",close:"Đóng|Close|閉じる|关闭|닫기",
     notes:"Bản dịch và ghi chú|Translation & notes|訳とメモ|翻译和笔记|번역과 메모",
+    retry:"Làm lại câu này|Try this question again|この問題を解き直す|重做此题|이 문제 다시 풀기",
+    saveError:"Không lưu được lựa chọn trên thiết bị này.|Could not save your choice on this device.|この端末に回答を保存できませんでした。|无法在此设备上保存选择。|이 기기에 답을 저장할 수 없습니다.",
     reveal:"Đáp án và giải thích|Answer & explanation|解答・解説|答案与解析|정답과 해설",
     transcript:"Lời thoại|Transcript|スクリプト|听力原文|대본",
     review:"Cần đối chiếu bản gốc|Check against source|原文と要照合|需核对原文|원문 확인 필요",
@@ -199,6 +201,43 @@
       for(const n of p.notes||[])d.append(paragraph([n.term,n.meaning].join(" · ")));
     });
   }
+  // Persist on selection, including when the WebView is closed without a back event.
+  // IDs are stable across skill filters. Each question has its own key so two open
+  // notebooks cannot overwrite one another's answers to different questions.
+  function libraryChoice(card,unit,q,choices) {
+    const key="rakulang.jlpt.library.v1."+unit.id+"."+q.id;
+    const retry=button(t("retry"),()=>change(0),"jb-retry");
+    const warning=node("small","",t("saveError"));
+    warning.setAttribute("role","alert");
+    warning.hidden=true;
+    card.append(retry,warning);
+    function render(value) {
+      retry.hidden=!value;
+      choices.forEach((b,i)=>{
+        const selected=value===i+1;
+        b.disabled=!!value;
+        b.setAttribute("aria-pressed",String(selected));
+        b.classList.toggle("jb-good",!!value && i+1===q.answer);
+        b.classList.toggle("jb-bad",selected && value!==q.answer);
+        b.querySelector(".jb-mark").textContent=selected?(value===q.answer?"✓ ":"× "):"";
+      });
+    }
+    function change(value) {
+      try {
+        if (value) localStorage.setItem(key,String(value));
+        else localStorage.removeItem(key);
+        warning.hidden=true;
+      } catch {
+        warning.hidden=false;
+      }
+      render(value);
+    }
+    let saved=0;
+    try { saved=Number(localStorage.getItem(key)); }
+    catch { warning.hidden=false; }
+    render(Number.isInteger(saved) && saved>=1 && saved<=choices.length ? saved : 0);
+    choices.forEach((b,i)=>{b.onclick=()=>change(i+1);});
+  }
   function questions(box,unit,skill) {
     const seen=new Set();
     for(const q of unit.questions.filter(q=>!skill||q.skill===skill)) {
@@ -221,13 +260,10 @@
         const image=q.optionNotes?.[i]?.image;
         if(image && image!==previous)img(card,image);
         previous=image;
-        const pick=button("",()=>{
-          choices.forEach((b,j)=>{b.disabled=true;if(j+1===q.answer)b.classList.add("jb-good");});
-          if(i+1!==q.answer)pick.classList.add("jb-bad");
-          pick.prepend(i+1===q.answer?"✓ ":"× ");
-        },"jb-option");
-        pick.append(paragraph(opt));card.append(pick);return pick;
+        const pick=button("",null,"jb-option");
+        pick.append(node("span","jb-mark"),paragraph(opt));card.append(pick);return pick;
       });
+      libraryChoice(card,unit,q,choices);
       transcript(card,q);
       fold(card,t("reveal"),d=>{
         d.append(paragraph("✓ "+q.answer+" · "+q.options[q.answer-1]));
