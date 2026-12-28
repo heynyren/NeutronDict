@@ -14,8 +14,6 @@
     discardConfirm: "Xóa câu trả lời của lượt thi này?|Discard this attempt’s answers?|今回の解答を破棄しますか？|放弃本次作答？|이번 답안을 삭제할까요?",
     hint: "Đồng hồ vẫn chạy khi bạn thoát. Câu trả lời sai sẽ vào sổ tay khi nộp bài.|The timer keeps running when you leave. Wrong answers go to your notebook on submission.|閉じても時間は進みます。提出時に間違えた問題をノートに保存します。|退出后继续计时，交卷时错题会存入笔记。|나가도 시간이 흐릅니다. 제출 시 틀린 문제를 노트에 저장합니다.",
     sheet: "Phiếu trả lời|Answer sheet|解答一覧|答题卡|답안지",
-    next: "Câu sau|Next|次へ|下一题|다음",
-    prev: "Câu trước|Previous|前へ|上一题|이전",
     finish: "Nộp bài|Submit exam|提出|交卷|제출",
     endPart: "Kết thúc phần viết|Finish written section|筆記を終了|结束笔试|필기 종료",
     listen: "Bắt đầu nghe|Start listening|聴解を開始|开始听力|청해 시작",
@@ -43,9 +41,11 @@
   }
   const minutes = {N2:[105,50], N1:[110,55]};
   const draftKey = "rakulang.jlpt.exam.v1";
-  let modal, timer;
+  let modal, timer, savePosition;
   function close() {
     if (!modal) return;
+    savePosition?.();
+    savePosition = null;
     clearInterval(timer);
     stop();
     modal.close();
@@ -145,25 +145,30 @@
     }
     return saved;
   }
-  function renderQuestion(box, unit, q, review) {
+  function readingBlock(p) {
+    const block = node("div","je-reading");
+    block.append(paragraph(p.ja));
+    return block;
+  }
+  function renderQuestion(box, unit, q) {
     const group = unit.groups[q.group];
     box.append(node("h3","",t(q.skill)+" · "+group.number+" / "+q.number));
     if (group.instruction) box.append(paragraph(group.instruction));
     if (group.detail) box.append(paragraph(group.detail));
     img(box,group.image);
     for (const p of [...(group.supplement || []), ...(q.passage ? [unit.passages[q.passage]] : [])]) {
-      if (review) passage(box,p); else box.append(paragraph(p.ja));
+      passage(box,p);
     }
     box.append(paragraph(q.prompt));
     img(box,q.image);
-    const audio = review && q.skill==="listening" ? listeningContext(group,q) : null;
+    const audio = q.skill==="listening" ? listeningContext(group,q) : null;
     if (audio) play(box,q.clip || group.clip,audio);
     let previous;
     q.options.forEach((option,i)=>{
       const image = q.optionNotes?.[i]?.image;
       if (image && image !== previous) img(box,image);
       previous = image;
-      const choice = review ? node("div","jb-option") : node("button","jb-option");
+      const choice = node("div","jb-option");
       choice.append(paragraph(option));
       box.append(choice);
     });
@@ -181,7 +186,7 @@
       const unit = await bank.load(record.paper);
       if (modal !== view.dialog) return;
       const q = unit.questions.find(x=>x.id===record.id);
-      renderQuestion(view.body,unit,q,true);
+      renderQuestion(view.body,unit,q);
       if (reveal) {
         explain(view.body,record);
         if (q.passage || unit.groups[q.group].supplement?.length) {
@@ -220,11 +225,11 @@
     // A second notebook window can resume this paper. Stop the stale timer
     // before that window's answers can be replaced or submitted here.
     function changed(event) {
-      if (event.key===draftKey && modal===dialog) close();
+      if (event.key===draftKey && modal===dialog) { savePosition = null; close(); }
     }
     window.addEventListener("storage",changed);
     dialog.addEventListener("close",()=>window.removeEventListener("storage",changed),{once:true});
-    let attempt, unit, section, busy = false;
+    let attempt, unit, busy = false;
     const notice = node("small","je-wrong");
     dialog.insertBefore(notice,footer);
     function persist() {
@@ -236,8 +241,11 @@
       }
     }
     function reset() {
+      savePosition = null;
       clearInterval(timer);
       stop();
+      dialog.querySelector(".je-sheet")?.remove();
+      body.onscroll = null;
       clock.textContent = "";
       body.replaceChildren();
       footer.replaceChildren();
@@ -281,66 +289,127 @@
     }
     function run() {
       reset();
-      section = unit.questions.filter(q=>!q.review && (q.skill==="listening")===(attempt.part===1));
-      const media = node("div","je-media");
-      const card = node("article","jb-card");
-      const counter = node("span");
+      const section = unit.questions.filter(q=>!q.review && (q.skill==="listening")===(attempt.part===1));
       const sheet = node("details","je-sheet");
-      const index = node("div","je-grid");
       const summary = node("summary");
-      const limit = section.length;
-      const jumps = section.map((q,i)=>button(String(i+1),()=>show(i)));
-      index.append(...jumps);
-      summary.append(t("sheet")+" · ",counter);
+      const progress = node("progress","je-progress");
+      progress.max = section.length;
+      const counter = node("strong");
+      summary.append(node("span","",t("sheet")),progress,counter);
+      const index = node("div","je-grid");
       sheet.append(summary,index);
-      const partButton = button(t(attempt.part?"finish":"endPart"),ask,"je-primary");
-      const prev = button("‹ "+t("prev"),()=>show(attempt.pos-1));
-      const next = button(t("next")+" ›",()=>show(attempt.pos+1));
-      body.append(sheet,media,card);
-      footer.append(prev,next,partButton);
-      function update() {
-        let count = 0;
-        jumps.forEach((b,i)=>{
-          const done = !!attempt.answers[section[i].id];
-          if (done) count++;
-          b.classList.toggle("je-done",done);
-          b.setAttribute("aria-current",String(i===attempt.pos));
-        });
-        counter.textContent = count+"/"+limit;
-        const answer = attempt.answers[section[attempt.pos].id];
-        card.querySelectorAll("button.jb-option").forEach((b,i)=>b.setAttribute("aria-pressed",String(answer===i+1)));
+      dialog.insertBefore(sheet,body);
+      const paper = node("div","je-pages");
+      const cards = [];
+      const blocks = [];
+      const answered = new Set(section.filter(q=>attempt.answers[q.id]).map(q=>q.id));
+      function updateCount() {
+        counter.textContent = answered.size+"/"+section.length;
+        progress.value = answered.size;
+        progress.setAttribute("aria-label",t("sheet"));
+      }
+      function jumpTo(i) {
+        sheet.open = false;
+        const target = blocks[i];
+        target.scrollIntoView({block:"start"});
+        cards[i].focus({preventScroll:true});
+        rememberPosition();
+      }
+      function rememberPosition() {
+        if (attempt.deadline==null || modal!==dialog || !paper.isConnected) return;
+        attempt.scroll = body.scrollTop;
         persist();
       }
-      function show(i) {
-        if (i<0 || i>=limit || expired()) return;
-        attempt.pos = i;
-        sheet.open = false;
-        const q = section[i];
-        const clip = q.clip || unit.groups[q.group].clip || "";
-        // N1 has one continuous recording per group. Keep playing as answers change.
-        if (media.dataset.clip !== clip) {
-          stop();
-          media.replaceChildren();
-          media.dataset.clip = clip;
-          play(media,clip);
+      let lastGroup, lastPassage, groupBox;
+      section.forEach((q,i)=>{
+        const group = unit.groups[q.group];
+        const jump = button(String(i+1),()=>jumpTo(i));
+        jump.classList.toggle("je-done",answered.has(q.id));
+        index.append(jump);
+        const newGroup = lastGroup!==q.group;
+        if (newGroup) {
+          lastGroup = q.group;
+          lastPassage = null;
+          groupBox = node("section","je-group");
+          const heading = node("div","je-instruction");
+          heading.append(node("strong","",t(q.skill)+" · 問題 "+group.number));
+          if (group.instruction) heading.append(paragraph(group.instruction.replace(/^問題[0-9０-９]+\s*/, "")));
+          if (group.detail) heading.append(paragraph(group.detail));
+          img(heading,group.image);
+          groupBox.append(heading);
+          if (group.clip) {
+            const media = node("div","je-media");
+            play(media,group.clip);
+            groupBox.append(media);
+          }
+          for (const p of group.supplement || []) groupBox.append(readingBlock(p));
+          paper.append(groupBox);
         }
-        card.replaceChildren();
-        renderQuestion(card,unit,q,false);
-        card.querySelectorAll("button.jb-option").forEach((b,n)=>{
-          b.onclick = ()=>{
+        const newPassage = q.passage && q.passage!==lastPassage;
+        if (newPassage) {
+          lastPassage = q.passage;
+          groupBox.append(readingBlock(unit.passages[q.passage]));
+        }
+        const card = node("article","je-question");
+        card.tabIndex = -1;
+        const prompt = node("div","je-prompt");
+        prompt.append(node("span","je-number",String(i+1)),
+          paragraph(q.prompt.replace(/^\s*\d+[.．]\s+/,"")));
+        card.append(prompt);
+        img(card,q.image);
+        if (q.clip) play(card,q.clip);
+        const choices = node("div","je-choices");
+        const compact = q.options.every(o=>o.length<=13) && !q.optionNotes?.some(n=>n.image);
+        if (compact) choices.classList.add("je-short");
+        const buttons = q.options.map((text,n)=>{
+          const choice = button("",()=>{
             if (expired()) return;
             attempt.answers[q.id] = n+1;
-            update();
-          };
+            attempt.pos = i;
+            answered.add(q.id);
+            jump.classList.add("je-done");
+            buttons.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===n)));
+            updateCount();
+            updateBlank();
+            rememberPosition();
+          },"jb-option");
+          choice.setAttribute("aria-pressed",String(attempt.answers[q.id]===n+1));
+          const label = text.replace(/^\s*[1-4][.)．、]\s*/,"");
+          choice.append(node("span","je-bubble",String(n+1)));
+          if (label!==String(n+1)) choice.append(paragraph(label));
+          img(choice,q.optionNotes?.[n]?.image);
+          choices.append(choice);
+          return choice;
         });
-        prev.disabled = i===0;
-        next.disabled = i===limit-1;
-        body.scrollTop = 0;
-        update();
+        card.append(choices);
+        cards.push(card);
+        blocks.push(newGroup ? groupBox : newPassage ? groupBox.lastElementChild : card);
+        groupBox.append(card);
+      });
+      body.append(paper);
+      const partButton = button(t(attempt.part?"finish":"endPart"),ask,"je-primary");
+      const blank = button(t("blank"),()=>{
+        const first = section.findIndex(q=>!answered.has(q.id));
+        if (first>=0) jumpTo(first);
+      });
+      function updateBlank() {
+        blank.textContent = t("blank")+" · "+(section.length-answered.size);
+        blank.disabled = section.length===answered.size;
       }
+      footer.append(blank,partButton);
+      updateCount();
+      updateBlank();
+
+      savePosition = rememberPosition;
+      let pending;
+      body.onscroll = ()=>{
+        clearTimeout(pending);
+        pending = setTimeout(rememberPosition,180);
+      };
+      dialog.addEventListener("close",()=>clearTimeout(pending),{once:true});
       function ask() {
         if (expired()) return;
-        const left = section.filter(q=>!attempt.answers[q.id]).length;
+        const left = section.length-answered.size;
         if (confirm(t("confirm")+"\n"+t("blank")+" · "+left)) finish();
       }
       function expired() {
@@ -351,11 +420,15 @@
         return false;
       }
       timer = setInterval(expired,1000);
-      show(attempt.pos);
+      if (!expired()) {
+        body.scrollTop = attempt.scroll || 0;
+        persist();
+      }
     }
     function finish() {
       attempt.part++;
       attempt.pos = 0;
+      attempt.scroll = 0;
       attempt.deadline = null;
       persist();
       if (attempt.part===1) breakTime();
@@ -385,7 +458,7 @@
       for (const q of [...wrong,...blank]) {
         const picked = attempt.answers[q.id];
         fold(body,[picked?"✗":"–",t(q.skill),unit.groups[q.group].number+" / "+q.number,clean(q.prompt).slice(0,55)].join(" · "),box=>{
-          renderQuestion(box,unit,q,true);
+          renderQuestion(box,unit,q);
           if (picked) explain(box,mistake(unit,q,picked));
           else {
             box.append(paragraph(t("answer")+" · "+answer(q,q.answer)));
