@@ -5,10 +5,14 @@ Trong **Ôn thi JLPT → N2 → Mục tiêu N2**, chọn ngày thi và các ngà
 ## Bật email cho tài khoản đồng bộ cá nhân
 
 1. Mở [Apps Script](https://script.google.com/home) bằng tài khoản sở hữu kho đồng bộ tiếng Nhật. Mở dự án đang dùng, sao lưu mã hiện tại rồi cập nhật bằng `extension/sync-google-apps-script.gs`. Giữ đúng giá trị TOKEN và FILE_NAME đang dùng.
-2. Trong trình chỉnh sửa, chọn hàm `installN2Reminder`, nhấn **Run**, kiểm tra tài khoản và cấp quyền gửi email cho chính dự án. Chạy lại hàm vẫn chỉ tạo một bộ hẹn giờ.
+2. Trong trình chỉnh sửa, chọn hàm `installN2Reminder`, nhấn **Run**, kiểm tra tài khoản và cấp quyền gửi email cho chính dự án. Nếu đã dùng bản cũ, chạy lại hàm để thay lịch cũ. Hàm kiểm tra quyền gửi trước khi thay lịch và chỉ giữ một bộ hẹn giờ.
 3. Vào **Deploy → Manage deployments**. Sửa web app hiện có, chọn **New version → Deploy** để giữ địa chỉ kết thúc bằng `/exec`.
 4. Trong cài đặt đồng bộ của extension và Android, nhập cùng URL và mã kết nối cho kho tiếng Nhật hoặc kho chung. Trong **Mục tiêu N2**, bật nhắc email và lưu. Sau khi đồng bộ, mở lại mục tiêu để xem trạng thái.
-5. Lịch chạy trên máy chủ khoảng mỗi 10 phút, theo múi giờ hiển thị trong mục tiêu. Trên các ngày đã chọn, email có thể đến từ 22:00 đến trước 00:00. Giờ thực tế phụ thuộc bộ hẹn giờ và hạn mức gửi của Google. Khi máy chủ nhận được một chặng N2 đã hoàn thành hôm đó, kể cả ôn lại, email dừng cho hôm đó. Khi học ngoại tuyến, cần kết nối và đồng bộ để máy chủ nhận kết quả.
+5. Máy chủ kiểm tra mỗi phút theo múi giờ trong mục tiêu. Các mốc gửi cách nhau 10 phút từ 22:00 đến 23:50. Nếu Google chạy muộn, hệ thống bỏ qua mốc đã lỡ, tránh gửi dồn. Trên các ngày đã chọn, email có thể đến từ 22:00 đến trước 00:00. Giờ thực tế phụ thuộc bộ hẹn giờ và hạn mức gửi của Google. Khi máy chủ nhận được một chặng N2 đã hoàn thành hôm đó, kể cả ôn lại, email dừng cho hôm đó. Khi học ngoại tuyến, cần kết nối và đồng bộ để máy chủ nhận kết quả.
 6. Mỗi email có liên kết học tiếp và nút tắt nhắc trong ngày. Để tắt dài hạn, bỏ chọn nhắc email, lưu rồi đồng bộ.
 
 [Hạn mức dịch vụ Apps Script](https://developers.google.com/apps-script/guides/services/quotas) · [Bộ hẹn giờ của Apps Script](https://developers.google.com/apps-script/guides/triggers/installable)
+
+## Nếu không nhận được thư
+
+Mở **Executions** trong dự án, tìm lần chạy `sendN2Reminder_` vào buổi tối. Nếu thấy `script.send_mail`, chạy lại `installN2Reminder` bằng tài khoản chủ dự án và cấp quyền gửi email. Nếu lần chạy thành công nhưng chưa có thư, kiểm tra ngày học, múi giờ, ngày thi, trạng thái tắt nhắc trong ngày và chặng N2 đã đồng bộ. Hết hạn mức thư cũng sẽ tạm dừng gửi. Không cần xóa dữ liệu hay tạo lại kho đồng bộ.

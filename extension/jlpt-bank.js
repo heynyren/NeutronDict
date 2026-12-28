@@ -3,13 +3,32 @@
   "use strict";
   const root = "jlpt/bank/";
   const cache = new Map();
+  // The source PDF used a custom font for the empty and starred slots.
+  // Normalize only the in-memory paper, keeping the source IDs and answers intact.
+  function preparePaper(data) {
+    if (data.kind!=="exam" || data.level!=="N2") return data;
+    const questions = data.questions.map(q=>{
+      if (q.group==="w8") {
+        const prompt = q.prompt.replaceAll("\uE000","＿＿").replaceAll("\uE001","＿★＿");
+        return {...q,prompt};
+      }
+      if (q.id==="n2-2020-12-w-5" && q.prompt==="飛行機は下降を始めた。") {
+        const optionNotes = q.optionNotes.map((note,i)=>i===0 ? {...note,m:"hạ xuống, giảm xuống"} : note);
+        return {...q,optionNotes,prompt:"飛行機は**下降**を始めた。",
+          translation:"Máy bay bắt đầu hạ độ cao.",
+          explanation:"下降 đọc là かこう. Trong câu này, máy bay bắt đầu giảm độ cao. Hạ cánh là 着陸（ちゃくりく）."};
+      }
+      return q;
+    });
+    return {...data,questions};
+  }
   async function load(id) {
     if (!/^[a-z0-9-]+$/.test(id)) throw Error("Invalid ID");
     if (!cache.has(id)) {
       cache.set(id, fetch(root + id + ".json").then(r => {
         if (!r.ok) throw Error(id);
         return r.json();
-      }).catch(e => { cache.delete(id); throw e; }));
+      }).then(preparePaper).catch(e => { cache.delete(id); throw e; }));
       if (cache.size > 16) cache.delete(cache.keys().next().value);
     }
     return cache.get(id);

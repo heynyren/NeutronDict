@@ -57,6 +57,30 @@
     const seconds = Math.max(0,Math.ceil(ms/1000));
     return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
   };
+  // Some N1 recordings put the number and the first sentence on one line.
+  // Only use timings if the whole group matches the printed order. Group 5
+  // contains shared dialogues and cannot be split by these markers.
+  const markerCache = new WeakMap();
+  function groupCues(unit,key) {
+    const group = unit.groups[key];
+    if (markerCache.has(group)) return markerCache.get(group);
+    const marks = [];
+    if (unit.level==="N1" && /^l[1-4]$/.test(key)) {
+      const questions = unit.questions.filter(q=>q.group===key);
+      (group.transcript || []).forEach((line,lineIndex)=>{
+        const match = /^(\d+|十[一二三四五六七八九]?|[一二三四五六七八九])\s*番(?:[。.\s]|$)/.exec(line.ja.normalize("NFKC").trim());
+        if (!match) return;
+        const raw = match[1];
+        const number = Number(raw) || (raw.startsWith("十")?10:0)+"十一二三四五六七八九".indexOf(raw.at(-1));
+        marks.push({number,lineIndex,start:line.start});
+      });
+      if (marks.length!==questions.length || marks.some((m,i)=>
+        m.number!==i+1 || Number(questions[i].number)!==m.number ||
+        !Number.isFinite(m.start) || m.start<0 || (i && m.start<=marks[i-1].start))) marks.length = 0;
+    }
+    markerCache.set(group,marks);
+    return marks;
+  }
   // Packed MP3s follow archive order (1,10,11,2, ...), not paper order.
   // N2 has separate instructions. N1 embeds them in each group's recording.
   function playlist(unit,clips) {
@@ -70,7 +94,8 @@
         seen.add(id);
         const clip = clips[id];
         const label = "問題 "+group.number+(id===q.clip?" · "+q.number:"");
-        items.push({id,index,label,seconds:clip.seconds});
+        const cues = groupCues(unit,q.group);
+        items.push({id,index,label,seconds:clip.seconds,cues});
       }
     });
     return items;
@@ -83,6 +108,13 @@
     bar.append(status,audio,retry);
     let src, objectURL, token = 0, raf, ready = false, ended = false;
     const current = ()=>queue[state.index];
+    let cue = -1;
+    function cueAt(seconds) {
+      const marks = current().cues;
+      let i = marks.length-1;
+      while (i>=0 && marks[i].start>seconds) i--;
+      return i;
+    }
     function release() {
       ready = false;
       cancelAnimationFrame(raf);
@@ -109,7 +141,13 @@
       if (!ready || audio.seeking) return;
       sample();
       if (src.end!=null && audio.currentTime>=src.end) next();
-      else status.textContent = current().label+" · "+formatTime(Math.floor(state.seconds)*1000);
+      else {
+        const now = cueAt(state.seconds);
+        if (cue!==now && now>=0) follow(current().index+now);
+        cue = now;
+        const number = now<0 ? "" : " · "+current().cues[now].number;
+        status.textContent = current().label+number+" · "+formatTime(Math.floor(state.seconds)*1000);
+      }
     }
     function watch() {
       cancelAnimationFrame(raf);
@@ -128,6 +166,8 @@
         setRunning(true);
         return;
       }
+      // Respect the learner's saved scroll position on resume. Follow the next cue.
+      cue = cueAt(state.seconds);
       status.textContent = t("wait");
       function fail(err) {
         if (ticket!==token) return;
@@ -191,7 +231,7 @@
 
   function close() {
     if (!modal) return;
-    savePosition?.();
+    if (savePosition?.()===false) return false;
     dispose?.();
     dispose = null;
     savePosition = null;
@@ -207,7 +247,7 @@
     return true;
   }
   function frame(title) {
-    close();
+    if (close()===false) return;
     modal = node("dialog","jb je");
     const nav = node("div","jb-nav");
     const heading = node("h2","",title);
@@ -247,9 +287,18 @@
   }
   // Only split a group when the transcript has an unambiguous timed marker
   // for the question. Integrated questions can share a dialogue.
-  function listeningContext(group,q) {
+  function listeningContext(unit,q) {
+    const group = unit.groups[q.group];
     if (q.transcript) return {lines:q.transcript};
     const lines = group.transcript || [];
+    if (group.clip && /^l[1-4]$/.test(q.group)) {
+      const cues = groupCues(unit,q.group);
+      const cue = cues[q.number-1], next = cues[q.number];
+      if (!cue) return {lines};
+      const end = next?.start ?? lines.at(-1)?.end;
+      if (!(end>cue.start)) return {lines};
+      return {lines:lines.slice(cue.lineIndex,next?.lineIndex),start:cue.start,end};
+    }
     if (!group.clip || !/^\d+番$/.test(q.prompt.trim())) return {lines};
     const marker = s=>s.normalize("NFKC").trim().replace(/[。.]$/, "");
     const matches = lines.filter(l=>marker(l.ja)===q.prompt.trim());
@@ -264,8 +313,14 @@
   function mistake(unit, q, picked) {
     const group = unit.groups[q.group];
     const title = unit.level+" · "+unit.title+" · "+group.number+" / "+q.number;
-    const prompt = clean(q.prompt);
-    const audio = q.skill==="listening" ? listeningContext(group,q) : null;
+    let prompt = clean(q.prompt);
+    const blank = /^【(\d+)】$/.exec(prompt);
+    if (blank) {
+      const marker = new RegExp("[【（(] *"+blank[1]+" *[】）)]");
+      const sentence = unit.passages?.[q.passage]?.ja?.split(/[。！？\n]/).find(line=>marker.test(line));
+      prompt = sentence ? clean(sentence.replace(marker,prompt)) : title+" · "+prompt;
+    }
+    const audio = q.skill==="listening" ? listeningContext(unit,q) : null;
     const spoken = (q.transcript || audio?.start!=null) && audio.lines.find(l=>l.ja && !/^\d+番$/.test(l.ja.trim()));
     const context = clean(q.extra?.cd || q.evidence || spoken?.ja || q.prompt);
     const translation = q.translation || spoken?.vi || "";
@@ -288,7 +343,7 @@
         dict:"javi", word:record.skill==="listening" ? record.title+" · "+record.prompt : record.prompt,
         means:[record.answer],
         src:{title:record.title},
-        ...old, jlptExam:record, ts:Math.max(now,(old?.ts || 0)+1)
+        ...old, jlptExam:record, jlptReviewAt:now, ts:Math.max(now,(old?.ts || 0)+1)
       };
       nb[key] = entry;
       saved++;
@@ -325,7 +380,7 @@
     }
     box.append(paragraph(attemptChoice ? promptFor(q) : q.prompt));
     img(box,q.image);
-    const audio = q.skill==="listening" ? listeningContext(group,q) : null;
+    const audio = q.skill==="listening" ? listeningContext(unit,q) : null;
     if (audio) play(box,q.clip || group.clip,audio);
     let previous;
     const choices = node("div","je-choices");
@@ -357,6 +412,7 @@
   }
   async function reviewQuestion(record, reveal) {
     const view = frame(record.title);
+    if (!view) return;
     try {
       const unit = await bank.load(record.paper);
       if (modal !== view.dialog) return;
@@ -407,6 +463,7 @@
   }
   async function open(saveExam) {
     const view = frame(t("title"));
+    if (!view) return;
     const {body,heading,clock,footer,dialog} = view;
     // A second notebook window can resume this paper. Stop the stale timer
     // before that window's answers can be replaced or submitted here.
@@ -418,19 +475,33 @@
     let attempt, unit, rows, queue, busy = false;
     const notice = node("small","je-wrong");
     dialog.insertBefore(notice,footer);
+    notice.setAttribute("role","alert");
+    let unsaved = false;
     function persist() {
       try {
         localStorage.setItem(draftKey,JSON.stringify(attempt));
+        unsaved = false;
         notice.textContent = "";
+        return true;
       } catch {
-        notice.textContent = t("draft");
+        if (!unsaved) {
+          notice.textContent = t("draft")+" ";
+          notice.append(button(t("retry"),()=>persist()),button(t("discard"),()=>{
+            if (!confirm(t("discardConfirm"))) return;
+            localStorage.removeItem(draftKey);
+            savePosition = null;
+            close();
+          }));
+        }
+        unsaved = true;
+        return false;
       }
     }
     function reset() {
       dispose?.();
       dispose = null;
       dialog.querySelector(".je-audio")?.remove();
-      savePosition = null;
+      savePosition = ()=>!unsaved || persist();
       clearInterval(timer);
       stop();
       dialog.querySelector(".je-sheet")?.remove();
@@ -536,7 +607,7 @@
         const top = body.getBoundingClientRect().top;
         const at = anchors.findIndex(el=>el.getBoundingClientRect().bottom>top);
         if (at>=0) attempt.anchor = {at,offset:top-anchors[at].getBoundingClientRect().top};
-        persist();
+        return persist();
       }
       let lastGroup, lastPassage, groupBox;
       section.forEach((q,i)=>{
@@ -570,6 +641,9 @@
           paragraph(promptFor(q)));
         card.append(prompt);
         img(card,q.image);
+        const image = q.optionNotes?.[0]?.image;
+        const shared = image && q.optionNotes.length===q.options.length && q.optionNotes.every(note=>note?.image===image);
+        if (shared && image!==q.image) img(card,image);
         const choices = node("div","je-choices");
         const compact = spokenOnly(q) || (q.options.every(o=>o.length<=13) && !q.optionNotes?.some(n=>n.image));
         if (compact) choices.classList.add("je-short");
@@ -590,7 +664,7 @@
           const label = spokenOnly(q) ? "" : optionText(text,n);
           choice.append(node("span","je-bubble",String(n+1)));
           if (label) choice.append(paragraph(label));
-          img(choice,q.optionNotes?.[n]?.image);
+          if (!shared) img(choice,q.optionNotes?.[n]?.image);
           choices.append(choice);
           return choice;
         });
@@ -754,7 +828,13 @@
         const saved = mistakes.length ? await saveExam(mistakes) : 0;
         status.textContent = t("saved")+" · "+saved;
         if (saved<wrong.length) status.append(" · "+t("deleted")+" · "+(wrong.length-saved));
-        if (localStorage.getItem(draftKey) === JSON.stringify(attempt)) localStorage.removeItem(draftKey);
+        // A quota error may have left the previous section on disk. Only clear
+        // our own draft after submission, never a newer attempt from another tab.
+        if (modal===dialog && (unsaved || localStorage.getItem(draftKey)===JSON.stringify(attempt))) {
+          localStorage.removeItem(draftKey);
+          unsaved = false;
+          notice.textContent = "";
+        }
         footer.append(button(t("close"),close,"je-primary"));
       } catch {
         status.textContent = t("error");

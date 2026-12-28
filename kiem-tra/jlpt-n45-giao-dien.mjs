@@ -90,6 +90,7 @@ async function exercise(p,name,open,read,write){
    if(name==="android"&&level==="n5"&&type==="tu"){
     await p.setViewportSize({width:320,height:640});await p.emulateMedia({colorScheme:"dark"});
     const visible=await p.locator(".jl-to-nut").evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight);
+    assert.equal(await p.locator(".jl-nhac:visible, #shiroFollow:visible").count(),0);
     assert.ok(visible,"small-screen actions visible");await snapshot(p,"android-n5-tu-stage-summary-small-dark");
     await p.setViewportSize({width:393,height:851});await p.emulateMedia({colorScheme:"light"});
    }
@@ -115,6 +116,17 @@ async function exercise(p,name,open,read,write){
   assert.ok(entry?.cauNghe?.cau && entry?.cauNghe?.dich);
   assert.ok(entry.jlptSource.id.startsWith(level+":"));
   for(const route of ["nhin","nghe","dien"])assert.equal(entry.lichRieng[route].dongBang,false);
+  if(name==="android") {
+    const overlap=await p.evaluate(()=>{
+      const controls=[...document.querySelectorAll(".jl-nhac, #shiroFollow")].filter(e=>e.offsetWidth);
+      const targets=[...document.querySelectorAll(".jl-fb-nut .jl-btn,.jl-fb-dap,.jl-chay-tren .jl-chip")];
+      return controls.some(a=>targets.some(b=>{
+        const x=a.getBoundingClientRect(), y=b.getBoundingClientRect();
+        return x.left<y.right && x.right>y.left && x.bottom>y.top && x.top<y.bottom;
+      }));
+    });
+    assert.equal(overlap,false,"lesson controls must clear feedback and Next");
+  }
   await snapshot(p,name+"-"+level+"-answer");
   await p.locator(".jl-fb .jl-btn.chinh").click();
   for(let i=0;i<40;i++){

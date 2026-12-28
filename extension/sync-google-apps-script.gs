@@ -130,16 +130,39 @@ function load_() {
 function installN2Reminder() {
   var owner = Session.getEffectiveUser().getEmail();
   if (!owner || Session.getActiveUser().getEmail() !== owner) throw new Error("Run this function from your personal Apps Script editor.");
+  // Fail before altering a working trigger if granular OAuth excluded mail.
+  MailApp.getRemainingDailyQuota();
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
+    var props = PropertiesService.getScriptProperties();
     var timers = ScriptApp.getProjectTriggers().filter(function(t) {
       return t.getHandlerFunction() === "sendN2Reminder_";
     });
-    if (!timers.length) ScriptApp.newTrigger("sendN2Reminder_").timeBased().everyMinutes(10).create();
-    timers.slice(1).forEach(function(t) { ScriptApp.deleteTrigger(t); });
-    PropertiesService.getScriptProperties().setProperty("n2Owner", owner);
+    var id = props.getProperty("n2MinuteTrigger");
+    if (!timers.some(function(t) { return t.getUniqueId() === id; })) {
+      // The old ten-minute timer could start at 22:09. Wake once a minute
+      // and let the learner's local clock decide when to send.
+      id = ScriptApp.newTrigger("sendN2Reminder_").timeBased().everyMinutes(1).create().getUniqueId();
+      props.setProperty("n2MinuteTrigger", id);
+    }
+    timers.forEach(function(t) { if (t.getUniqueId() !== id) ScriptApp.deleteTrigger(t); });
+    props.setProperty("n2Owner", owner);
   } finally { lock.releaseLock(); }
+}
+
+function n2Installed_(props) {
+  try {
+    var id = props.getProperty("n2MinuteTrigger");
+    if (!id || !props.getProperty("n2Owner")) return false;
+    MailApp.getRemainingDailyQuota();
+    return ScriptApp.getProjectTriggers().some(function(t) {
+      return t.getHandlerFunction() === "sendN2Reminder_" && t.getUniqueId() === id;
+    });
+  } catch (error) {
+    // A missing permission must not prevent a learner from saving progress.
+    return false;
+  }
 }
 
 function n2State_(props) {
@@ -223,11 +246,15 @@ function saveWithN2Receipt_(data, baseRevision) {
     save_(JSON.stringify(data));
     props.setProperty("n2Reminder", JSON.stringify(state));
     return { ok: true, n2Receipt: { revision: state.goal && state.goal.revision || 0,
-      lastStudy: state.lastStudy || 0, installed: !!props.getProperty("n2Owner") } };
+      lastStudy: state.lastStudy || 0, installed: n2Installed_(props) } };
   } finally { lock.releaseLock(); }
 }
 
 function sendN2Reminder_() {
+  // Avoid contention with notebook sync outside the reminder window.
+  var planned = n2State_(PropertiesService.getScriptProperties()).goal;
+  if (!planned || planned.mail !== true ||
+      Utilities.formatDate(new Date(), planned.zone, "yyyy-MM-dd HH:mm").slice(11,13) < "22") return;
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return;
   try {
@@ -241,14 +268,16 @@ function sendN2Reminder_() {
     if (hour < 22 || day >= goal.date || !(goal.days & (1 << weekday)) || state.muted === day) return;
     if (state.lastStudy && Utilities.formatDate(new Date(state.lastStudy), goal.zone, "yyyy-MM-dd") === day) return;
     var slot = local.slice(0, 15); // yyyy-MM-dd HH:m (one ten-minute interval)
-    if (state.slot === slot || MailApp.getRemainingDailyQuota() < 1) return;
+    var minute = Math.floor(now.getTime() / 60000);
+    // No catch-up burst if the previous invocation ran late.
+    if (state.slot === slot || minute - state.sentMinute < 10 || MailApp.getRemainingDailyQuota() < 1) return;
     var nonce = state.linkDay === day ? state.nonce : Utilities.getUuid();
     var url = ScriptApp.getService().getUrl();
     var message = "Bạn còn một chặng N2 để giữ nhịp hôm nay. Mở RaKuLanG → Ôn thi JLPT → N2. " +
       "Email sẽ dừng khi điện thoại hoặc máy tính đồng bộ chặng đầu tiên.\n\n" +
       "Học tiếp: " + url + "?n2=study\nTắt nhắc hôm nay: " + url + "?n2=mute&key=" + encodeURIComponent(nonce);
     // Reserve under the same lock as sync. If delivery is ambiguous, never replay this slot.
-    state.linkDay = day; state.nonce = nonce; state.slot = slot;
+    state.linkDay = day; state.nonce = nonce; state.slot = slot; state.sentMinute = minute;
     props.setProperty("n2Reminder", JSON.stringify(state));
     MailApp.sendEmail(owner, "RaKuLanG · Một chặng N2 hôm nay", message);
   } finally { lock.releaseLock(); }

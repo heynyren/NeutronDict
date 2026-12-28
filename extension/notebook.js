@@ -3830,7 +3830,7 @@ function phimHoc(e) {
     if (choPhepChamNgay()) grade(false); else nhacDien();
   } else if (laPhim("a")) {
     e.preventDefault();
-    if (!it) return;
+    if (!it || it.jlptExam?.skill==="listening") return;
     if (laNghe) phatCauNghe();                       // bài nghe: A = nghe lại câu, lúc nào cũng được
     else if (it._d === "dien") { if (tiepBaiDien) speak(it.word, it.audio); }
     else speak(it.word, it.audio);

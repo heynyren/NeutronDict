@@ -1078,3 +1078,21 @@ body:has(.jl-bd.dang-thoai) #shiroFollow {visibility:hidden}
 .jl-live.dang-thoai ~ .jl-thoai .jl-nv-ten {display:none}
 .jl-live.dang-thoai ~ .jl-thoai .jl-bong {min-height:0}
 .jl-world[hidden] {display:none}
+
+/* Reserve space on the lesson toolbar for music and Shiro. The map keeps its floating controls. */
+@media (max-width: 760px) {
+  #jlptRoot:has(.jl-chay-tren) .jl-chay-tren {
+    position:sticky; top:-14px; z-index:6; flex:none; min-height:60px;
+    margin-top:-14px; padding-right:94px; gap:8px; background:var(--bg, #f5fbfd);
+    box-shadow:0 0 0 16px var(--bg, #f5fbfd); clip-path:inset(0 -16px);
+  }
+  #jlptRoot:has(.jl-chay-tren) .jl-nhac,
+  body:has(#jlptRoot .jl-chay-tren) #shiroFollow[data-view="viewJlpt"]:not([hidden]) {
+    width:40px; height:40px; top:10px; bottom:auto; right:16px;
+  }
+  #jlptRoot:has(.jl-chay-tren) .jl-nhac { right:63px; box-shadow:none; }
+  #jlptRoot:has(.jl-chay-tren) .jl-nhac::before,
+  #jlptRoot:has(.jl-chay-tren) .jl-nhac-nt { display:none; }
+  #jlptRoot:has(.jl-lop,.jl-hoi,.jl-chay.ket-qua) .jl-nhac,
+  body:has(#jlptRoot :is(.jl-lop,.jl-hoi,.jl-chay.ket-qua)) #shiroFollow[data-view="viewJlpt"]:not([hidden]) { display:none; }
+}
