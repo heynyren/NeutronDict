@@ -250,36 +250,92 @@ function saveWithN2Receipt_(data, baseRevision) {
   } finally { lock.releaseLock(); }
 }
 
+// Mirror chiaChang(n2.json). The parity test checks the complete ordered list.
+function n2Ids_() {
+  var ids = [];
+  ["556","555","566","556","665","566","666","65","56"].forEach(function(counts, i) {
+    var chapter = "c" + (i + 1);
+    counts.split("").forEach(function(n, j) {
+      var key = chapter + "b" + (j + 1);
+      ids.push(key + "h1");
+      if (["c4b3","c5b1","c9b1"].indexOf(key) >= 0) ids.push(key + "h2");
+      for (var k = 1; k <= Number(n); k++) ids.push(key + "t" + k);
+      ids.push(key + "p");
+    });
+    ids.push(chapter + "boss");
+  });
+  return ids.concat("boss");
+}
+
+// Match goalPlan: only first completions in the last seven local calendar days.
+function n2Projection_(jlpt, goal, now, day) {
+  var stages = jlpt.mon && jlpt.mon.n2 && jlpt.mon.n2.chang || {};
+  var start = Date.parse(day + "T00:00:00Z"), ms = 86400000;
+  var first = new Date(start - 6 * ms).toISOString().slice(0, 10);
+  var remaining = 0, recent = 0, oldest = Infinity;
+  n2Ids_().forEach(function(id) {
+    var s = stages[id];
+    if (!s || !(s.xong === true || s.lan > 0)) { remaining++; return; }
+    if (!s.firstAt) return;
+    oldest = Math.min(oldest, s.firstAt);
+    var d = Utilities.formatDate(new Date(s.firstAt), goal.zone, "yyyy-MM-dd");
+    if (d >= first && d <= day) recent++;
+  });
+  var forecast = recent && remaining && oldest <= now.getTime() - 6 * ms
+    ? new Date(start + Math.ceil(remaining * 7 / recent) * ms).toISOString().slice(0, 10) : null;
+  return {forecast:forecast, remaining:remaining, recent:recent};
+}
+
 function sendN2Reminder_() {
-  // Avoid contention with notebook sync outside the reminder window.
-  var planned = n2State_(PropertiesService.getScriptProperties()).goal;
-  if (!planned || planned.mail !== true ||
-      Utilities.formatDate(new Date(), planned.zone, "yyyy-MM-dd HH:mm").slice(11,13) < "22") return;
+  var props = PropertiesService.getScriptProperties();
+  var planned = n2State_(props).goal;
+  if (!planned || planned.mail !== true) return;
+  var time = Utilities.formatDate(new Date(), planned.zone, "yyyy-MM-dd HH:mm").slice(11);
+  if (time.slice(0,4) !== "10:0" && time < "22:00") return;
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return;
   try {
-    var props = PropertiesService.getScriptProperties();
     var state = n2State_(props), goal = state.goal, owner = props.getProperty("n2Owner");
     if (!owner || !goal || goal.mail !== true) return;
-    var now = new Date();
-    var local = Utilities.formatDate(now, goal.zone, "yyyy-MM-dd HH:mm");
-    var day = local.slice(0, 10), hour = Number(local.slice(11, 13));
-    var weekday = new Date(day + "T00:00:00Z").getUTCDay();
-    if (hour < 22 || day >= goal.date || !(goal.days & (1 << weekday)) || state.muted === day) return;
-    if (state.lastStudy && Utilities.formatDate(new Date(state.lastStudy), goal.zone, "yyyy-MM-dd") === day) return;
-    var slot = local.slice(0, 15); // yyyy-MM-dd HH:m (one ten-minute interval)
-    var minute = Math.floor(now.getTime() / 60000);
-    // No catch-up burst if the previous invocation ran late.
-    if (state.slot === slot || minute - state.sentMinute < 10 || MailApp.getRemainingDailyQuota() < 1) return;
+    var now = new Date(), local = Utilities.formatDate(now, goal.zone, "yyyy-MM-dd HH:mm");
+    var day = local.slice(0,10), morning = local.slice(11,15) === "10:0";
+    if (day >= goal.date || state.muted === day || state.warned === day) return;
+    var slot = local.slice(0,15), minute = Math.floor(now.getTime() / 60000);
+    if (state.slot === slot || minute - state.sentMinute < 10) return;
+    if (morning) {
+      if (state.checked === day && state.checkedRevision === goal.revision) return;
+    } else {
+      var weekday = new Date(day + "T00:00:00Z").getUTCDay();
+      if (local.slice(11) < "22:00" || !(goal.days & (1 << weekday))) return;
+      if (state.lastStudy && Utilities.formatDate(new Date(state.lastStudy), goal.zone, "yyyy-MM-dd") === day) return;
+      if (state.skipEvening === day && state.skipRevision === goal.revision) return;
+    }
+    var jlpt = JSON.parse(load_() || "{}").jlpt;
+    if (!jlpt) return;
+    var p = n2Projection_(jlpt, goal, now, day);
+    // A week without new stages must not clear a previously late forecast.
+    var late = p.remaining > 0 && (p.forecast ? p.forecast > goal.date : state.lateFor === goal.date);
+    state.lateFor = late ? goal.date : "";
+    if (!p.remaining || morning !== late) {
+      if (morning) { state.checked = day; state.checkedRevision = goal.revision; }
+      else { state.skipEvening = day; state.skipRevision = goal.revision; }
+      props.setProperty("n2Reminder", JSON.stringify(state));
+      return;
+    }
+    if (MailApp.getRemainingDailyQuota() < 1) return;
     var nonce = state.linkDay === day ? state.nonce : Utilities.getUuid();
     var url = ScriptApp.getService().getUrl();
-    var message = "Bạn còn một chặng N2 để giữ nhịp hôm nay. Mở RaKuLanG → Ôn thi JLPT → N2. " +
-      "Email sẽ dừng khi điện thoại hoặc máy tính đồng bộ chặng đầu tiên.\n\n" +
-      "Học tiếp: " + url + "?n2=study\nTắt nhắc hôm nay: " + url + "?n2=mute&key=" + encodeURIComponent(nonce);
-    // Reserve under the same lock as sync. If delivery is ambiguous, never replay this slot.
+    var title = morning ? "RaKuLanG · N2 có nguy cơ trễ ngày thi" : "RaKuLanG · Một chặng N2 hôm nay";
+    var message = morning
+      ? "Ngày thi N2: " + goal.date + ". Còn " + p.remaining + " chặng. " +
+        (p.forecast ? "Dự kiến hoàn thành: " + p.forecast + "." : "Chưa có chặng mới trong 7 ngày qua.") +
+        "\nHãy học thêm chặng mới và đồng bộ. Cảnh báo dừng khi dự kiến hoàn thành kịp ngày thi."
+      : "Bạn còn một chặng N2 để giữ nhịp hôm nay. Email sẽ dừng khi điện thoại hoặc máy tính đồng bộ chặng đầu tiên.";
+    message += "\n\nMở RaKuLanG → Ôn thi JLPT → N2.\nHọc tiếp: " + url + "?n2=study\nTắt nhắc hôm nay: " + url + "?n2=mute&key=" + encodeURIComponent(nonce);
+    if (morning) state.warned = day;
     state.linkDay = day; state.nonce = nonce; state.slot = slot; state.sentMinute = minute;
     props.setProperty("n2Reminder", JSON.stringify(state));
-    MailApp.sendEmail(owner, "RaKuLanG · Một chặng N2 hôm nay", message);
+    MailApp.sendEmail(owner, title, message);
   } finally { lock.releaseLock(); }
 }
 

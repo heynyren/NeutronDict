@@ -538,14 +538,15 @@
     const reserve = el("input"); reserve.type = "checkbox"; reserve.checked = !!goal.review;
     field(T("Dành 7 ngày cuối để ôn lại"), reserve);
     const mail = el("input"); mail.type = "checkbox"; mail.checked = goal.mail === true;
-    field(T("Nhắc qua email mỗi 10 phút từ 22:00 đến hết ngày học"), mail);
-    form.appendChild(el("small", "", zone));
+    field(T("Email nhắc học N2"), mail);
+    form.appendChild(el("small", "", T("Nếu dự kiến xong sau ngày thi, chỉ nhắc một lần lúc 10:00 mỗi ngày. Khi kịp tiến độ, nhắc mỗi 10 phút từ 22:00 vào ngày học cho đến khi đồng bộ một chặng.") + " · " + zone));
     if (goal.mail && A.readN2Receipt) {
       const status = el("p", "jl-goal-status", T("Đang chờ đồng bộ"));
       form.appendChild(status);
       Promise.resolve(A.readN2Receipt()).then(r => {
         if (!r || r.revision !== goal.revision) return;
         status.textContent = T(!r.installed ? "Cần bật lịch gửi trong Apps Script" :
+          plan?.forecast > goal.date && today < goal.date ? "Dự kiến trễ ngày thi · Nhắc lúc 10:00" :
           r.lastStudy && TD.goalDay(r.lastStudy, zone) === today ? "Đã đồng bộ chặng N2 hôm nay · Đã dừng nhắc" : "Lịch nhắc đã sẵn sàng");
       }).catch(() => {});
     }

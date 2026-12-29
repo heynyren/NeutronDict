@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import {createRequire} from "node:module";
 import vm from "node:vm";
 
 let nextId = 0, authorized = true, now, snapshot, held = false, failed = false, quota = 100;
+const letters = [];
 const props = new Map(), sent = [], timers = [];
 const setTime = stamp => { now = Date.parse(stamp + "+07:00"); };
 class Clock extends Date {
@@ -30,7 +32,7 @@ const gas = vm.createContext({
     return new Intl.DateTimeFormat("sv-SE",opt).format(date);
   } },
   MailApp: {getRemainingDailyQuota: () => {if(!authorized) throw Error("script.send_mail");return quota;}, sendEmail: (to,title,body) => {
-    assert.ok(held); assert.equal(to,"owner@example.test"); assert.match(body,/n2=mute/); sent.push(now);
+    assert.ok(held); assert.equal(to,"owner@example.test"); assert.match(body,/n2=mute/); sent.push(now); letters.push({title,body});
   }}
 });
 for (const path of ["extension/jlpt-tien-do.js","extension/sync-google-apps-script.gs"])
@@ -101,3 +103,61 @@ setTime("2026-12-29T22:09:00"); daily();
 setTime("2026-12-29T22:10:00"); daily();assert.equal(sent.length,19);
 setTime("2026-12-29T22:19:00"); daily();assert.equal(sent.length,20);
 console.log("Mail permissions, trigger migration, selected weekdays and 12 local slots passed.");
+
+const require = createRequire(import.meta.url);
+const stages = require("../extension/jlpt-cau-hoi.js").JlptCauHoi
+  .chiaChang(require("../extension/jlpt/n2.json")).map(s => s.id);
+assert.deepEqual(Array.from(gas.n2Ids_()), stages);
+const target = {...goal, revision:4, days:126, date:"2027-02-07"};
+const learner = td.macDinh();
+learner.n2Goal = target;
+setTime("2026-12-29T08:00:00");
+complete(learner,"n2",stages[0]);
+setTime("2027-01-10T08:00:00"); // Sunday, already studied today
+complete(learner,"n2",stages[1]);
+sync(learner);
+const checkForecast = () => {
+  const merged = JSON.parse(snapshot).jlpt;
+  const plan = td.goalPlan(merged,stages,now);
+  const server = gas.n2Projection_(merged,merged.n2Goal,new Clock(),plan.today);
+  assert.equal(server.forecast,plan.forecast);
+  assert.equal(server.remaining,plan.remaining);
+  return plan.forecast;
+};
+const count = sent.length;
+setTime("2027-01-10T09:59:59");daily();assert.equal(sent.length,count);
+setTime("2027-01-10T10:00:08");held=true;daily();held=false;
+quota=0;daily();assert.equal(sent.length,count);
+quota=20;daily();daily();assert.equal(sent.length,count+1);
+assert.ok(letters.at(-1).body.includes(checkForecast()));
+assert.ok(letters.at(-1).body.includes(target.date));
+assert.match(letters.at(-1).title,/trễ/);
+for(const t of ["10:01","10:09","10:10","22:00","23:50"]){
+  setTime("2027-01-10T"+t+":00"); daily();assert.equal(sent.length,count+1);
+}
+setTime("2027-01-11T10:02:00");daily();assert.equal(sent.length,count+2);
+setTime("2027-01-11T22:00:00");daily();assert.equal(sent.length,count+2);
+setTime("2027-01-18T10:00:00");assert.equal(checkForecast(),null);
+daily();assert.equal(sent.length,count+3);assert.match(letters.at(-1).body,/7 ngày/);
+setTime("2027-01-19T09:55:00");
+for(const id of stages.slice(2,57)) complete(learner,"n2",id);
+sync(learner);
+assert.equal(checkForecast(),target.date);
+setTime("2027-01-19T10:00:00");daily();assert.equal(sent.length,count+3);
+setTime("2027-01-20T10:00:00");daily();assert.equal(sent.length,count+4);
+setTime("2027-01-20T10:10:00");
+for(const id of stages.slice(57,90)) complete(learner,"n2",id);
+sync(learner); assert.ok(checkForecast()<target.date);
+setTime("2027-01-21T10:00:00");daily();assert.equal(sent.length,count+4);
+setTime("2027-01-21T22:00:00");daily();assert.equal(sent.length,count+5);
+assert.match(letters.at(-1).title,/Một chặng/);
+learner.n2Goal={...target,revision:5,date:"2027-01-25",mail:false};sync(learner);
+setTime("2027-01-22T10:00:00");daily();assert.equal(sent.length,count+5);
+learner.n2Goal={...learner.n2Goal,revision:6,mail:true};sync(learner);
+setTime("2027-01-23T10:12:00");daily();
+setTime("2027-01-23T22:00:00");daily();assert.equal(sent.length,count+5);
+for(const id of stages.slice(90)) complete(learner,"n2",id);
+sync(learner);
+setTime("2027-01-24T10:00:00");daily();
+setTime("2027-01-25T10:00:00");daily();assert.equal(sent.length,count+5);
+console.log("N2 forecast parity, morning alerts, late Sundays, deduplication, opt-out and recovery passed.");
