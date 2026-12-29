@@ -16,6 +16,7 @@ nhóm chữ Hán dùng chung một khối thông tin). Chỉ để KIỂM TRA: k
 Chỉ dùng dữ liệu có đáp án nằm sẵn trong giáo trình (nghĩa, cách đọc, Hán Việt, ví dụ có dịch). Câu hỏi
 trắc nghiệm trong sách KHÔNG dùng vì database ghi rõ là chưa có đáp án đã kiểm chứng.
 """
+from pathlib import Path
 import argparse, json, re, sqlite3, collections, sys, unicodedata
 
 def gon(s):
@@ -46,6 +47,26 @@ HV_OK = re.compile(r"^[A-ZÀ-ỸĐ][A-ZÀ-ỸĐ /]{0,24}$")
 def hv_sach(s):
     s = gon(s).strip("・ ")
     return s if s and HV_OK.match(s) else ""
+
+def sua_am(out):
+    """Correct OCR omissions/mixed columns only for the reviewed IDs and spellings.
+    Rows: [Japanese text, original HV, corrected HV, optional on, optional kun].
+    A repeated card in a later lesson may have a blank HV field.
+    """
+    with Path(__file__).with_name("jlpt-hv.json").open(encoding="utf-8") as f:
+        fixes = json.load(f).get(out["cap"].lower(), {})
+    for ch in out["chuong"]:
+        for b in ch["bai"]:
+            for item in b["tu"] + b["han"]:
+                row = fixes.get(item["id"])
+                if not row or row[0] != item.get("w", item.get("c")):
+                    continue
+                if item["hv"] and item["hv"] not in (row[1], row[2]):
+                    continue
+                item["hv"] = row[2]
+                if "c" in item:
+                    item["on"], item["kun"] = row[3:]
+
 
 def chia_bai(c, sid):
     """page -> số bài (1,2,3…); 0 = phần phụ (đọc hiểu / nghe hiểu / mục lục)."""
@@ -176,6 +197,7 @@ def main():
         chuong.append(dict(so=num, ten=ten, bai=[b for b in bai if b["tu"] or b["han"] or b["pp"]]))
     if bo: print("đã loại:", dict(bo))
     out = dict(cap=a.cap.upper(), v=1, chuong=chuong)
+    sua_am(out)
     json.dump(out, open(a.ra, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     tt = sum(len(b["tu"]) for ch in chuong for b in ch["bai"])
     print(a.cap, "chương", len(chuong), "bài", sum(len(ch["bai"]) for ch in chuong), "từ", tt,
@@ -195,4 +217,5 @@ def chia_bai_dem(c, sid):
         mp[pg] = 0 if phu else cur
     return mp
 
-main()
+if __name__ == "__main__":
+    main()

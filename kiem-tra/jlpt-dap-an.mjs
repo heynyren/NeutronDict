@@ -6,6 +6,7 @@ const require = createRequire(import.meta.url);
 const engine = require("../extension/jlpt-cau-hoi.js").JlptCauHoi;
 
 // Captured from 4.48.0: course, stage order and ordered member IDs are the progress contract.
+const readings = JSON.parse(readFileSync(new URL("../cong-cu/jlpt-hv.json", import.meta.url)));
 const layouts = {
   n5: "1558d3cee462b665332cdac1432ecbffd26f59bb4d835fefc557e85083611670",
   n4: "51ea11f29887fb912bda9d0d3e35b323dfa17165078108580dc9777fbdee4512",
@@ -19,7 +20,28 @@ for (const [level, digest] of Object.entries(layouts)) {
   const path = platform => new URL("../" + platform + "/jlpt/" + level + ".json", import.meta.url);
   assert.deepEqual(readFileSync(path("extension")), readFileSync(path("android/www")));
   const course = JSON.parse(readFileSync(path("extension")));
+  const corrections = readings[level] || {};
+  const found = new Set();
+  for (const lesson of course.chuong.flatMap(c => c.bai)) {
+    for (const item of [...lesson.tu,...lesson.han]) {
+      const row = corrections[item.id];
+      if (!row) continue;
+      found.add(item.id);
+      assert.equal(item.w ?? item.c, row[0]);
+      assert.equal(item.hv, row[2], row[0]);
+      if (item.c) assert.deepEqual([item.on,item.kun], row.slice(3), item.c);
+    }
+  }
+  assert.equal(found.size, Object.keys(corrections).length);
   const stages = engine.chiaChang(course);
+  if (level === "n2") {
+    const stage = stages.find(s => s.id === "c1b2t4");
+    const card = engine.theHoc(course,stage).find(t => t.muc.w === "備える");
+    assert.equal(card.muc.hv,"BỊ");
+    assert.equal(card.muc.r,"そなえる");
+    assert.ok(card.vd.j.includes("山登りに備えて"));
+    assert.equal(course._idx.tu.find(t => t.w === "異なる" && t.hv).hv, "DỊ");
+  }
   const layout = stages.map(stage => [stage.id, stage.items.map(item => item.id)]);
   assert.equal(createHash("sha256").update(JSON.stringify(layout)).digest("hex"), digest, level);
   const examples = course.chuong.flatMap(c => c.bai.flatMap(b => b.vd));
